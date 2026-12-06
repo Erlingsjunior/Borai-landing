@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-t="meta.titulo">Boraí — seu concierge pessoal de viagem</title>
+<meta name="description" data-t-attr="content:meta.desc" content="Peça do seu jeito e o concierge do Boraí reserva com os lugares, na hora: jantar, aula de surf, passeio, pousada. Grátis para o viajante.">
+<meta name="theme-color" content="#F6F6F3">
+<link rel="canonical" href="https://appborai.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Boraí">
+<meta property="og:title" content="Boraí — seu concierge pessoal">
+<meta property="og:description" content="Já decidiu o que vai conhecer hoje? Peça ao concierge. Ele reserva com os lugares, na hora.">
+<meta property="og:image" content="https://appborai.com/assets/fotos/hero-praia.webp">
+<meta property="og:url" content="https://appborai.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/assets/fotos/hero-praia.webp">
+<link rel="stylesheet" href="/css/borai.css">
+<!-- Vercel Web Analytics: visitas e páginas vistas, sem cookie -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<!-- Fotos: todas do Unsplash, licença Unsplash (uso livre). Autores e links em assets/fotos/CREDITOS.md -->
+
+<!-- ícones (traço fino, um desenho só) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-bussola" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-conc" viewBox="0 0 24 24"><path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8V6M10 6h4"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-bilhete" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-estrela" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.5L16 9.5"/></symbol>
+  <symbol id="i-v" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-pino" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-volta" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9-9.5C2 6.9 4.6 4 7.6 4c1.9 0 3.4 1 4.4 2.5C13 5 14.5 4 16.4 4 19.4 4 22 6.9 21 10.5 19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-partilha" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-garfo" viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2h0V21M11 3v8M9 3v8M16 21V3c2.5 1 3 4 3 7h-3"/></symbol>
+  <symbol id="i-onda" viewBox="0 0 24 24"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M14 10a5 5 0 0 0-8-4"/></symbol>
+  <symbol id="i-taca" viewBox="0 0 24 24"><path d="M7 3h10l-1 6a4 4 0 0 1-8 0zM12 13v8M8 21h8"/></symbol>
+  <symbol id="i-folha" viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15zM5 19l8-8"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-festa" viewBox="0 0 24 24"><path d="M4 20 9 7l8 8zM14 4l1 2M19 9l2-1M17 3l-1 3M20 5l-3 2"/></symbol>
+  <symbol id="i-lampada" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h4M14 20v.01"/></symbol>
+  <symbol id="i-cama" viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></symbol>
+  <symbol id="i-barco" viewBox="0 0 24 24"><path d="M3 17c1.5 1.3 3 2 4.5 2s3-.7 4.5-2c1.5 1.3 3 2 4.5 2s3-.7 4.5-2M5 14l-1-4h16l-1 4M12 10V3l5 4h-5"/></symbol>
+  <symbol id="i-mascara" viewBox="0 0 24 24"><path d="M4 5h16v6a8 8 0 0 1-16 0z"/><path d="M8 10h.01M16 10h.01M9 14c1.8 1.3 4.2 1.3 6 0"/></symbol>
+  <symbol id="i-pasta" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+  <symbol id="i-cel" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-porta" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H3"/></symbol>
+</svg>
+
+<!-- ================= TOPO FIXO ================= -->
+<header class="topo-site" id="topo">
+  <div class="caixa">
+    <a href="#" class="marca" aria-label="Boraí">Boraí</a>
+    <nav class="menu" aria-label="Seções">
+      <a href="#como" data-t="nav.como">Como funciona</a>
+      <a href="#reservar" data-t="nav.reservar">O que reservar</a>
+      <a href="#negocios" data-t="nav.negocios">Para negócios</a>
+      <a href="#perguntas" data-t="nav.perguntas">Perguntas</a>
+    </nav>
+    <div class="topo-acoes">
+      <div class="idiomas" role="group" aria-label="Idioma / Language / Idioma">
+        <span class="pilula" aria-hidden="true"></span>
+        <button type="button" data-idioma-btn="pt" aria-pressed="true" lang="pt-BR">pt</button>
+        <button type="button" data-idioma-btn="en" aria-pressed="false" lang="en">en</button>
+        <button type="button" data-idioma-btn="es" aria-pressed="false" lang="es">es</button>
+      </div>
+      <a href="#baixar" class="btn-topo" data-t="nav.baixar">Baixar o app</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= 1. TOPO ================= -->
+<section class="hero">
+  <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+  <div class="caixa">
+    <div class="hero-texto">
+      <span class="rotulo sobe"><i></i><span data-t="hero.selo">Boraí, seu concierge pessoal</span></span>
+      <h1 class="sobe" style="--i:1" data-t-html="hero.titulo">Já decidiu o que vai <em>conhecer hoje?</em></h1>
+      <p class="hero-lead sobe" style="--i:2" data-t="hero.texto">Peça do seu jeito. O concierge do Boraí encontra o lugar, reserva com quem recebe e deixa tudo pronto no seu celular: o jantar com vista, a aula de surf, o passeio de barco, a pousada certa.</p>
+      <div class="hero-botoes sobe" style="--i:3">
+        <a href="#baixar" class="btn btn-mare">
+          <span class="duas"><span data-t="hero.btnViajante">Sou viajante</span><small data-t="hero.btnViajanteSub">Baixar o app</small></span>
+          <svg class="ic seta"><use href="#i-enviar"/></svg>
+        </a>
+        <a href="#negocios" class="btn btn-tinta">
+          <span class="duas"><span data-t="hero.btnNegocio">Tenho um negócio</span><small data-t="hero.btnNegocioSub">Colocar no Boraí</small></span>
+          <svg class="ic seta"><use href="#i-enviar"/></svg>
+        </a>
+      </div>
+      <p class="hero-nota sobe" style="--i:4"><svg class="ic p"><use href="#i-check"/></svg><span data-t="hero.nota">Grátis para o viajante. Nada é pago antes.</span></p>
+    </div>
+
+    <div class="palco sobe" style="--i:2" id="palco">
+      <!-- Foto: Sean Oulashin, Unsplash (licença Unsplash) — https://unsplash.com/photos/KMn4VEeEPR8 -->
+      <div class="palco-foto" data-depth="6"><img src="/assets/fotos/hero-praia.webp" alt="" data-parallax="0.12" width="2200" height="1463" fetchpriority="high"></div>
+
+      <div class="chip-flut c3" data-depth="22"><span class="bola"><svg class="ic p"><use href="#i-conc"/></svg></span><span><span data-t="hero.chip3">Jantar a dois hoje</span><small data-t="hero.chip3s">pedido ao concierge</small></span></div>
+      <div class="chip-flut c1" data-depth="30"><span class="bola certo"><svg class="ic p"><use href="#i-v"/></svg></span><span><span data-t="hero.chip1">Reserva confirmada</span><small data-t="hero.chip1s">mesa na varanda · 20:00</small></span></div>
+      <div class="chip-flut c2" data-depth="16"><span class="bola sol"><svg class="ic p" style="fill:currentColor"><use href="#i-estrela"/></svg></span><span><span data-t="hero.chip2">Só quem foi avalia</span><small data-t="hero.chip2s">visita comprovada</small></span></div>
+
+      <div class="celular-moldura" data-depth="12">
+        <div class="celular" id="celular" aria-label="Telas do aplicativo Boraí" role="img">
+
+          <!-- tela 1: início -->
+          <div class="tela ativa">
+            <div class="status"><span>9:41</span><div class="ilha"></div><span>●●● ▮</span></div>
+            <div class="topo-c" style="padding-bottom:0">
+              <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--calmo)"><svg class="ic pp" style="color:var(--mare)"><use href="#i-pino"/></svg><span data-t="app.perto">Perto de você</span></div>
+              <div class="redondo"><svg class="ic p"><use href="#i-sino"/></svg></div>
+            </div>
+            <div class="rola">
+              <div class="saud" data-t="app.saud">Bom dia, Ana</div>
+              <div class="perg" data-t="app.perg">Já decidiu o que vai conhecer hoje?</div>
+              <div class="caixa-conv">
+                <div class="linha1">
+                  <div class="av-conc"><svg class="ic p"><use href="#i-conc"/></svg></div>
+                  <div class="dica" data-t="app.dica">Conte o que você quer</div>
+                  <div class="enviar"><svg class="ic p"><use href="#i-enviar"/></svg></div>
+                </div>
+                <div class="sugs"><span class="etq" data-t="app.sug1">Jantar a dois</span><span class="etq" data-t="app.sug2">Aula de surf</span><span class="etq" data-t="app.sug3">Bar com música</span></div>
+              </div>
+              <div class="tipos">
+                <div class="tipo"><svg class="ic"><use href="#i-garfo"/></svg><span data-t="app.t1">Comer</span></div>
+                <div class="tipo"><svg class="ic"><use href="#i-taca"/></svg><span data-t="app.t2">Beber</span></div>
+                <div class="tipo"><svg class="ic"><use href="#i-onda"/></svg><span data-t="app.t3">Aulas</span></div>
+                <div class="tipo"><svg class="ic"><use href="#i-bussola"/></svg><span data-t="app.t4">Passeios</span></div>
+              </div>
+              <div class="sec-c"><h3 data-t="app.hoje">Para hoje</h3><span data-t="app.todos">Ver todos</span></div>
+              <div class="trilha">
+                <div class="parceiro"><div class="f f-jantar"><div class="coracao"><svg class="ic pp"><use href="#i-coracao"/></svg></div></div>
+                  <div class="corpo-c"><h4>Casa Ponta do Sol</h4><div class="meta"><span class="nota"><svg class="ic pp est"><use href="#i-estrela"/></svg>4,9</span><span>600 m</span></div></div></div>
+                <div class="parceiro"><div class="f f-surf"><div class="coracao"><svg class="ic pp"><use href="#i-coracao"/></svg></div></div>
+                  <div class="corpo-c"><h4>Escola Onda Mansa</h4><div class="meta"><span class="nota"><svg class="ic pp est"><use href="#i-estrela"/></svg>4,8</span><span>1,2 km</span></div></div></div>
+              </div>
+            </div>
+            <nav class="abas-c">
+              <div class="par"><div class="aba ativa"><svg class="ic"><use href="#i-casa"/></svg><span data-t="app.a1">Início</span></div><div class="aba"><svg class="ic"><use href="#i-bussola"/></svg><span data-t="app.a2">Explorar</span></div></div>
+              <div class="aba-meio"><div><svg class="ic p"><use href="#i-conc"/></svg>Concierge</div></div>
+              <div class="par"><div class="aba"><svg class="ic"><use href="#i-bilhete"/></svg><span data-t="app.a4">Reservas</span></div><div class="aba"><span class="mini-foto"><i></i></span><span data-t="app.a5">Perfil</span></div></div>
+            </nav>
+          </div>
+
+          <!-- tela 2: conversa -->
+          <div class="tela">
+            <div class="status" style="background:#fff"><span>9:41</span><div class="ilha"></div><span>●●● ▮</span></div>
+            <div class="cab-conv">
+              <svg class="ic"><use href="#i-volta"/></svg>
+              <div class="av-conc"><svg class="ic p"><use href="#i-conc"/></svg></div>
+              <div><h3 data-t="app.seuConc">Seu concierge</h3><small data-t="app.disp">Disponível agora</small></div>
+            </div>
+            <div class="msgs">
+              <div class="hora" data-t="app.hora">Hoje, 16:20</div>
+              <div class="bal eu" data-t="chat.eu1">Quero jantar bem hoje e fazer surf amanhã cedo. Somos dois.</div>
+              <div class="bal ele" data-t="chat.ele1">Ótimo plano! Uma pergunta só: é a primeira vez no surf?</div>
+              <div class="bal eu" data-t="chat.eu2">Primeira vez dos dois.</div>
+              <div class="bal ele" data-t="chat.ele2">Então montei assim, com tempo para descansar entre um e outro:</div>
+              <div class="plano-cartao">
+                <div class="cab"><b data-t="chat.seuPlano">Seu plano</b><span data-t="chat.pessoas">2 pessoas</span></div>
+                <div class="item-plano"><div class="mini f-jantar"></div><div class="txt"><b>Casa Ponta do Sol</b><span data-t="chat.item1">Jantar · mesa na varanda</span></div><div class="quando">20:00<small data-t="chat.hoje">hoje</small></div></div>
+                <div class="item-plano"><div class="mini f-surf"></div><div class="txt"><b>Escola Onda Mansa</b><span data-t="chat.item2">Aula para iniciantes · 2 h</span></div><div class="quando">07:00<small data-t="chat.amanha">amanhã</small></div></div>
+                <div class="acoes"><div class="btn-c" data-t="chat.reservar">Reservar os dois</div><div class="btn-c leve" data-t="app.trocar">Trocar</div></div>
+              </div>
+            </div>
+            <div class="escrever"><div class="campo" data-t="app.escreva">Escreva aqui</div><div class="enviar" style="width:46px;height:46px"><svg class="ic p"><use href="#i-enviar"/></svg></div></div>
+            <nav class="abas-c">
+              <div class="par"><div class="aba"><svg class="ic"><use href="#i-casa"/></svg><span data-t="app.a1">Início</span></div><div class="aba"><svg class="ic"><use href="#i-bussola"/></svg><span data-t="app.a2">Explorar</span></div></div>
+              <div class="aba-meio on"><div><svg class="ic p"><use href="#i-conc"/></svg>Concierge</div></div>
+              <div class="par"><div class="aba"><svg class="ic"><use href="#i-bilhete"/></svg><span data-t="app.a4">Reservas</span></div><div class="aba"><span class="mini-foto"><i></i></span><span data-t="app.a5">Perfil</span></div></div>
+            </nav>
+          </div>
+
+          <!-- tela 3: lugar -->
+          <div class="tela">
+            <div class="capa-lugar f-jantar">
+              <div class="status claro" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><div class="ilha"></div><span>●●● ▮</span></div>
+              <div class="botoes"><div class="redondo"><svg class="ic p"><use href="#i-volta"/></svg></div><div style="display:flex;gap:8px"><div class="redondo"><svg class="ic p"><use href="#i-partilha"/></svg></div><div class="redondo"><svg class="ic p"><use href="#i-coracao"/></svg></div></div></div>
+              <div class="pontos"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="folha">
+              <h2>Casa Ponta do Sol</h2>
+              <div class="sub" data-t="app.lugarSub">Cozinha autoral · varanda sobre o mar · 600 m</div>
+              <div class="placar">
+                <div><b><svg class="ic p est"><use href="#i-estrela"/></svg>4,9</b><span data-t="app.nota">nota</span></div>
+                <div><b>$$$</b><span data-t="app.faixa">faixa de preço</span></div>
+                <div><b>20:00</b><span data-t="app.livre">mesa livre</span></div>
+              </div>
+              <div class="selo-c"><svg class="ic pp"><use href="#i-check"/></svg><span data-t="app.soQuem">Só quem esteve aqui pode avaliar</span></div>
+              <div class="linha-etq"><span class="etq neutra" data-t="app.e1">Vista para o mar</span><span class="etq neutra" data-t="app.e2">Romântico</span><span class="etq neutra" data-t="app.e3">Frutos do mar</span><span class="etq sol" data-t="app.e4">★ Atendimento elogiado</span></div>
+              <div class="voz"><div class="quem"><i></i><div><b>Marcos T.</b><small data-t="app.visitou">visita comprovada · ★ 5</small></div></div><p data-t="app.voz">A moqueca de banana-da-terra é de lembrar a viagem inteira. Peça a mesa do canto, no pôr do sol.</p></div>
+            </div>
+            <div class="rodape-acao"><div class="preco"><b data-t="app.aberto">Aberto hoje</b>18:00 – 23:30</div><div class="btn-c" style="flex:1"><svg class="ic p"><use href="#i-conc"/></svg><span data-t="app.pedir">Pedir ao concierge</span></div></div>
+          </div>
+
+          <!-- tela 4: reserva com QR -->
+          <div class="tela">
+            <div class="status"><span>9:41</span><div class="ilha"></div><span>●●● ▮</span></div>
+            <div class="topo-c"><h2 data-t="app.a4">Reservas</h2><div class="redondo"><svg class="ic p"><use href="#i-menu"/></svg></div></div>
+            <div class="rola">
+              <div class="trilho"><span class="on" data-t="app.proximas">Próximas</span><span data-t="app.feitas">Feitas</span></div>
+              <div class="ingresso">
+                <div class="cab-i"><div class="mini f-jantar"></div><div><b>Casa Ponta do Sol</b><span data-t="app.resHoje">Hoje · 20:00 · 2 pessoas</span></div><span class="ok-c" data-t="app.confirmada">Confirmada</span></div>
+                <div class="corte"></div>
+                <div class="qr-zona"><div class="qr"><svg class="qr-desenho" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg></div><p data-t-html="app.mostre"><b>Mostre na chegada.</b> O lugar lê o código<br>e sua visita fica comprovada.</p></div>
+                <div class="dados"><div><small data-t="app.mesa">Mesa</small><b data-t="app.varanda">Varanda</b></div><div><small data-t="app.codigo">Código</small><b>4817</b></div><div><small data-t="app.pessoasC">Pessoas</small><b>2</b></div></div>
+              </div>
+              <div class="prox"><div class="mini f-surf"></div><div><b>Escola Onda Mansa</b><span data-t="app.aulaIni">Aula para iniciantes · 07:00</span></div><div class="dia" data-t-html="app.amanhaC">AMANHÃ</div></div>
+            </div>
+            <nav class="abas-c">
+              <div class="par"><div class="aba"><svg class="ic"><use href="#i-casa"/></svg><span data-t="app.a1">Início</span></div><div class="aba"><svg class="ic"><use href="#i-bussola"/></svg><span data-t="app.a2">Explorar</span></div></div>
+              <div class="aba-meio"><div><svg class="ic p"><use href="#i-conc"/></svg>Concierge</div></div>
+              <div class="par"><div class="aba ativa"><svg class="ic"><use href="#i-bilhete"/></svg><span data-t="app.a4">Reservas</span></div><div class="aba"><span class="mini-foto"><i></i></span><span data-t="app.a5">Perfil</span></div></div>
+            </nav>
+          </div>
+
+          <!-- tela 5: celebração -->
+          <div class="tela">
+            <div class="status"><span>9:41</span><div class="ilha"></div><span>●●● ▮</span></div>
+            <div class="topo-c"><div class="redondo"><svg class="ic p"><use href="#i-volta"/></svg></div><span style="font-size:13px;color:var(--calmo)" data-t="app.comprovadaOntem">Visita comprovada ontem</span><span style="width:40px"></span></div>
+            <div class="aval-topo"><div class="mini f-jantar"></div><h2 data-t="app.comoFoi">Como foi na Casa Ponta do Sol?</h2><p data-t="app.ajuda">Sua opinião ajuda o próximo viajante.</p></div>
+            <div class="estrelas"><svg class="ic on"><use href="#i-estrela"/></svg><svg class="ic on"><use href="#i-estrela"/></svg><svg class="ic on"><use href="#i-estrela"/></svg><svg class="ic on"><use href="#i-estrela"/></svg><svg class="ic on"><use href="#i-estrela"/></svg></div>
+            <div class="veu"></div>
+            <div class="festa-c">
+              <div class="cab-f"><div class="icone-f"><svg class="ic"><use href="#i-festa"/></svg></div><h3 data-t="app.noiteBoa">Que noite boa!</h3><p data-t-html="app.elogio">Seu elogio chegou na Casa Ponta do Sol.<br>A equipe vai saber o que fez bonito.</p></div>
+              <div class="corpo-f"><div class="btn-c" data-t="app.enviarFotos">Enviar fotos</div><div class="btn-c agora" data-t="app.agoraNao">Agora não</div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="legenda-telas" role="tablist" aria-label="Telas">
+        <button type="button" data-tela="0" aria-current="true" data-t="tela.1">Pedir</button>
+        <button type="button" data-tela="1" data-t="tela.2">Plano</button>
+        <button type="button" data-tela="2" data-t="tela.3">Lugar</button>
+        <button type="button" data-tela="3" data-t="tela.4">QR Code</button>
+        <button type="button" data-tela="4" data-t="tela.5">Celebrar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- faixa de momentos -->
+<section class="momentos" aria-label="Momentos de viagem">
+  <div class="momentos-trilho" id="momentos">
+    <!-- Foto: Nick Fewings, Unsplash — https://unsplash.com/photos/gL-TfFqIsQM -->
+    <figure class="momento" style="margin:0"><img src="/assets/fotos/aula-surf.webp" alt="" loading="lazy" width="1400" height="933"><figcaption><span data-t="mom.1">Aula de surf ao fim da tarde</span><small data-t="mom.1s">turma para iniciantes</small></figcaption></figure>
+    <!-- Foto: Helena Lopes, Unsplash — https://unsplash.com/photos/PGnqT0rXWLs -->
+    <figure class="momento alto" style="margin:0"><img src="/assets/fotos/viajantes-felizes.webp" alt="" loading="lazy" width="1400" height="933" style="object-position:55% 50%"><figcaption><span data-t="mom.2">Gente boa pelo caminho</span><small data-t="mom.2s">o mirante que ninguém te contou</small></figcaption></figure>
+    <!-- Foto: Kaylee Garrett, Unsplash — https://unsplash.com/photos/GaprWyIw66o -->
+    <figure class="momento" style="margin:0"><img src="/assets/fotos/aula-yoga.webp" alt="" loading="lazy" width="1400" height="933"><figcaption><span data-t="mom.3">Ioga de frente para o mar</span><small data-t="mom.3s">vaga reservada na turma</small></figcaption></figure>
+    <!-- Foto: Bernd Dittrich, Unsplash — https://unsplash.com/photos/Q_AMK5CNnnU -->
+    <figure class="momento alto" style="margin:0"><img src="/assets/fotos/vista-mar.webp" alt="" loading="lazy" width="1400" height="818"><figcaption><span data-t="mom.4">Passeio de barco</span><small data-t="mom.4s">saída confirmada para amanhã</small></figcaption></figure>
+    <!-- Foto: Holger Woizick, Unsplash — https://unsplash.com/photos/IAdBcgDP5W4 -->
+    <figure class="momento" style="margin:0"><img src="/assets/fotos/jantar-a-dois.webp" alt="" loading="lazy" width="1400" height="788"><figcaption><span data-t="mom.5">Jantar a dois na varanda</span><small data-t="mom.5s">mesa para as 20h</small></figcaption></figure>
+    <!-- Foto: Dawid Tkocz, Unsplash — https://unsplash.com/photos/S72Hr3AwY64 -->
+    <figure class="momento alto" style="margin:0"><img src="/assets/fotos/vista-montanha.webp" alt="" loading="lazy" width="1400" height="933" style="object-position:30% 50%"><figcaption><span data-t="mom.6">Uma vista só sua</span><small data-t="mom.6s">trilha guiada ao nascer do sol</small></figcaption></figure>
+    <!-- Foto: Caroline Badran, Unsplash — https://unsplash.com/photos/aPlq_OV6DaQ -->
+    <figure class="momento" style="margin:0"><img src="/assets/fotos/pousada.webp" alt="" loading="lazy" width="1400" height="933" style="object-position:70% 50%"><figcaption><span data-t="mom.7">A pousada certa</span><small data-t="mom.7s">tranquila, com vista e café</small></figcaption></figure>
+    <!-- Foto: bruce mars, Unsplash — https://unsplash.com/photos/S8ffHr_dxHo -->
+    <figure class="momento alto" style="margin:0"><img src="/assets/fotos/viagem-negocios.webp" alt="" loading="lazy" width="1400" height="948"><figcaption><span data-t="mom.8">Viagem a trabalho</span><small data-t="mom.8s">uma mesa perto do hotel</small></figcaption></figure>
+  </div>
+</section>
+
+<!-- ================= 2. COMO FUNCIONA ================= -->
+<section class="secao" id="como">
+  <div class="caixa">
+    <div class="secao-cab centro">
+      <span class="rotulo sobe"><i></i><span data-t="como.rotulo">Para quem viaja</span></span>
+      <h2 class="sobe" style="--i:1" data-t="como.titulo">Três passos. Nenhuma fila, nenhuma ligação.</h2>
+      <p class="sobe" style="--i:2" data-t="como.texto">O concierge conversa com os lugares por você e só volta quando está tudo certo.</p>
+    </div>
+    <div class="passos">
+      <article class="passo toque sobe" style="--i:0">
+        <div class="num"><b><svg class="ic"><use href="#i-conc"/></svg></b>01</div>
+        <h3 data-t="como.p1t">Peça do seu jeito</h3>
+        <p data-t="como.p1d">Escreva como falaria com um amigo que mora na cidade: “jantar com vista para o mar hoje, para dois”.</p>
+        <span class="fantasma" aria-hidden="true">1</span>
+      </article>
+      <article class="passo toque sobe" style="--i:1">
+        <div class="num"><b><svg class="ic"><use href="#i-relogio"/></svg></b>02</div>
+        <h3 data-t="como.p2t">Ele reserva na hora</h3>
+        <p data-t="como.p2d">O concierge fala com o atendente de cada lugar, confere a agenda e confirma. Você recebe tudo pronto.</p>
+        <span class="fantasma" aria-hidden="true">2</span>
+      </article>
+      <article class="passo toque sobe" style="--i:2">
+        <div class="num"><b><svg class="ic"><use href="#i-qr"/></svg></b>03</div>
+        <h3 data-t="como.p3t">Mostre o QR Code na chegada</h3>
+        <p data-t="como.p3d">O lugar lê o seu código e a visita fica comprovada. A conta você paga direto ao lugar, como sempre.</p>
+        <span class="fantasma" aria-hidden="true">3</span>
+      </article>
+    </div>
+    <div class="selo-gratis sobe"><span><svg class="ic p"><use href="#i-v"/></svg></span><span data-t="como.selo">Grátis para o viajante. Nada é pago antes.</span></div>
+  </div>
+</section>
+
+<!-- ================= 3. UM PLANO MONTADO ================= -->
+<section class="secao plano-sec">
+  <div class="caixa plano-grade">
+    <div class="cena sobe" id="cena-plano">
+      <!-- Foto: Holger Woizick, Unsplash — https://unsplash.com/photos/IAdBcgDP5W4 -->
+      <div class="cena-foto"><img src="/assets/fotos/jantar-a-dois.webp" alt="" loading="lazy" data-parallax="0.1" width="1400" height="788" style="object-position:40% 50%"></div>
+      <div class="conversa">
+        <div class="conversa-cab"><div class="av-conc"><svg class="ic p"><use href="#i-conc"/></svg></div><div><b data-t="app.seuConc">Seu concierge</b><small data-t="app.disp">Disponível agora</small></div></div>
+        <div class="msgs-vivas" id="msgs-vivas" aria-live="off">
+          <div class="msg eu mostra on" data-t="chat.eu1">Quero jantar bem hoje e fazer surf amanhã cedo. Somos dois.</div>
+          <div class="msg ele" data-t="chat.ele1">Ótimo plano! Uma pergunta só: é a primeira vez no surf?</div>
+          <div class="msg eu" data-t="chat.eu2">Primeira vez dos dois.</div>
+          <div class="msg ele" data-t="chat.ele2">Então montei assim, com tempo para descansar entre um e outro:</div>
+          <div class="msg plano-cartao" style="max-width:100%;padding:0;align-self:stretch">
+            <div class="cab"><b data-t="chat.seuPlano">Seu plano</b><span data-t="chat.pessoas">2 pessoas</span></div>
+            <div class="item-plano"><div class="mini f-jantar"></div><div class="txt"><b>Casa Ponta do Sol</b><span data-t="chat.item1">Jantar · mesa na varanda</span></div><div class="quando">20:00<small data-t="chat.hoje">hoje</small></div></div>
+            <div class="item-plano"><div class="mini f-surf"></div><div class="txt"><b>Escola Onda Mansa</b><span data-t="chat.item2">Aula para iniciantes · 2 h</span></div><div class="quando">07:00<small data-t="chat.amanha">amanhã</small></div></div>
+            <button type="button" class="reservar-dois" id="reservar-dois" tabindex="-1"><span data-t="chat.reservar">Reservar os dois</span></button>
+          </div>
+          <div class="msg ele" data-t="chat.ele3">Prontinho! As duas reservas estão confirmadas e o QR Code já está guardado.</div>
+          <div class="digitando" id="digitando"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <span class="rotulo sobe"><i></i><span data-t="plano.rotulo">Um plano montado de verdade</span></span>
+      <h2 class="sobe" style="--i:1;font-size:clamp(32px,3.6vw,48px);margin:18px 0 16px;letter-spacing:-.03em" data-t="plano.titulo">Você diz uma frase. Ele monta a noite e a manhã seguinte.</h2>
+      <p class="sobe" style="--i:2;font-size:18px;color:var(--calmo)" data-t="plano.texto">Uma pergunta por vez, só o necessário. No fim, um cartão com os horários reservados e o QR Code de chegada guardado no celular.</p>
+      <ul class="lista-bens">
+        <li class="sobe toque" style="--i:2"><span><svg class="ic p"><use href="#i-v"/></svg></span><div><b data-t="plano.b1">Confirmação na hora</b><small data-t="plano.b1d">O concierge combina direto com quem recebe você, conferindo a agenda do lugar.</small></div></li>
+        <li class="sobe toque" style="--i:3"><span><svg class="ic p"><use href="#i-sino"/></svg></span><div><b data-t="plano.b2">Lembrete no dia</b><small data-t="plano.b2d">Mudou o plano? Remarque ou cancele com um toque, sem constrangimento.</small></div></li>
+        <li class="sobe toque" style="--i:4"><span><svg class="ic p"><use href="#i-escudo"/></svg></span><div><b data-t="plano.b3">Seu dinheiro fica com você</b><small data-t="plano.b3d">O Boraí não cobra nada do viajante. A conta você acerta com o lugar.</small></div></li>
+      </ul>
+      <p class="nota-ilustr" data-t="plano.nota">Nomes de lugares ilustrativos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. SÓ QUEM FOI AVALIA ================= -->
+<section class="secao" id="avaliar">
+  <div class="caixa">
+    <div class="secao-cab centro">
+      <span class="rotulo sobe"><i></i><span data-t="aval.rotulo">Só quem foi avalia</span></span>
+      <h2 class="sobe" style="--i:1" data-t="aval.titulo">Notas em que dá para confiar.</h2>
+      <p class="sobe" style="--i:2" data-t="aval.texto">Só avalia quem teve o QR Code lido na chegada. Nada de nota de quem só ouviu falar.</p>
+    </div>
+    <div class="avaliar-grade">
+      <article class="aval festa toque sobe" id="aval-festa">
+        <div class="icone"><svg class="ic"><use href="#i-festa"/></svg></div>
+        <h3 data-t="aval.altaT">Nota alta vira celebração</h3>
+        <p data-t="aval.altaD">O elogio vai para o mural do lugar, e a equipe fica sabendo o que fez bonito.</p>
+        <div class="estrelas" id="estrelas-festa">
+          <svg class="ic on" style="--k:0"><use href="#i-estrela"/></svg><svg class="ic on" style="--k:1"><use href="#i-estrela"/></svg><svg class="ic on" style="--k:2"><use href="#i-estrela"/></svg><svg class="ic on" style="--k:3"><use href="#i-estrela"/></svg><svg class="ic on" style="--k:4"><use href="#i-estrela"/></svg>
+        </div>
+        <div class="balao"><b data-t="aval.altaB">Que noite boa! ✦</b><span data-t="aval.altaQ">“O garçom lembrou que era nosso aniversário e trouxe uma vela no doce.”</span></div>
+      </article>
+      <article class="aval conselho toque sobe" style="--i:1">
+        <div class="icone"><svg class="ic"><use href="#i-lampada"/></svg></div>
+        <h3 data-t="aval.baixaT">Nota baixa vira conselho</h3>
+        <p data-t="aval.baixaD">Vai direto e só para o dono, com gentileza. Quem escreve um conselho ainda quer que o lugar dê certo.</p>
+        <div class="estrelas">
+          <svg class="ic on"><use href="#i-estrela"/></svg><svg class="ic on"><use href="#i-estrela"/></svg><svg class="ic off"><use href="#i-estrela"/></svg><svg class="ic off"><use href="#i-estrela"/></svg><svg class="ic off"><use href="#i-estrela"/></svg>
+        </div>
+        <div class="balao"><b data-t="aval.baixaB">Quer enviar um conselho?</b>
+          <div class="ideias"><span class="etq" data-t="aval.i1">A espera foi longa</span><span class="etq neutra" data-t="aval.i2">O preço não estava claro</span><span class="etq neutra" data-t="aval.i3">Muito barulho</span></div>
+        </div>
+      </article>
+    </div>
+    <p class="regra-ouro sobe"><b data-t="aval.regra">Sem briga, sem palavrão, sem nota comprada.</b><span data-t="aval.regra2">O concierge ajuda a dizer com gentileza.</span></p>
+  </div>
+</section>
+
+<!-- ================= 5. O QUE DÁ PARA RESERVAR ================= -->
+<section class="secao" id="reservar" style="padding-top:40px">
+  <div class="caixa">
+    <div class="secao-cab">
+      <span class="rotulo sobe"><i></i><span data-t="res.rotulo">O que dá para reservar</span></span>
+      <h2 class="sobe" style="--i:1" data-t="res.titulo">Do café da manhã à última taça da noite.</h2>
+      <p class="sobe" style="--i:2" data-t="res.texto">Se o lugar tem agenda no Boraí, o concierge reserva. Mesa, vaga na turma, saída de barco, horário de massagem, quarto.</p>
+    </div>
+    <div class="categorias">
+      <article class="cat foto alto s7 toque sobe"><img src="/assets/fotos/jantar-a-dois.webp" alt="" loading="lazy" style="object-position:40% 50%"><div class="ico"><svg class="ic"><use href="#i-garfo"/></svg></div><h3 data-t="res.c1">Comer</h3><p data-t="res.c1d">Restaurantes, cafés, mesa do chef, quiosque com mesa na areia.</p></article>
+      <article class="cat liso mare alto s5 toque sobe" style="--i:1"><div class="ico"><svg class="ic"><use href="#i-taca"/></svg></div><div><h3 data-t="res.c2">Beber</h3><p data-t="res.c2d">Bar de vinho, coquetelaria, cervejaria, noite com música ao vivo.</p></div></article>
+      <article class="cat foto s4 toque sobe"><img src="/assets/fotos/aula-surf.webp" alt="" loading="lazy"><div class="ico"><svg class="ic"><use href="#i-onda"/></svg></div><h3 data-t="res.c3">Experiências</h3><p data-t="res.c3d">Aula de surf, culinária, cerâmica, mergulho, degustação.</p></article>
+      <article class="cat foto s4 toque sobe" style="--i:1"><img src="/assets/fotos/vista-mar.webp" alt="" loading="lazy"><div class="ico"><svg class="ic"><use href="#i-barco"/></svg></div><h3 data-t="res.c4">Passeios</h3><p data-t="res.c4d">Barco, trilha guiada, volta pela cidade.</p></article>
+      <article class="cat foto s4 toque sobe" style="--i:2"><img src="/assets/fotos/aula-yoga.webp" alt="" loading="lazy"><div class="ico"><svg class="ic"><use href="#i-folha"/></svg></div><h3 data-t="res.c5">Bem-estar</h3><p data-t="res.c5d">Ioga na praia, massagem, spa, terapias.</p></article>
+      <article class="cat liso areia s5 toque sobe"><div class="ico"><svg class="ic"><use href="#i-mascara"/></svg></div><div><h3 data-t="res.c6">Cultura</h3><p data-t="res.c6d">Ateliês com visita, museus pequenos, visita guiada, show intimista.</p></div></article>
+      <article class="cat foto s7 toque sobe" style="--i:1"><img src="/assets/fotos/pousada.webp" alt="" loading="lazy" style="object-position:70% 50%"><div class="ico"><svg class="ic"><use href="#i-cama"/></svg></div><h3 data-t="res.c7">Onde dormir</h3><p data-t="res.c7d">Pousadas, hotéis e casas de temporada, com o mesmo concierge durante a estadia.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- faixa viagem a trabalho -->
+<section class="trabalho sobe" aria-labelledby="trabalho-titulo">
+  <!-- Foto: bruce mars, Unsplash — https://unsplash.com/photos/S8ffHr_dxHo -->
+  <img src="/assets/fotos/viagem-negocios.webp" alt="" loading="lazy" data-parallax="0.08">
+  <div class="caixa">
+    <div class="trabalho-texto">
+      <span class="rotulo"><i></i><span data-t="trab.rotulo">Viagem a trabalho também</span></span>
+      <h2 id="trabalho-titulo" data-t="trab.titulo">Seu concierge quando você precisar, onde você quiser ir.</h2>
+      <p data-t="trab.texto">Reunião até tarde? Ele encontra a mesa boa perto do hotel. Uma manhã livre? Ele encaixa um passeio curto antes do voo.</p>
+      <div class="chips"><span><svg class="ic pp"><use href="#i-garfo"/></svg><span data-t="trab.c1">Mesa perto do hotel</span></span><span><svg class="ic pp"><use href="#i-pasta"/></svg><span data-t="trab.c2">Café para uma reunião</span></span><span><svg class="ic pp"><use href="#i-relogio"/></svg><span data-t="trab.c3">Uma hora livre antes do voo</span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6. PARA NEGÓCIOS ================= -->
+<section class="secao negocios" id="negocios" style="margin-top:112px">
+  <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+  <div class="caixa">
+    <div class="secao-cab" style="max-width:820px">
+      <span class="rotulo sobe"><i></i><span data-t="neg.rotulo">Para negócios</span></span>
+      <h2 class="sobe" style="--i:1" data-t="neg.titulo">Seu negócio no bolso de quem acabou de chegar na cidade.</h2>
+      <p class="frase-mae sobe" style="--i:2" data-t="neg.frase">O BotAí atende seus clientes. O Boraí, o concierge pessoal deles, traz clientes novos até você.</p>
+    </div>
+    <div class="neg-grade">
+      <div class="sobe">
+        <div class="abas-neg" role="tablist" aria-label="Tipo de negócio">
+          <span class="pilula" aria-hidden="true"></span>
+          <button type="button" role="tab" aria-selected="true" aria-controls="pn-1" id="ab-1" data-t="neg.a1">Restaurante, bar, café</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="pn-2" id="ab-2" data-t="neg.a2">Aulas e passeios</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="pn-3" id="ab-3" data-t="neg.a3">Pousada e hotel</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="pn-4" id="ab-4" data-t="neg.a4">Casa de temporada</button>
+        </div>
+        <div class="painel-neg" role="tabpanel" id="pn-1" aria-labelledby="ab-1">
+          <p class="lema" data-t="neg.1lema">Seu atendente cuida de quem já te conhece. O Boraí leva até a sua mesa quem está chegando na cidade agora.</p>
+          <ol>
+            <li style="--k:0"><b class="n">1</b><div><strong data-t="neg.1p1">Deixe a casa arrumada na Suíte</strong><span data-t="neg.1p1d">Horários, mesas, cardápio e fotos verdadeiras. O resto o seu atendente já sabe.</span></div></li>
+            <li style="--k:1"><b class="n">2</b><div><strong data-t="neg.1p2">O viajante pede ao concierge</strong><span data-t="neg.1p2d">“Um jantar com vista para o mar hoje, para dois.” O concierge indica você e reserva direto com o seu atendente, que confere a Agenda e confirma.</span></div></li>
+            <li style="--k:2"><b class="n">3</b><div><strong data-t="neg.1p3">Ele chega, você lê o QR Code</strong><span data-t="neg.1p3d">Só então a comissão existe. Não veio? Você não paga nada.</span></div></li>
+          </ol>
+        </div>
+        <div class="painel-neg" role="tabpanel" id="pn-2" aria-labelledby="ab-2" hidden>
+          <p class="lema" data-t="neg.2lema">Sua agenda cheia de alunos que você nunca teria conhecido. O Boraí encontra o viajante; você só ensina.</p>
+          <ol>
+            <li style="--k:0"><b class="n">1</b><div><strong data-t="neg.2p1">Coloque suas turmas na Agenda</strong><span data-t="neg.2p1d">Dias, horários, vagas por turma, preço e o ponto de encontro.</span></div></li>
+            <li style="--k:1"><b class="n">2</b><div><strong data-t="neg.2p2">O viajante pede</strong><span data-t="neg.2p2d">“Quero aprender a surfar amanhã cedo.” O concierge mostra a sua aula, o seu atendente confirma a vaga e manda o ponto de encontro.</span></div></li>
+            <li style="--k:2"><b class="n">3</b><div><strong data-t="neg.2p3">Na praia, você lê o QR Code</strong><span data-t="neg.2p3d">A comissão só existe se o aluno veio. Choveu e você remarcou? Nada é cobrado até a aula acontecer.</span></div></li>
+          </ol>
+        </div>
+        <div class="painel-neg" role="tabpanel" id="pn-3" aria-labelledby="ab-3" hidden>
+          <p class="lema" data-t="neg.3lema">Seu atendente vira o concierge dos seus hóspedes, e o Boraí traz hóspedes novos que procuram exatamente o seu jeito de receber.</p>
+          <ol>
+            <li style="--k:0"><b class="n">1</b><div><strong data-t="neg.3p1">Quartos e datas na Agenda da Suíte</strong><span data-t="neg.3p1d">O atendente já responde, mostra o que está livre e faz a pré-reserva.</span></div></li>
+            <li style="--k:1"><b class="n">2</b><div><strong data-t="neg.3p2">Quem planeja a viagem pede</strong><span data-t="neg.3p2d">“Uma pousada tranquila perto da praia, que aceite cachorro.” O concierge indica você e conversa com o seu atendente.</span></div></li>
+            <li style="--k:2"><b class="n">3</b><div><strong data-t="neg.3p3">O hóspede chega, você lê o QR Code</strong><span data-t="neg.3p3d">Durante a estadia, o mesmo concierge reserva mesa, passeio e massagem para ele na região, sem você sair da recepção.</span></div></li>
+          </ol>
+        </div>
+        <div class="painel-neg" role="tabpanel" id="pn-4" aria-labelledby="ab-4" hidden>
+          <p class="lema" data-t="neg.4lema">Seu hóspede ganha um concierge que conhece a cidade como um morador. Funciona também para anfitriões de aluguel por temporada.</p>
+          <ol>
+            <li style="--k:0"><b class="n">1</b><div><strong data-t="neg.4p1">Um QR Code na casa</strong><span data-t="neg.4p1d">“Seu concierge na cidade.” Fica num cantinho da sala, e é o hóspede quem escolhe ler.</span></div></li>
+            <li style="--k:1"><b class="n">2</b><div><strong data-t="neg.4p2">O hóspede pede o que quiser</strong><span data-t="neg.4p2d">Mesa, passeio, aula. O concierge reserva com os negócios da região, na conversa que o hóspede escolheu.</span></div></li>
+            <li style="--k:2"><b class="n">3</b><div><strong data-t="neg.4p3">Hóspede bem cuidado volta</strong><span data-t="neg.4p3d">E a sua casa também aparece no Boraí para quem está planejando a próxima viagem.</span></div></li>
+          </ol>
+        </div>
+      </div>
+      <aside class="pagar toque sobe" style="--i:1">
+        <div class="qr-anim" aria-hidden="true"><svg class="qr-desenho" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg></div>
+        <h3 data-t="neg.pagarT">Você só paga quando o cliente chega e você lê o QR Code.</h3>
+        <p data-t="neg.pagarD">Não veio? Nada é cobrado. O cliente paga a conta direto a você: o Boraí nunca segura o dinheiro de ninguém.</p>
+        <a class="btn btn-mare" href="https://tisunami.com/botai" rel="noopener"><span data-t="neg.btn">Colocar meu negócio no Boraí</span><svg class="ic seta"><use href="#i-enviar"/></svg></a>
+        <p class="apoio" data-t="neg.apoio">Todo plano BotAí já inclui o Boraí.</p>
+      </aside>
+    </div>
+    <div class="neg-pontos">
+      <div class="sobe"><svg class="ic p"><use href="#i-conc"/></svg><span data-t="neg.x1">O concierge reserva porque conversa com o seu atendente, que lê a sua Agenda. Reserva confirmada de verdade.</span></div>
+      <div class="sobe" style="--i:1"><svg class="ic p"><use href="#i-estrela"/></svg><span data-t="neg.x2">Avaliação só de quem esteve aí. Críticas chegam como conselho, só para você.</span></div>
+      <div class="sobe" style="--i:2"><svg class="ic p"><use href="#i-porta"/></svg><span data-t="neg.x3">Prefere não aparecer? Desligue o Boraí com um botão e volte quando quiser.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. A FAMÍLIA ================= -->
+<section class="familia">
+  <div class="caixa">
+    <div class="familia-cartao sobe">
+      <div>
+        <span class="rotulo"><i></i><span data-t="fam.rotulo">Uma família, uma conta</span></span>
+        <h2 data-t="fam.titulo">Entre com sua conta da Tagged.</h2>
+        <p data-t="fam.texto">Tagged, Blimey e Boraí são aplicativos da T.I.Sunami e usam o mesmo login. Quem já tem conta em um, já tem nos três.</p>
+      </div>
+      <div class="trio" style="position:relative">
+        <span class="fio-conta" aria-hidden="true"></span>
+        <div class="trio-item toque"><span class="sinal" style="background:#FF6B00">T</span><div><b>Tagged</b></div><svg class="ic ok"><use href="#i-check"/></svg></div>
+        <div class="trio-item toque"><span class="sinal" style="background:#0098DA">B</span><div><b>Blimey</b></div><svg class="ic ok"><use href="#i-check"/></svg></div>
+        <div class="trio-item eu toque"><span class="sinal" style="background:var(--mare)">B</span><div><b>Boraí</b><small data-t="fam.eu">seu concierge pessoal</small></div><svg class="ic ok"><use href="#i-check"/></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8. BAIXAR ================= -->
+<section class="baixar" id="baixar">
+  <div class="caixa">
+    <div class="baixar-cartao sobe">
+      <!-- Foto: Dawid Tkocz, Unsplash — https://unsplash.com/photos/S72Hr3AwY64 -->
+      <img src="/assets/fotos/vista-montanha.webp" alt="" loading="lazy" data-parallax="0.08">
+      <div class="baixar-dentro">
+        <span class="rotulo"><i></i><span data-t="bx.rotulo">Em breve nas lojas</span></span>
+        <h2 data-t="bx.titulo">O Boraí está chegando.</h2>
+        <p data-t="bx.texto">O aplicativo está sendo preparado com carinho para iPhone e Android. Logo esta página ganha os botões das lojas.</p>
+        <div class="lojas">
+          <div class="loja" aria-disabled="true"><svg class="ic"><use href="#i-cel"/></svg><span><small data-t="bx.para">Para iPhone</small><b>App Store</b></span><em data-t="bx.breve">em breve</em></div>
+          <div class="loja" aria-disabled="true"><svg class="ic"><use href="#i-cel"/></svg><span><small data-t="bx.paraA">Para Android</small><b>Google Play</b></span><em data-t="bx.breve">em breve</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9. PERGUNTAS ================= -->
+<section class="secao perguntas" id="perguntas" style="padding-top:24px">
+  <div class="caixa">
+    <div class="secao-cab centro">
+      <span class="rotulo sobe"><i></i><span data-t="faq.rotulo">Perguntas frequentes</span></span>
+      <h2 class="sobe" style="--i:1" data-t="faq.titulo">O que todo mundo pergunta.</h2>
+    </div>
+    <details class="pergunta sobe" open><summary><span data-t="faq.q1">É pago para quem viaja?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t="faq.r1">Não. O Boraí é grátis para o viajante, e nada é pago antes. Você paga a conta direto ao lugar, como sempre.</p></details>
+    <details class="pergunta sobe"><summary><span data-t="faq.q2">Como o lugar sabe que eu fui?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t="faq.r2">Na chegada, você mostra o QR Code da reserva e o lugar lê com o celular. Se a câmera falhar, você dita um código de 4 números que aparece embaixo do QR.</p></details>
+    <details class="pergunta sobe"><summary><span data-t="faq.q3">E se eu não puder ir?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t="faq.r3">Toque em “Não vou mais” no lembrete. O concierge avisa o lugar e libera a vaga para outra pessoa. Sem bronca e sem custo.</p></details>
+    <details class="pergunta sobe"><summary><span data-t="faq.q4">Meus dados ficam com quem?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t-html="faq.r4">Com a T.I.Sunami, que nunca vende seus dados. O lugar recebe só o necessário para a reserva: nome, horário e número de pessoas. Veja a <a href="/privacidade">Política de Privacidade</a>.</p></details>
+    <details class="pergunta sobe"><summary><span data-t="faq.q5">Funciona na minha cidade?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t="faq.r5">O Boraí cresce cidade a cidade, junto com os negócios que entram. Quanto mais lugares numa cidade, melhor o concierge fica. Tem um negócio? Ele pode ser o primeiro da sua.</p></details>
+    <details class="pergunta sobe"><summary><span data-t="faq.q6">Preciso criar outra conta?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t="faq.r6">Se você já tem conta na Tagged, não. É o mesmo login. Se não tem, cria uma só e ela vale para a família toda.</p></details>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= 10. RODAPÉ ================= -->
+<footer class="rodape">
+  <div class="caixa">
+    <div>
+      <a href="#" class="marca">Boraí</a>
+      <p class="frase" data-t="rod.frase">Boraí, seu concierge pessoal.</p>
+    </div>
+    <div>
+      <h4 data-t="rod.legal">Seus dados</h4>
+      <ul>
+        <li><a href="/privacidade" data-t="rod.priv">Política de Privacidade</a></li>
+        <li><a href="/termos" data-t="rod.termos">Termos de Uso</a></li>
+        <li><a href="/exclusao-de-dados" data-t="rod.excl">Exclusão de conta e dados</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-t="rod.fale">Fale com a gente</h4>
+      <ul>
+        <li><a href="mailto:privacidade@apptagged.com" data-t="rod.contato">Contato</a></li>
+        <li><a href="https://tisunami.com/botai" rel="noopener" data-t="rod.neg">Para negócios: BotAí</a></li>
+        <li><a href="https://tisunami.com" rel="noopener" data-t="rod.tis">Um produto T.I.Sunami</a></li>
+      </ul>
+    </div>
+    <div class="base"><span>© 2026 T.I.Sunami</span><span data-t="rod.fotos">Fotos: Unsplash, licença Unsplash.</span></div>
+  </div>
+</footer>
+
+<script src="/js/textos/en.js"></script>
+<script src="/js/textos/es.js"></script>
+<script src="/js/borai.js"></script>
+</body>
+</html>
