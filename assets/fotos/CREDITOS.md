@@ -18,3 +18,5 @@ Todas as fotos são do Unsplash, sob a [Unsplash License](https://unsplash.com/l
 | jantar-a-dois-retrato.webp | Mesmo jantar (recorte vertical, mais nítido) | Holger Woizick | https://unsplash.com/@howyblackbelt | https://unsplash.com/photos/IAdBcgDP5W4 | Unsplash License | 1200 |
 | demo-caicara-1.webp | Seafood platter | Vitalii Kyktov | https://unsplash.com/@i_am_vitality | https://unsplash.com/photos/2xd9c6jQhGs | Unsplash License | — |
 | demo-surf-1.webp | Row of weathered surfboards | tatonomusic | https://unsplash.com/@tatonomusic | https://unsplash.com/photos/FFCgotROOTY | Unsplash License | — |
+| demo-caicara-2.webp | Seafood rice pan | Christopher Chung | https://unsplash.com/@christopher_chung_photography | https://unsplash.com/photos/6YWozbNU4XI | Unsplash License | — |
+| demo-caicara-3.webp | Turquoise wooden tables set for lunch on a terrace facing the sea | Ricardo Jimenez | https://unsplash.com/@ricardoj | https://unsplash.com/photos/Kzft6vrwRoM | Unsplash License | — |

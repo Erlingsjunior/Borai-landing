@@ -52,6 +52,7 @@
     moverPilulaIdioma();
     moverPilulaAbas();
     quebrarFrases();
+    montarGira();
     if (guardar) { try { localStorage.setItem(CHAVE, idioma); } catch (e) {} }
   }
   function moverPilulaIdioma() {
@@ -95,6 +96,53 @@
     });
   }
   quebrarFrases();
+
+  /* ---------------- título do topo: o verbo que se troca ---------------- */
+  // As palavras ficam empilhadas no mesmo lugar (a caixa tem a largura da maior, nada pula).
+  // O leitor de tela ouve só a primeira; quem pede menos movimento vê só a primeira, parada.
+  var relogioGira = null;
+  function montarGira() {
+    var el = document.querySelector('.hero h1 .gira');
+    if (!el || el.getAttribute('data-montado')) return;
+    clearTimeout(relogioGira); relogioGira = null;
+    var verbos = (el.getAttribute('data-verbos') || '').split('|').filter(Boolean);
+    if (verbos.length < 2) return;
+    el.setAttribute('data-montado', '1');
+    el.textContent = '';
+    var sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = verbos[0]; el.appendChild(sr);
+    var pilha = document.createElement('span'); pilha.className = 'gira-pilha'; pilha.setAttribute('aria-hidden', 'true'); el.appendChild(pilha);
+    var ps = verbos.map(function (v, i) { var s = document.createElement('span'); s.className = 'gw' + (i ? '' : ' on'); s.textContent = v; pilha.appendChild(s); return s; });
+    // o grifo amarelo começa onde a palavra começa (o vão fica à esquerda, sem grifo)
+    var em = el.parentElement;
+    // Largura da caixa: no meio entre a menor e a maior palavra. As curtas ficam perto do "hoje?",
+    // as grandes avançam um pouco para a esquerda (sem passar da borda da tela). A altura do título nunca muda.
+    var atual = 0;
+    function medir() {
+      var ls = ps.map(function (p) { return p.offsetWidth; });
+      var maior = Math.max.apply(null, ls), menor = Math.min.apply(null, ls);
+      var folga = Math.max(0, el.getBoundingClientRect().left - 8);           // quanto dá para avançar à esquerda
+      var w = Math.max(Math.round((maior + menor) / 2), maior - folga);
+      pilha.style.width = w + 'px';
+      vao(ps[atual]);
+    }
+    function vao(p) { em.style.setProperty('--vao', (pilha.offsetWidth - p.offsetWidth) + 'px'); }
+    medir();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
+    window.addEventListener('resize', medir);
+    if (calmo) return;
+    // ritmo rápido: cada palavra fica 1,6 s parada e a troca leva 0,3 s; a primeira troca vem 1,2 s depois de abrir
+    function trocar() {
+      if (!document.hidden) {
+        var velho = ps[atual]; atual = (atual + 1) % ps.length; var novo = ps[atual];
+        velho.classList.remove('on'); velho.classList.add('sai');
+        novo.classList.add('on'); vao(novo);
+        setTimeout(function () { velho.classList.add('volta'); velho.classList.remove('sai'); void velho.offsetWidth; velho.classList.remove('volta'); }, 340);
+      }
+      relogioGira = setTimeout(trocar, 1900);
+    }
+    relogioGira = setTimeout(trocar, 1200);
+  }
+  montarGira();
 
   /* ---------------- topo muda ao rolar ---------------- */
   var topo = document.getElementById('topo');
@@ -324,6 +372,9 @@
   });
 
   /* ---------------- conversa que acontece de verdade ---------------- */
+  // textos de botão que só o JS escreve (o português vem daqui)
+  original['chat.reservado'] = 'Reservado ✓';
+  original['cv.escolhido'] = 'Escolhido ✓';
   var cena = document.getElementById('cena-plano');
   var msgs = document.querySelectorAll('#msgs-vivas .msg');
   var dig = document.getElementById('digitando');
@@ -340,38 +391,68 @@
       var falta = conversaJanela.offsetTop + conversaJanela.offsetHeight + 40;
       if (falta > cena.offsetHeight) cena.style.minHeight = falta + 'px';
     }
+    // ao mudar o tamanho da tela (celular ↔ computador) a janela muda de forma: mede de novo
+    window.addEventListener('resize', function () { cena.style.minHeight = ''; crescer(); });
+    // opções do jantar: trilho que desliza sozinho (o visitante também pode arrastar)
+    var trilho = document.getElementById('opc-trilho');
+    var pontos = cena.querySelectorAll('.opc-pontos i');
+    var escolher1 = document.getElementById('escolher-1');
+    function irPara(i, suave) {
+      if (!trilho) return;
+      var alvo = trilho.children[i]; if (!alvo) return;
+      trilho.scrollTo({ left: alvo.offsetLeft - trilho.offsetLeft, behavior: suave && !calmo ? 'smooth' : 'auto' });
+      pontos.forEach(function (p, k) { p.classList.toggle('on', k === i); });
+    }
+    if (trilho) trilho.addEventListener('scroll', function () {
+      var i = Math.round(trilho.scrollLeft / Math.max(1, trilho.clientWidth));
+      pontos.forEach(function (p, k) { p.classList.toggle('on', k === i); });
+    }, { passive: true });
+    function idiomaAgora() { return doc.getAttribute('data-idioma') || 'pt'; }
     function limpar() {
       timers.forEach(clearTimeout); timers = [];
       msgs.forEach(function (m) { m.classList.remove('on', 'mostra'); });
       dig.classList.remove('on');
       botaoDois.classList.remove('feito', 'aperta');
-      var s = botaoDois.querySelector('span'); s.textContent = texto('chat.reservar', doc.getAttribute('data-idioma') || 'pt');
+      botaoDois.querySelector('span').textContent = texto('chat.reservar', idiomaAgora());
+      if (escolher1) { escolher1.classList.remove('feito', 'aperta'); escolher1.querySelector('span').textContent = texto('cv.escolher', idiomaAgora()); }
+      irPara(0, false);
+    }
+    function apertar(botao, chave) {
+      botao.classList.add('aperta');
+      depois(220, function () {
+        botao.classList.remove('aperta'); botao.classList.add('feito');
+        botao.querySelector('span').textContent = texto(chave, idiomaAgora()) || '✓';
+      });
     }
     function rodar() {
       limpar(); conversando = true;
       entra(msgs[0]);
       var t = 350;
-      // eu1, ele1, eu2, ele2, plano, (aperta), ele3
-      [[1, 'ele'], [2, 'eu'], [3, 'ele'], [4, 'ele']].forEach(function (p) {
-        if (p[1] === 'ele') { depois(t, function () { dig.classList.add('on'); }); t += 900; depois(t, function () { dig.classList.remove('on'); }); }
-        (function (i, quando) { depois(quando, function () { entra(msgs[i]); }); })(p[0], t);
-        t += p[1] === 'eu' ? 1300 : 1500;
-      });
-      t += 600;
-      depois(t, function () { botaoDois.classList.add('aperta'); });
-      depois(t + 220, function () {
-        botaoDois.classList.remove('aperta'); botaoDois.classList.add('feito');
-        botaoDois.querySelector('span').textContent = texto('chat.reservado', doc.getAttribute('data-idioma') || 'pt') || '✓';
-      });
-      t += 900;
-      depois(t, function () { dig.classList.add('on'); }); t += 1000;
-      depois(t, function () {
-        dig.classList.remove('on'); entra(msgs[5]);
-      });
-      t += 7000;
+      function fala(i, espera) {                       // concierge: "digitando" e depois a fala
+        depois(t, function () { dig.classList.add('on'); }); t += 900;
+        depois(t, function () { dig.classList.remove('on'); entra(msgs[i]); }); t += espera;
+      }
+      // eu1, ele1 (convite), opções (desliza 1 → 2 → 3 → 1, escolhe), eu2, ele2, plano (reserva), ele3
+      fala(1, 700);
+      depois(t, function () { entra(msgs[2]); }); t += 1700;
+      depois(t, function () { irPara(1, true); }); t += 1700;
+      depois(t, function () { irPara(2, true); }); t += 1700;
+      depois(t, function () { irPara(0, true); }); t += 900;
+      depois(t, function () { apertar(escolher1, 'cv.escolhido'); }); t += 900;
+      depois(t, function () { entra(msgs[3]); }); t += 1100;
+      fala(4, 900);
+      depois(t, function () { entra(msgs[5]); }); t += 1600;
+      depois(t, function () { apertar(botaoDois, 'chat.reservado'); }); t += 900;
+      fala(6, 7000);
       depois(t, function () { conversando = false; if (conversaVisivel) rodar(); });
     }
-    if (calmo) { msgs.forEach(function (m) { m.classList.add('mostra', 'on'); }); crescer(); }
+    if (calmo) {
+      msgs.forEach(function (m) { m.classList.add('mostra', 'on'); }); crescer();
+      // a troca de idioma reescreve os textos pelo data-t: por isso o botão passa a apontar para o texto de "feito"
+      function feito(botao, chave) { var s = botao.querySelector('span'); botao.classList.add('feito'); s.setAttribute('data-t', chave); s.textContent = texto(chave, idiomaAgora()); }
+      if (escolher1) feito(escolher1, 'cv.escolhido');
+      feito(botaoDois, 'chat.reservado');
+    }
     else if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {
         es.forEach(function (e) {
@@ -383,8 +464,6 @@
       }, { threshold: 0.2 }).observe(cena);
     } else { rodar(); }
   }
-  // texto do botão depois de reservar (pt vem daqui)
-  original['chat.reservado'] = 'Reservado ✓';
 
   /* ---------------- abas dos negócios ---------------- */
   var abas = document.querySelectorAll('.abas-neg [role="tab"]');

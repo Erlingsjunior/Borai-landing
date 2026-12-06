@@ -106,7 +106,15 @@ svg.ic.pp{width:15px;height:15px}
 .hero-texto{max-width:600px}
 .hero h1{font-size:clamp(40px,5.2vw,70px);letter-spacing:-.035em;line-height:1.04;margin:22px 0 22px}
 .hero h1 em{font-style:normal;color:var(--mare);position:relative;white-space:nowrap;isolation:isolate}
-.hero h1 em:after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:.04em;height:.16em;background:var(--sol);opacity:.35;border-radius:4px;transform-origin:left;animation:sublinha 1.4s .6s var(--suave) both}
+.hero h1 em:has(.gira){display:table} /* "[palavra] hoje?" sempre numa linha própria: a palavra que gira pode avançar à esquerda sem encostar no "vai" */
+.gira{display:inline-block;position:relative}
+.gira-pilha .gw{justify-self:end;white-space:nowrap} /* o fim da palavra fica sempre colado no "hoje?"; ela cresce para a esquerda */
+.gira-pilha{display:inline-grid;grid-template-columns:minmax(0,1fr);vertical-align:baseline}
+.gira-pilha .gw{grid-area:1/1;opacity:0;transform:translateY(.42em);transition:opacity .3s var(--suave),transform .3s var(--suave)}
+.gira-pilha .gw.on{opacity:1;transform:none}
+.gira-pilha .gw.sai{opacity:0;transform:translateY(-.42em)}
+.gira-pilha .gw.volta{transition:none}
+.hero h1 em:after{content:"";position:absolute;z-index:-1;left:var(--vao,0px);transition:left .3s var(--suave);right:0;bottom:.04em;height:.16em;background:var(--sol);opacity:.35;border-radius:4px;transform-origin:left;animation:sublinha 1.4s .6s var(--suave) both}
 @keyframes sublinha{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* grifo: mesmo destaque do topo, atrás das letras, desenhado da esquerda para a direita ao aparecer */
 .grifo{font-style:normal;color:var(--mare);position:relative;white-space:nowrap;isolation:isolate}
@@ -238,6 +246,26 @@ svg.ic.pp{width:15px;height:15px}
 .msg{display:none;max-width:84%;padding:10px 14px;border-radius:18px;font-size:14.5px;line-height:1.4;opacity:0;transform:translateY(10px) scale(.98);transition:opacity .5s var(--suave),transform .5s var(--suave)}
 .msg.mostra{display:block}
 .msg.plano-cartao.mostra{display:block}
+/* opções do concierge (como no app): cartões que deslizam */
+.msg.opcoes.mostra{display:block}
+.opc-trilho{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--r-lg)}
+.opc-trilho::-webkit-scrollbar{display:none}
+.opc{flex:0 0 100%;scroll-snap-align:start;background:var(--cartao);border:var(--borda);border-radius:var(--r-lg);overflow:hidden}
+.opc-foto{height:92px;background-size:cover;background-position:center}
+.opc-corpo{padding:10px 13px 13px}
+.opc-topo{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.opc-topo b{font-family:var(--titulo);font-weight:600;font-size:14.5px;line-height:1.25}
+.opc-nota{font-size:13px;font-weight:600;color:#7A4E0E;white-space:nowrap}
+.opc-cidade{font-size:12.5px;color:#41474D;margin-top:2px}
+.opc-preco{color:var(--texto);font-weight:700}
+.opc-rot{display:block;margin-top:8px;font-size:11.5px;font-weight:600;color:var(--mare-funda);letter-spacing:.01em}
+.opc p{margin:1px 0 0;font-size:12.5px;line-height:1.4;color:#2C3136}
+.opc-escolher{margin-top:10px;width:100%;height:40px;border:0;border-radius:999px;background:var(--mare);color:#fff;font-weight:700;font-size:13.5px;transition:background .3s,transform .2s}
+.opc-escolher.aperta{transform:scale(.96)}
+.opc-escolher.feito{background:var(--certo-forte,#1B7340)}
+.opc-pontos{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.opc-pontos i{width:6px;height:6px;border-radius:50%;background:#9AA3AA;transition:width .3s,background .3s}
+.opc-pontos i.on{width:16px;border-radius:3px;background:var(--mare)}
 .msg.on{opacity:1;transform:none}
 .msg.eu{align-self:flex-end;background:var(--mare);color:#fff;border-bottom-right-radius:6px}
 .msg.ele{align-self:flex-start;background:var(--cartao);border:var(--borda);border-bottom-left-radius:6px}

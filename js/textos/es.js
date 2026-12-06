@@ -6,7 +6,7 @@ window.BORAI_TEXTOS.es = {
   'nav.como': 'Cómo funciona', 'nav.reservar': 'Qué reservar', 'nav.negocios': 'Para negocios', 'nav.perguntas': 'Preguntas', 'nav.baixar': 'Descargar la app',
 
   'hero.selo': 'Boraí, tu conserje personal',
-  'hero.titulo': '¿Ya decidiste qué vas a <em>conocer hoy?</em>',
+  'hero.titulo': '¿Ya decidiste qué vas a <em><span class="gira" data-verbos="conocer|vivir|probar|descubrir|visitar|sentir|disfrutar|reservar">conocer</span> hoy?</em>',
   'hero.texto': 'Pide a tu manera. El conserje de Boraí encuentra el lugar, reserva con quien te recibe y deja todo listo en tu celular: la cena con vista, la clase de surf, el paseo en barco, la posada ideal.',
   'hero.btnViajante': 'Estoy de viaje', 'hero.btnViajanteSub': 'Descargar la app',
   'hero.btnNegocio': 'Tengo un negocio', 'hero.btnNegocioSub': 'Estar en Boraí',
@@ -176,6 +176,7 @@ window.BORAI_TEXTOS.es = {
   'res.f4': 'Tu concierge personal. En el bolsillo, en cualquier ciudad.',
   'res.f5': 'Viajar es llegar y ya saber adónde ir.',
   'chat.planoCidade': 'Tu plan en Ubatuba', 'chat.tipo1': 'Cocina caiçara · Ubatuba', 'chat.tipo2': 'Escuela de surf · Ubatuba',
+  'cv.ele1': 'Con mucho gusto. Permítame sugerirles tres mesas para esta noche:', 'cv.desde': 'desde', 'cv.pp': '/persona', 'cv.porQue': 'Por qué encaja', 'cv.dentro': 'Cómo es por dentro', 'cv.escolher': 'Elegir', 'cv.m1': 'Mesa en la terraza libre a las 19:30 · Pies en la arena · Mariscos', 'cv.m2': 'El pescado del día acaba de llegar · Pies en la arena · Mariscos', 'cv.lado': 'Pescado del día, pirão de verdad y mesas en la arena.', 'cv.eu2': 'Nos quedamos con Cozinha Caiçara Água Fria.', 'cv.ele2': 'Una elección impecable. Para el surf, les aparté la clase de las 7 h en Escola de Surf Juçara do Morro: en dos horas estarán de pie. Este es el plan:', 'cv.ele3': 'Todo reservado. Los QR de llegada ya están en Reservas, y el mar prometió colaborar.', 'cv.verOpcao': 'Ver opción', 'cv.escolhido': 'Elegido ✓',
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
 

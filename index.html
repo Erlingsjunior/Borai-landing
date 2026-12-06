@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="/assets/fotos/hero-praia.webp">
-<link rel="stylesheet" href="/css/borai.css?v=13">
+<link rel="stylesheet" href="/css/borai.css?v=16">
 <!-- Vercel Web Analytics: visitas e páginas vistas, sem cookie -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -99,7 +99,7 @@
   <div class="caixa">
     <div class="hero-texto">
       <span class="rotulo sobe"><i></i><span data-t="hero.selo">Boraí, seu concierge pessoal</span></span>
-      <h1 class="sobe" style="--i:1" data-t-html="hero.titulo">Já decidiu o que vai <em>conhecer hoje?</em></h1>
+      <h1 class="sobe" style="--i:1" data-t-html="hero.titulo">Já decidiu o que vai <em><span class="gira" data-verbos="conhecer|viver|provar|descobrir|visitar|sentir|apreciar|reservar">conhecer</span> hoje?</em></h1>
       <p class="hero-lead sobe" style="--i:2" data-t="hero.texto">Peça do seu jeito. O concierge do Boraí encontra o lugar, reserva com quem recebe e deixa tudo pronto no seu celular: o jantar com vista, a aula de surf, o passeio de barco, a pousada certa.</p>
       <div class="hero-botoes sobe" style="--i:3">
         <a href="#baixar" class="btn btn-mare">
@@ -356,16 +356,57 @@
         <div class="conversa-cab"><div class="av-conc"><svg class="ic p"><use href="#i-conc"/></svg></div><div><b data-t="app.seuConc">Seu concierge</b><small data-t="app.disp">Disponível agora</small></div></div>
         <div class="msgs-vivas" id="msgs-vivas" aria-live="off">
           <div class="msg eu mostra on" data-t="chat.eu1">Quero jantar bem hoje e fazer surf amanhã cedo. Somos dois.</div>
-          <div class="msg ele" data-t="chat.ele1">Ótimo plano! Uma pergunta só: é a primeira vez no surf?</div>
-          <div class="msg eu" data-t="chat.eu2">Primeira vez dos dois.</div>
-          <div class="msg ele" data-t="chat.ele2">Montei assim, com tempo para descansar entre um e outro:</div>
+          <div class="msg ele" data-t="cv.ele1">Com muito prazer. Permita-me sugerir três mesas para hoje à noite:</div>
+          <div class="msg opcoes" style="max-width:100%;padding:0;align-self:stretch">
+            <div class="opc-trilho" id="opc-trilho">
+              <article class="opc" aria-roledescription="opção">
+                <div class="opc-foto" style="background-image:url(/assets/fotos/demo-caicara-1.webp)"></div>
+                <div class="opc-corpo">
+                  <div class="opc-topo"><b>Cozinha Caiçara Água Fria</b><span class="opc-nota">★ 4,5</span></div>
+                  <div class="opc-cidade">Ubatuba · <span data-t="cv.desde">a partir de</span> <b class="opc-preco">R$ 125</b><span data-t="cv.pp">/pessoa</span></div>
+                  <small class="opc-rot" data-t="cv.porQue">Por que combina</small>
+                  <p data-t="cv.m1">Mesa na varanda livre às 19h30 · Pé na areia · Frutos do mar</p>
+                  <small class="opc-rot" data-t="cv.dentro">Como é lá dentro</small>
+                  <p data-t="cv.lado">Peixe do dia, pirão de verdade e mesa com os pés na areia.</p>
+                  <button type="button" class="opc-escolher" tabindex="-1" id="escolher-1"><span data-t="cv.escolher">Escolher</span></button>
+                </div>
+              </article>
+              <article class="opc" aria-roledescription="opção">
+                <div class="opc-foto" style="background-image:url(/assets/fotos/demo-caicara-3.webp)"></div>
+                <div class="opc-corpo">
+                  <div class="opc-topo"><b>Quiosque Brisa de Março</b><span class="opc-nota">★ 4,6</span></div>
+                  <div class="opc-cidade">Caraguatatuba · <span data-t="cv.desde">a partir de</span> <b class="opc-preco">R$ 140</b><span data-t="cv.pp">/pessoa</span></div>
+                  <small class="opc-rot" data-t="cv.porQue">Por que combina</small>
+                  <p data-t="cv.m1">Mesa na varanda livre às 19h30 · Pé na areia · Frutos do mar</p>
+                  <small class="opc-rot" data-t="cv.dentro">Como é lá dentro</small>
+                  <p data-t="cv.lado">Peixe do dia, pirão de verdade e mesa com os pés na areia.</p>
+                  <button type="button" class="opc-escolher" tabindex="-1"><span data-t="cv.escolher">Escolher</span></button>
+                </div>
+              </article>
+              <article class="opc" aria-roledescription="opção">
+                <div class="opc-foto" style="background-image:url(/assets/fotos/demo-caicara-2.webp)"></div>
+                <div class="opc-corpo">
+                  <div class="opc-topo"><b>Rancho Quaresmeira Lilás</b><span class="opc-nota">★ 4,7</span></div>
+                  <div class="opc-cidade">Iguape · <span data-t="cv.desde">a partir de</span> <b class="opc-preco">R$ 80</b><span data-t="cv.pp">/pessoa</span></div>
+                  <small class="opc-rot" data-t="cv.porQue">Por que combina</small>
+                  <p data-t="cv.m2">Peixe do dia chegou agora há pouco · Pé na areia · Frutos do mar</p>
+                  <small class="opc-rot" data-t="cv.dentro">Como é lá dentro</small>
+                  <p data-t="cv.lado">Peixe do dia, pirão de verdade e mesa com os pés na areia.</p>
+                  <button type="button" class="opc-escolher" tabindex="-1"><span data-t="cv.escolher">Escolher</span></button>
+                </div>
+              </article>
+            </div>
+            <div class="opc-pontos" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+          </div>
+          <div class="msg eu" data-t="cv.eu2">Ficamos com a Cozinha Caiçara Água Fria.</div>
+          <div class="msg ele" data-t="cv.ele2">Escolha irrepreensível. Para o surf, separei a turma das 7h da Escola de Surf Juçara do Morro: em duas horas vocês ficam de pé. Eis o plano:</div>
           <div class="msg plano-cartao" style="max-width:100%;padding:0;align-self:stretch">
             <div class="cab"><b data-t="chat.planoCidade">Seu plano em Ubatuba</b><span data-t="chat.pessoas">2 pessoas</span></div>
-            <div class="item-plano"><div class="mini t-caicara"></div><div class="txt"><b>Casa Ponta do Sol</b><span data-t="chat.tipo1">Cozinha caiçara · Ubatuba</span></div><div class="quando">20:00<small data-t="chat.hoje">hoje</small></div></div>
-            <div class="item-plano"><div class="mini t-surf"></div><div class="txt"><b>Escola Onda Mansa</b><span data-t="chat.tipo2">Escola de surf · Ubatuba</span></div><div class="quando">07:00<small data-t="chat.amanha">amanhã</small></div></div>
+            <div class="item-plano"><div class="mini t-caicara"></div><div class="txt"><b>Cozinha Caiçara Água Fria</b><span data-t="chat.tipo1">Cozinha caiçara · Ubatuba</span></div><div class="quando">19:30<small data-t="chat.hoje">hoje</small></div></div>
+            <div class="item-plano"><div class="mini t-surf"></div><div class="txt"><b>Escola de Surf Juçara do Morro</b><span data-t="chat.tipo2">Escola de surf · Ubatuba</span></div><div class="quando">07:00<small data-t="chat.amanha">amanhã</small></div></div>
             <button type="button" class="reservar-dois" id="reservar-dois" tabindex="-1"><span data-t="chat.reservar">Reservar os dois</span></button>
           </div>
-          <div class="msg ele" data-t="chat.ele3">Prontinho! As duas reservas estão confirmadas e o QR Code já está guardado.</div>
+          <div class="msg ele" data-t="cv.ele3">Tudo reservado. Os QR Codes de chegada já estão em Reservas, e o mar prometeu colaborar.</div>
           <div class="digitando" id="digitando"><i></i><i></i><i></i></div>
         </div>
       </div>
@@ -670,8 +711,8 @@
   </div>
 </footer>
 
-<script src="/js/textos/en.js?v=13"></script>
-<script src="/js/textos/es.js?v=13"></script>
-<script src="/js/borai.js?v=13"></script>
+<script src="/js/textos/en.js?v=16"></script>
+<script src="/js/textos/es.js?v=16"></script>
+<script src="/js/borai.js?v=16"></script>
 </body>
 </html>

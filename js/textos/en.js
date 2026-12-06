@@ -6,7 +6,7 @@ window.BORAI_TEXTOS.en = {
   'nav.como': 'How it works', 'nav.reservar': 'What to book', 'nav.negocios': 'For businesses', 'nav.perguntas': 'Questions', 'nav.baixar': 'Get the app',
 
   'hero.selo': 'Boraí, your personal concierge',
-  'hero.titulo': 'Have you decided what to <em>discover today?</em>',
+  'hero.titulo': 'Have you decided what to <em><span class="gira" data-verbos="discover|live|taste|explore|visit|feel|enjoy|book">discover</span> today?</em>',
   'hero.texto': 'Ask your way. The Boraí concierge finds the place, books with the people who will welcome you and gets everything ready on your phone: dinner with a view, a surf class, a boat trip, the right guesthouse.',
   'hero.btnViajante': 'I’m travelling', 'hero.btnViajanteSub': 'Get the app',
   'hero.btnNegocio': 'I run a business', 'hero.btnNegocioSub': 'Join Boraí',
@@ -176,6 +176,7 @@ window.BORAI_TEXTOS.en = {
   'res.f4': 'Your personal concierge. In your pocket, in any city.',
   'res.f5': 'Travelling is arriving and already knowing where to go.',
   'chat.planoCidade': 'Your plan in Ubatuba', 'chat.tipo1': 'Caiçara cuisine · Ubatuba', 'chat.tipo2': 'Surf school · Ubatuba',
+  'cv.ele1': 'With pleasure. Allow me to suggest three tables for tonight:', 'cv.desde': 'from', 'cv.pp': '/person', 'cv.porQue': 'Why it fits', 'cv.dentro': 'What it’s like inside', 'cv.escolher': 'Choose', 'cv.m1': 'Veranda table free at 7:30 pm · Toes in the sand · Seafood', 'cv.m2': 'Today’s catch just arrived · Toes in the sand · Seafood', 'cv.lado': 'Catch of the day, real fish broth and tables on the sand.', 'cv.eu2': 'We’ll take Cozinha Caiçara Água Fria.', 'cv.ele2': 'An impeccable choice. For the surf, I’ve set aside the 7 am class at Escola de Surf Juçara do Morro: within two hours you’ll both be standing. Here is the plan:', 'cv.ele3': 'Everything is booked. Your arrival QR Codes are already in Bookings, and the sea has promised to cooperate.', 'cv.verOpcao': 'See option', 'cv.escolhido': 'Chosen ✓',
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
 
