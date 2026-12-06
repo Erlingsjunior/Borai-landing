@@ -262,6 +262,7 @@
     }
     var estreito = window.matchMedia('(max-width: 640px)');
     var vagasLargas = [0.16, 0.5, 0.33, 0.68];   // altura (fração do palco), alternando para não encostar
+    var vagasEstreitas = [[0.04, 'd'], [0.42, 'e'], [0.2, 'd'], [0.6, 'e'], [0.3, 'd'], [0.08, 'e']]; // celular: por cima do celular e da foto
     var k = 0, vaga = 0, vivos = [], rodando = false, relogioAv = null, visivelAv = true;
     function criar() {
       var a = LISTA[k % LISTA.length]; k++;
@@ -276,7 +277,11 @@
       var moldura = palco.querySelector('.celular-moldura');
       var limite = moldura ? moldura.offsetLeft + moldura.offsetWidth + 12 : 0; // não cobre o celular
       var w = el.offsetWidth, h = el.offsetHeight, x, y;
-      if (estreito.matches) { x = Math.max(0, W - w + 6); y = -h + 14; }
+      if (estreito.matches) {
+        var v = vagasEstreitas[vaga % vagasEstreitas.length]; vaga++;
+        x = v[1] === 'd' ? Math.max(0, W - w - 4) : 4;
+        y = Math.round((H - 70) * v[0]);
+      }
       else {
         var folga = Math.max(0, W - limite - w + 18);
         x = W - w + 18 - Math.random() * Math.min(folga, 70);
@@ -287,12 +292,12 @@
       requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
       if (a.f) trocarFoto(a.f);
       vivos.push(el);
-      setTimeout(function () { el.classList.add('sai'); setTimeout(function () { el.remove(); vivos.splice(vivos.indexOf(el), 1); }, 800); }, (calmo || estreito.matches) ? 3200 : 3600);
+      setTimeout(function () { el.classList.add('sai'); setTimeout(function () { el.remove(); vivos.splice(vivos.indexOf(el), 1); }, 800); }, calmo ? 3200 : (estreito.matches ? 3800 : 3600));
     }
     function passo() { if (visivelAv && !document.hidden) criar(); }
     function comecar() {
       if (rodando) return; rodando = true; palco.classList.add('vivo');
-      passo(); relogioAv = setInterval(passo, (calmo || estreito.matches) ? 4000 : 2200);
+      passo(); relogioAv = setInterval(passo, calmo ? 4000 : (estreito.matches ? 2400 : 2200));
     }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { visivelAv = es[0].isIntersecting; }, { threshold: 0.15 }).observe(palco);
@@ -324,9 +329,17 @@
   var dig = document.getElementById('digitando');
   var botaoDois = document.getElementById('reservar-dois');
   if (cena && msgs.length) {
-    var passos = [], rodando = false, visivel = false, timers = [];
+    // nomes próprios: "rodando" era o mesmo dos balões do topo e travava a conversa
+    var conversando = false, conversaVisivel = false, timers = [];
     function depois(ms, fn) { timers.push(setTimeout(fn, ms)); }
-    function entra(m) { m.classList.add('mostra'); void m.offsetWidth; m.classList.add('on'); m.parentElement.insertBefore(dig, m.nextSibling); }
+    function entra(m) { m.classList.add('mostra'); void m.offsetWidth; m.classList.add('on'); m.parentElement.insertBefore(dig, m.nextSibling); crescer(); }
+    // a cena cresce para caber a conversa inteira (sem cortar nem invadir a seção seguinte) e não encolhe ao recomeçar
+    var conversaJanela = cena.querySelector('.conversa');
+    function crescer() {
+      if (!conversaJanela) return;
+      var falta = conversaJanela.offsetTop + conversaJanela.offsetHeight + 40;
+      if (falta > cena.offsetHeight) cena.style.minHeight = falta + 'px';
+    }
     function limpar() {
       timers.forEach(clearTimeout); timers = [];
       msgs.forEach(function (m) { m.classList.remove('on', 'mostra'); });
@@ -335,7 +348,7 @@
       var s = botaoDois.querySelector('span'); s.textContent = texto('chat.reservar', doc.getAttribute('data-idioma') || 'pt');
     }
     function rodar() {
-      limpar(); rodando = true;
+      limpar(); conversando = true;
       entra(msgs[0]);
       var t = 1300;
       // eu1, ele1, eu2, ele2, plano, (aperta), ele3
@@ -352,15 +365,17 @@
       });
       t += 900;
       depois(t, function () { dig.classList.add('on'); }); t += 1000;
-      depois(t, function () { dig.classList.remove('on'); entra(msgs[5]); });
+      depois(t, function () {
+        dig.classList.remove('on'); entra(msgs[5]);
+      });
       t += 7000;
-      depois(t, function () { rodando = false; if (visivel) rodar(); });
+      depois(t, function () { conversando = false; if (conversaVisivel) rodar(); });
     }
-    if (calmo) { msgs.forEach(function (m) { m.classList.add('mostra', 'on'); }); }
+    if (calmo) { msgs.forEach(function (m) { m.classList.add('mostra', 'on'); }); crescer(); }
     else if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {
-        es.forEach(function (e) { visivel = e.isIntersecting; if (visivel && !rodando) rodar(); });
-      }, { threshold: 0.35 }).observe(cena);
+        es.forEach(function (e) { conversaVisivel = e.isIntersecting; if (conversaVisivel && !conversando) rodar(); });
+      }, { threshold: 0.2 }).observe(cena);
     } else { rodar(); }
   }
   // texto do botão depois de reservar (pt vem daqui)
