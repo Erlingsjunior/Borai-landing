@@ -274,12 +274,27 @@ O `vercel.json` já cuida de:
 |---|---|---|---|
 | 🟦 | **Azul Maré** | `#0A6E8C` | Cor principal: botões, links, destaques |
 | | Maré funda | `#08566E` | Botão ao passar o mouse, títulos das páginas legais |
-| | Maré clara | `#E6F2F6` | Fundos suaves |
-| 🟨 | **Sol** | `#E9A23B` | **Só** em estrelas, celebração e no selo "visita comprovada" |
-| ⬜ | Fundo | `#F6F6F3` | Fundo claro da página |
-| ⬛ | Texto | `#16191C` | Texto principal |
+| | Maré clara | `#E3EEF1` | Fundos suaves (seção de negócios, etiquetas) |
+| 🟨 | **Sol** | `#E9A23B` | **Só** em estrelas, celebração, selo "visita comprovada" e o grifo dos títulos |
+| 🟫 | **Fundo areia** | `#EFEDE6` | Fundo da página: um branco quente e suave, que não cansa a vista (nunca branco puro) |
+| ⬜ | Cartão | `#FAF8F3` | Cartões, um pouco mais claros que o fundo para se destacarem |
+| | Linha | `#E2DED4` | Bordas finas dos cartões |
+| ⬛ | Texto | `#16191C` | Títulos e texto principal |
+| | Texto de apoio | `#4F555B` | Parágrafos e linhas de apoio |
+
+**Contraste medido** (o mínimo recomendado para leitura é 4,5:1):
+
+| Texto | Sobre o fundo areia | Sobre o cartão | Sobre a Maré clara |
+|---|---|---|---|
+| Títulos `#16191C` | 15,1:1 | 16,6:1 | 14,9:1 |
+| Texto de apoio `#4F555B` | 6,4:1 | 7,1:1 | 6,4:1 |
+| Azul Maré `#0A6E8C` | 5,0:1 | 5,5:1 | 4,9:1 |
+| Branco no botão Maré | 5,8:1 | | |
+
+O celular do topo e a faixa de fotos mantêm os tons do app (fundo `#F6F6F3`, cartão branco), para parecerem a tela real.
 
 - **Letras:** **Poppins** nos títulos e no nome "Boraí"; a letra do próprio aparelho no texto corrido.
+- **Grifo nos títulos:** a palavra principal em Azul Maré com uma faixa Sol bem clara **atrás** das letras (letras como j, g, p e ç passam por cima). Em "Nenhuma fila, nenhuma ligação" cada parte é grifada uma depois da outra quando a seção aparece.
 - **Formas:** cantos macios (cartões arredondados, botões em pílula), sombra quase invisível e muito ar em volta.
 - **Movimento leve, nunca parado:**
   - fotos que se aproximam de leve ao rolar a página;

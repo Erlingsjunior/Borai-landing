@@ -49,7 +49,7 @@ window.BORAI_TEXTOS.en = {
   'mom.7': 'The right guesthouse', 'mom.7s': 'quiet, with a view and breakfast',
   'mom.8': 'Business trip', 'mom.8s': 'a table near the hotel',
 
-  'como.rotulo': 'For travellers', 'como.titulo': 'Three steps. No queues, no phone calls.',
+  'como.rotulo': 'For travellers', 'como.titulo': 'Three steps. <em class="grifo" style="--g:0">No lines,</em> <em class="grifo" style="--g:1">no calls.</em>',
   'como.texto': 'The concierge talks to the places for you and only comes back when everything is set.',
   'como.p1t': 'Ask your way', 'como.p1d': 'Write as you would to a friend who lives in town: “dinner with a sea view tonight, for two”.',
   'como.p2t': 'It books on the spot', 'como.p2d': 'The concierge talks to each place’s assistant, checks the calendar and confirms. You get everything ready.',

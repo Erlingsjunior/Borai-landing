@@ -49,7 +49,7 @@ window.BORAI_TEXTOS.es = {
   'mom.7': 'La posada ideal', 'mom.7s': 'tranquila, con vista y desayuno',
   'mom.8': 'Viaje de trabajo', 'mom.8s': 'una mesa cerca del hotel',
 
-  'como.rotulo': 'Para quien viaja', 'como.titulo': 'Tres pasos. Sin filas, sin llamadas.',
+  'como.rotulo': 'Para quien viaja', 'como.titulo': 'Tres pasos. <em class="grifo" style="--g:0">Sin filas,</em> <em class="grifo" style="--g:1">sin llamadas.</em>',
   'como.texto': 'El conserje habla con los lugares por ti y solo vuelve cuando todo está listo.',
   'como.p1t': 'Pide a tu manera', 'como.p1d': 'Escribe como le hablarías a un amigo que vive en la ciudad: “cena con vista al mar hoy, para dos”.',
   'como.p2t': 'Reserva al momento', 'como.p2d': 'El conserje habla con el asistente de cada lugar, revisa la agenda y confirma. Recibes todo listo.',
