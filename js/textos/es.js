@@ -170,6 +170,11 @@ window.BORAI_TEXTOS.es = {
 
   'fam.breve': 'Próximamente', 'fam.aqui': 'Estás aquí', 'fam.abre': '(se abre en una pestaña nueva)',
 
+  'res.f1': '¿Qué vas a conocer hoy?',
+  'res.f2': '<span>¿Bor<b class="ai-ouro">aí</b></span> a vivir?',
+  'res.f3': 'Y ahora, ¿adónde vamos?',
+  'res.f4': 'Tu concierge personal. En el bolsillo, en cualquier ciudad.',
+  'res.f5': 'Viajar es llegar y ya saber adónde ir.',
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
 

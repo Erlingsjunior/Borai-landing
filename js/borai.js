@@ -51,6 +51,7 @@
     });
     moverPilulaIdioma();
     moverPilulaAbas();
+    quebrarFrases();
     if (guardar) { try { localStorage.setItem(CHAVE, idioma); } catch (e) {} }
   }
   function moverPilulaIdioma() {
@@ -71,6 +72,29 @@
   document.querySelectorAll('[data-idioma-btn]').forEach(function (b) {
     b.addEventListener('click', function () { aplicarIdioma(b.getAttribute('data-idioma-btn'), true); });
   });
+
+  /* ---------------- frases do mosaico: uma palavra de cada vez ---------------- */
+  // Cada palavra vira <span class="pw"> com --w (ordem). O CSS faz o resto quando o cartão ganha .visivel;
+  // nada espera fim de transição, e no modo calmo as palavras já aparecem prontas.
+  function quebrarFrases() {
+    document.querySelectorAll('.frase-txt').forEach(function (el) {
+      var n = 0, partes = [];
+      Array.prototype.slice.call(el.childNodes).forEach(function (no) {
+        if (no.nodeType === 3) {
+          no.textContent.split(/(\s+)/).forEach(function (t) {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { partes.push(document.createTextNode(t)); return; }
+            var s = document.createElement('span'); s.className = 'pw'; s.style.setProperty('--w', n++); s.textContent = t; partes.push(s);
+          });
+        } else if (no.nodeType === 1) {
+          if (!no.classList.contains('pw')) { no.classList.add('pw'); no.style.setProperty('--w', n++); } partes.push(no);
+        }
+      });
+      el.textContent = '';
+      partes.forEach(function (p) { el.appendChild(p); });
+    });
+  }
+  quebrarFrases();
 
   /* ---------------- topo muda ao rolar ---------------- */
   var topo = document.getElementById('topo');

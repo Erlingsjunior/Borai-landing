@@ -170,6 +170,11 @@ window.BORAI_TEXTOS.en = {
 
   'fam.breve': 'Coming soon', 'fam.aqui': 'You are here', 'fam.abre': '(opens in a new tab)',
 
+  'res.f1': 'What will you discover today?',
+  'res.f2': '<span>Bor<b class="ai-ouro">aí</b>?</span> Let’s go live it.',
+  'res.f3': 'So… where to next?',
+  'res.f4': 'Your personal concierge. In your pocket, in any city.',
+  'res.f5': 'Travelling is arriving and already knowing where to go.',
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
 

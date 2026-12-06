@@ -13,3 +13,5 @@ Todas as fotos são do Unsplash, sob a [Unsplash License](https://unsplash.com/l
 | jantar-a-dois.webp | Mesa para dois à beira-mar com lanterna e taças ao pôr do sol | Holger Woizick | https://unsplash.com/@howyblackbelt | https://unsplash.com/photos/IAdBcgDP5W4 | Unsplash License | 1400 |
 | viagem-negocios.webp | Viajante sorrindo com notebook e celular junto a janelas iluminadas | bruce mars | https://unsplash.com/@brucemars | https://unsplash.com/photos/S8ffHr_dxHo | Unsplash License | 1400 |
 | pousada.webp | Portas de madeira abertas para varanda com cadeira e vista de colinas | Caroline Badran | https://unsplash.com/@___atmos | https://unsplash.com/photos/aPlq_OV6DaQ | Unsplash License | 1400 |
+| drink-por-do-sol.webp | Drink vermelho e óculos escuros numa mesa à beira-mar, ao pôr do sol (Norte de Goa, Índia) | Sohan Rayguru | https://unsplash.com/@sohan_r | https://unsplash.com/photos/kq6vgUQQ3Xc | Unsplash License | 1400 |
+| atelie-ceramica.webp | Mãos moldando um pote de barro no torno, em ateliê de cerâmica | Vitaly Gariev | https://unsplash.com/@silverkblack | https://unsplash.com/photos/BFBikYWtA9c | Unsplash License | 1400 |
