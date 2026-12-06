@@ -750,6 +750,9 @@ html:not([data-idioma]) [data-lang="pt"]{display:block}
   .legenda-telas{top:auto;bottom:0;left:50%;right:auto;transform:translateX(-50%);background:rgba(22,25,28,.82)}
   .legenda-telas button{padding:0 9px;font-size:11.5px}
   .momento{width:220px;height:290px}
+  /* tela pequena: só cabe 1,5 foto; a faixa anda ~2,5x mais rápido para as fotos chegarem no mesmo ritmo do computador */
+  .momentos-trilho{animation-duration:28s}
+  .momentos:active .momentos-trilho{animation-play-state:paused}
   .momento.alto{height:320px}
   .momentos{padding-bottom:64px}
   .secao{padding:80px 0}
