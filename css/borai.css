@@ -11,7 +11,7 @@
   --certo:#2E8B57; --atencao:#C0533A;
   --r-sm:6px; --r-md:12px; --r-lg:16px; --r-xl:22px; --r-2xl:28px;
   --titulo:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --corpo:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --corpo:'Inter','Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
   --sombra-leve:0 1px 2px rgba(60,50,30,.05),0 8px 24px -18px rgba(60,50,30,.18);
   --sombra-media:0 18px 40px -24px rgba(8,86,110,.35);
   --sombra-alta:0 40px 80px -40px rgba(8,86,110,.45);
@@ -20,7 +20,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--fundo);color:var(--texto);font-family:var(--corpo);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;background:var(--fundo);color:var(--texto);font-family:var(--corpo);font-weight:400;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%;display:block}
 a{color:var(--mare)}
 button{font:inherit;cursor:pointer}
@@ -764,7 +764,23 @@ html:not([data-idioma]) [data-lang="pt"]{display:block}
   .doc-cartao{padding:28px 20px 32px}
   .idiomas button{min-width:36px;padding:0 8px}
 }
+/* movimento reduzido: nada para de funcionar, só fica parado.
+   A classe .calmo vem do <head> (configuração do sistema ou ?calmo=1). */
 @media (prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  *,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
   .sobe{opacity:1;transform:none}
 }
+html.calmo *,html.calmo *:before,html.calmo *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+/* estados finais: tudo aparece pronto, sem depender de animação terminar */
+html.calmo .sobe .grifo:after{transform:scaleX(1)}
+html.calmo .passo.aberto .m-linha,html.calmo .passo.aberto .m-ok,html.calmo .passo.aberto .m-selo{opacity:1;transform:none}
+html.calmo .painel-neg li{opacity:1;transform:none}
+html.calmo .painel-neg.ativo li:not(:last-child):after{transform:scaleY(1)}
+html.calmo .marca-gigante .l{opacity:1;transform:none}
+html.calmo .msg.mostra{opacity:1;transform:none}
+html.calmo .sobe,html.calmo.js .sobe{opacity:1;transform:none}
+html.calmo{scroll-behavior:auto}
+/* no modo calmo os avisos do topo continuam trocando, só com um esmaecer, sem se mexer */
+html.calmo .aviso-r,html.calmo .aviso-r.on,html.calmo .aviso-r.sai{transform:none!important;transition:opacity .6s ease!important}
+html.calmo .palco-foto img.troca{transition:opacity .8s ease!important}
+html.calmo .momento-marca{position:relative}

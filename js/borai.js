@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   var doc = document.documentElement;
-  var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // movimento reduzido: a classe vem do <head> (sistema ou ?calmo=1)
+  var calmo = doc.classList.contains('calmo') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var toqueFino = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ---------------- idioma (sem recarregar) ---------------- */
@@ -202,7 +203,7 @@
 
   /* ---------------- avisos de reserva aparecendo sobre a foto do topo ---------------- */
   var avisos = document.getElementById('avisos');
-  if (avisos && palco && !calmo) {
+  if (avisos && palco) {
     var foto = palco.querySelector('.palco-foto');
     var fotoBase = foto.querySelector('img');
     var LISTA = [
@@ -262,12 +263,12 @@
       requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
       if (a.f) trocarFoto(a.f);
       vivos.push(el);
-      setTimeout(function () { el.classList.add('sai'); setTimeout(function () { el.remove(); vivos.splice(vivos.indexOf(el), 1); }, 800); }, estreito.matches ? 3200 : 3600);
+      setTimeout(function () { el.classList.add('sai'); setTimeout(function () { el.remove(); vivos.splice(vivos.indexOf(el), 1); }, 800); }, (calmo || estreito.matches) ? 3200 : 3600);
     }
     function passo() { if (visivelAv && !document.hidden) criar(); }
     function comecar() {
       if (rodando) return; rodando = true; palco.classList.add('vivo');
-      passo(); relogioAv = setInterval(passo, estreito.matches ? 4000 : 2200);
+      passo(); relogioAv = setInterval(passo, (calmo || estreito.matches) ? 4000 : 2200);
     }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { visivelAv = es[0].isIntersecting; }, { threshold: 0.15 }).observe(palco);
