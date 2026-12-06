@@ -91,7 +91,7 @@ Para negócios, as abas explicam os três passos de cada tipo: **restaurante, ba
 | 6 | **O que dá para reservar** | `#reservar` | Comer, beber, aulas, passeios, bem-estar, cultura, onde dormir; faixa de viagem a trabalho |
 | 7 | **Para negócios** | `#negocios` | Abas por tipo de negócio e o botão para o BotAí |
 | 8 | **A família** | — | Tagged · Blimey · Boraí, com uma conta só |
-| 8b | **Momento da marca** | `#marca` | "Boraí" enorme, letras subindo uma a uma, a faísca pulsando de leve; "seu concierge pessoal" e "Bora + aí" |
+| 8b | **Momento da marca** | `#marca` | fundo azul fundo; "Boraí" enorme, letras subindo uma a uma, acento com um leve movimento; o bloco fica preso e a seção seguinte sobe por cima, como uma cortina |
 | 9 | **Baixar o app** | `#baixar` | App Store e Google Play "em breve" + lista de espera (desligada) |
 | 10 | **Perguntas frequentes** | `#perguntas` | É pago? Como o lugar sabe que eu fui? E se eu não puder ir? Meus dados? Funciona na minha cidade? Outra conta? |
 | 11 | **Rodapé** | — | Privacidade, termos, exclusão de dados, contato e "Um produto T.I.Sunami" |
@@ -130,8 +130,8 @@ borai-landing/
     ├── marca/               # a marca, pronta para o site e para o app
     │   ├── borai-logo.svg           # logo colorido (fundos claros)
     │   ├── borai-logo-negativo.svg  # logo para fundos escuros ("Bor" branco)
-    │   ├── borai-ai.svg             # só o "aí" com a faísca
-    │   ├── borai-icone.svg / .png   # ícone: B branco + faísca no quadrado Maré (PNG 512×512)
+    │   ├── borai-ai.svg             # só o "aí" com o acento
+    │   ├── borai-icone.svg / .png   # ícone: "aí" dourado no quadrado azul (PNG 512×512)
     │   └── borai-partilha.png       # imagem que aparece ao compartilhar o link (1200×630)
     └── fotos/
         ├── CREDITOS.md      # autor, página e licença de cada foto
@@ -298,13 +298,13 @@ O `vercel.json` já cuida de:
 | Texto de apoio `#4F555B` | 6,4:1 | 7,1:1 | 6,4:1 |
 | Azul Maré `#0A6E8C` | 5,0:1 | 5,5:1 | 4,9:1 |
 | Branco no botão Maré | 5,8:1 | | |
-| "aí" pequeno no texto `#93600F` | 4,6:1 | | |
-| Contorno dourado do "aí" no logo `#AE6F0C` | 3,5:1 | 3,9:1 | |
+| "aí" pequeno no texto, sobre o azul fundo `#F6BF4F` | 4,6:1 | | |
+| Dourado do "aí" `#F6BF4F` sobre o azul fundo `#08566E` | | | 4,6:1 (seção da marca) |
 
 O celular do topo e a faixa de fotos mantêm os tons do app (fundo `#F6F6F3`, cartão branco), para parecerem a tela real.
 
 - **Letras:** **Poppins** nos títulos e no nome "Boraí"; a letra do próprio aparelho no texto corrido.
-- **Marca:** "Bor" em Azul Maré e "aí" em dourado (Sol no alto, um dourado mais fundo embaixo), com um contorno dourado fino para o "aí" não sumir no fundo claro. O acento do "í" é uma pequena faísca. O "aí" lembra "AI" (inteligência artificial) dentro do nome: **Bor + aí**. Arquivos em `assets/marca/` (veja abaixo).
+- **Marca:** "Bor" em Azul Maré e "aí" em dourado (degradê `#F6BF4F` → `#EDA93A` → `#DC8F22`, sem contorno). O acento do "í" é uma barra inclinada com as pontas cortadas na horizontal (chanfro), que sugere movimento. O braço do "r" encosta no "a" e as duas cores se encontram num corte diagonal com a mesma inclinação do acento. O "aí" lembra "AI" (inteligência artificial): **Bor + aí**. No fundo claro o dourado é decorativo (contraste baixo); onde o "aí" precisa ser lido, ele aparece sobre o azul fundo. Arquivos em `assets/marca/` (veja abaixo); ao trocar um deles, aumente o `?v=` nos endereços, porque a pasta /assets fica guardada por 1 ano no navegador.
 - **Grifo nos títulos:** a palavra principal em Azul Maré com uma faixa Sol bem clara **atrás** das letras (letras como j, g, p e ç passam por cima). Em "Nenhuma fila, nenhuma ligação" cada parte é grifada uma depois da outra quando a seção aparece.
 - **Formas:** cantos macios (cartões arredondados, botões em pílula), sombra quase invisível e muito ar em volta.
 - **Movimento leve, nunca parado:**
