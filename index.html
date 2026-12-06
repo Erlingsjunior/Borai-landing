@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="/assets/fotos/hero-praia.webp">
-<link rel="stylesheet" href="/css/borai.css?v=9">
+<link rel="stylesheet" href="/css/borai.css?v=10">
 <!-- Vercel Web Analytics: visitas e páginas vistas, sem cookie -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -469,12 +469,15 @@
         <p class="frase-mae sobe" style="--i:2" data-t-html="neg.frase">O <strong>BotAí</strong> atende seus clientes. O <strong>Boraí</strong>, o concierge pessoal deles, traz clientes novos até você.</p>
       </div>
       <!-- Ilustração: o celular de quem viaja recebendo o aviso; o texto muda com a aba escolhida -->
+      <!-- celular saindo do bolso de uma calça jeans: tecido atrás, celular no meio, frente do bolso por cima -->
       <div class="neg-bolso sobe" style="--i:2" aria-hidden="true">
-        <div class="bolso-cel">
+        <svg class="bolso-tecido" viewBox="0 0 300 340" aria-hidden="true" focusable="false"><defs><linearGradient id="bj-fundo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B6B92"/><stop offset="1" stop-color="#223F60"/></linearGradient><pattern id="bj-sarja" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="1" y1="0" x2="1" y2="5" stroke="#fff" stroke-opacity=".08" stroke-width="1.6"/></pattern><linearGradient id="bj-some" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff"/></linearGradient><mask id="bj-mascara"><rect width="300" height="340" fill="url(#bj-some)"/></mask></defs><g mask="url(#bj-mascara)"><rect x="0" y="92" width="300" height="248" rx="30" fill="url(#bj-fundo)"/><rect x="0" y="92" width="300" height="248" rx="30" fill="url(#bj-sarja)"/><path d="M22 92V318" stroke="#D3A468" stroke-opacity=".55" stroke-width="2" stroke-dasharray="6 5" fill="none"/></g></svg>
+        <div class="bolso-boca"><div class="bolso-cel">
           <div class="bolso-tela">
             <div class="bolso-hora">9:41</div>
           </div>
-        </div>
+        </div></div>
+        <svg class="bolso-frente" viewBox="0 0 300 340" aria-hidden="true" focusable="false"><defs><linearGradient id="bj-bolso" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A7FA6"/><stop offset="1" stop-color="#2C557C"/></linearGradient><radialGradient id="bj-rebite" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#F3CFA2"/><stop offset=".55" stop-color="#C0804A"/><stop offset="1" stop-color="#7E4A22"/></radialGradient><filter id="bj-sombra" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#0B2236" flood-opacity=".45"/></filter></defs><g filter="url(#bj-sombra)"><path d="M40 166H260V290L150 332L40 290Z" fill="url(#bj-bolso)"/></g><path d="M40 166H260V290L150 332L40 290Z" fill="url(#bj-sarja)"/><path d="M40 166H260V190H40Z" fill="#fff" fill-opacity=".07"/><g fill="none" stroke="#D3A468" stroke-width="2.2" stroke-dasharray="7 5" stroke-linecap="round"><path d="M46 177H254M46 184H254"/><path d="M50 194V284L150 321L250 284V194"/><path d="M57 194V279L150 314L243 279V194"/><path d="M90 236Q150 206 210 236M90 246Q150 216 210 246" stroke-opacity=".85"/></g><g><circle cx="47" cy="171" r="6" fill="url(#bj-rebite)"/><circle cx="253" cy="171" r="6" fill="url(#bj-rebite)"/><circle cx="45.5" cy="169.5" r="1.6" fill="#fff" fill-opacity=".7"/><circle cx="251.5" cy="169.5" r="1.6" fill="#fff" fill-opacity=".7"/></g></svg>
         <div class="bolso-aviso" id="bolso-aviso">
           <span class="b-logo">B</span>
           <div class="b-corpo"><b data-t="neg.notifT">Novo cliente pelo Boraí</b>
@@ -667,8 +670,8 @@
   </div>
 </footer>
 
-<script src="/js/textos/en.js?v=9"></script>
-<script src="/js/textos/es.js?v=9"></script>
-<script src="/js/borai.js?v=9"></script>
+<script src="/js/textos/en.js?v=10"></script>
+<script src="/js/textos/es.js?v=10"></script>
+<script src="/js/borai.js?v=10"></script>
 </body>
 </html>
