@@ -385,7 +385,10 @@
       }
     });
   });
-  // painéis empilhados: os que não estão abertos ficam fora do teclado e do leitor de tela
+  // painéis empilhados: os que não estão abertos ficam fora do teclado e do leitor de tela.
+  // A classe .pronto liga o efeito de troca; sem ela (JS antigo no cache) as abas usam o hidden de sempre.
+  var paineis = document.querySelector('.paineis');
+  if (paineis) paineis.classList.add('pronto');
   abas.forEach(function (b, k) {
     var p = document.getElementById(b.getAttribute('aria-controls'));
     if (p && k !== 0) { p.inert = true; p.setAttribute('aria-hidden', 'true'); }

@@ -168,6 +168,8 @@ window.BORAI_TEXTOS.en = {
 
   'marca.assina': 'your personal concierge', 'marca.linha': 'Bora (Brazilian for “let’s go”) + <b class="ai-ouro">aí</b>: the intelligence that takes you wherever you want to go.',
 
+  'fam.breve': 'Coming soon', 'fam.aqui': 'You are here', 'fam.abre': '(opens in a new tab)',
+
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
 

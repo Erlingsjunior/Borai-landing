@@ -168,6 +168,8 @@ window.BORAI_TEXTOS.es = {
 
   'marca.assina': 'tu conserje personal', 'marca.linha': 'Bora (“vamos”, en Brasil) + <b class="ai-ouro">aí</b>: la inteligencia que te lleva adonde quieras ir.',
 
+  'fam.breve': 'Próximamente', 'fam.aqui': 'Estás aquí', 'fam.abre': '(se abre en una pestaña nueva)',
+
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
 

@@ -265,6 +265,7 @@ O `vercel.json` já cuida de:
 - **atalhos em inglês e espanhol** para as páginas legais;
 - **cabeçalhos de segurança;**
 - **cache:** longo para as fotos e de 1 hora para CSS e JS.
+- **Ao mudar CSS ou JS, aumente o número `?v=`** em `borai.css`, `borai.js`, `en.js` e `es.js` nas 4 páginas. Sem isso, quem já visitou o site fica até 1 hora com o arquivo antigo junto com a página nova (foi o que deixou as abas de negócios vazias em 6/12/2026).
 
 ### Ramificações
 

@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="/assets/fotos/hero-praia.webp">
-<link rel="stylesheet" href="/css/borai.css?v=5">
+<link rel="stylesheet" href="/css/borai.css?v=6">
 <!-- Vercel Web Analytics: visitas e páginas vistas, sem cookie -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -462,14 +462,13 @@
         <h2 class="sobe" style="--i:1" data-t-html="neg.titulo"><em class="grifo" style="--g:0">Seu negócio</em> <em class="grifo" style="--g:1">no bolso</em> de quem acabou de chegar na cidade.</h2>
         <p class="frase-mae sobe" style="--i:2" data-t-html="neg.frase">O <strong>BotAí</strong> atende seus clientes. O <strong>Boraí</strong>, o concierge pessoal deles, traz clientes novos até você.</p>
       </div>
-      <!-- Ilustração: o celular no bolso de quem viaja recebendo o aviso; o texto muda com a aba escolhida -->
+      <!-- Ilustração: o celular de quem viaja recebendo o aviso; o texto muda com a aba escolhida -->
       <div class="neg-bolso sobe" style="--i:2" aria-hidden="true">
         <div class="bolso-cel">
           <div class="bolso-tela">
             <div class="bolso-hora">9:41</div>
           </div>
         </div>
-        <div class="bolso"></div>
         <div class="bolso-aviso" id="bolso-aviso">
           <span class="b-logo">B</span>
           <div class="b-corpo"><b data-t="neg.notifT">Novo cliente pelo Boraí</b>
@@ -558,9 +557,9 @@
       </div>
       <div class="trio" style="position:relative">
         <span class="fio-conta" aria-hidden="true"></span>
-        <div class="trio-item toque"><span class="sinal" style="background:#FF6B00">T</span><div><b>Tagged</b></div><svg class="ic ok"><use href="#i-check"/></svg></div>
-        <div class="trio-item toque"><span class="sinal" style="background:#0098DA">B</span><div><b>Blimey</b></div><svg class="ic ok"><use href="#i-check"/></svg></div>
-        <div class="trio-item eu toque"><span class="sinal" style="background:var(--mare)">B</span><div><b>Boraí</b><small data-t="fam.eu">seu concierge pessoal</small></div><svg class="ic ok"><use href="#i-check"/></svg></div>
+        <a class="trio-item toque" href="https://apptagged.com" target="_blank" rel="noopener"><img class="sinal" src="/assets/familia/tagged.png" alt="" width="46" height="46" loading="lazy"><div><b>Tagged</b><span class="sr" data-t="fam.abre">(abre em nova aba)</span></div><span class="trio-fim trio-abre" aria-hidden="true"><svg class="ic"><use href="#i-enviar"/></svg></span></a>
+        <div class="trio-item"><span class="sinal" style="background:#0098DA" aria-hidden="true">B</span><div><b>Blimey</b></div><span class="trio-fim selo-breve" data-t="fam.breve">Em breve</span></div>
+        <div class="trio-item eu" aria-current="page"><img class="sinal" src="/assets/marca/borai-icone.svg" alt="" width="46" height="46"><div><b>Boraí</b><small data-t="fam.eu">seu concierge pessoal</small></div><span class="trio-fim selo-aqui" data-t="fam.aqui">Você está aqui</span></div>
       </div>
     </div>
   </div>
@@ -661,8 +660,8 @@
   </div>
 </footer>
 
-<script src="/js/textos/en.js"></script>
-<script src="/js/textos/es.js"></script>
-<script src="/js/borai.js"></script>
+<script src="/js/textos/en.js?v=6"></script>
+<script src="/js/textos/es.js?v=6"></script>
+<script src="/js/borai.js?v=6"></script>
 </body>
 </html>
