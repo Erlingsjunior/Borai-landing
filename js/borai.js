@@ -166,6 +166,116 @@
     seguir();
   }
 
+  /* ---------------- 3 passos que abrem (um por vez) ---------------- */
+  original['passo.fechar'] = 'Fechar';
+  var cartoesPasso = Array.prototype.slice.call(document.querySelectorAll('.passo'));
+  function rotuloSaiba(p) {
+    var idi = doc.getAttribute('data-idioma') || 'pt';
+    var s = p.querySelector('.saiba [data-t]');
+    if (!s) return;
+    var k = p.classList.contains('aberto') ? 'passo.fechar' : 'passo.mais';
+    s.setAttribute('data-t', k); s.textContent = texto(k, idi);
+  }
+  function digitar(p) {
+    var d = p.querySelector('.digita'); if (!d) return;
+    var cheio = texto(d.getAttribute('data-t'), doc.getAttribute('data-idioma') || 'pt') || d.textContent;
+    if (calmo) { d.textContent = cheio; return; }
+    var n = 0; d.textContent = '';
+    clearInterval(d._t); d._t = setInterval(function () { n++; d.textContent = cheio.slice(0, n); if (n >= cheio.length) clearInterval(d._t); }, 38);
+  }
+  function abrirPasso(p, abrir) {
+    p.classList.toggle('aberto', abrir);
+    p.querySelector('.saiba').setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    rotuloSaiba(p);
+    if (abrir) digitar(p);
+  }
+  cartoesPasso.forEach(function (p) {
+    var b = p.querySelector('.saiba'); if (!b) return;
+    function alternar() {
+      var abrir = !p.classList.contains('aberto');
+      cartoesPasso.forEach(function (o) { if (o !== p && o.classList.contains('aberto')) abrirPasso(o, false); });
+      abrirPasso(p, abrir);
+    }
+    b.addEventListener('click', function (e) { e.stopPropagation(); alternar(); });
+    p.addEventListener('click', function (e) { if (e.target.closest('a,button')) return; alternar(); });
+  });
+
+  /* ---------------- avisos de reserva aparecendo sobre a foto do topo ---------------- */
+  var avisos = document.getElementById('avisos');
+  if (avisos && palco && !calmo) {
+    var foto = palco.querySelector('.palco-foto');
+    var fotoBase = foto.querySelector('img');
+    var LISTA = [
+      { i: 'folha', f: 'aula-yoga', pt: ['Yoga na praia', 'amanhã 7h · reservado'], en: ['Beach yoga', 'tomorrow 7am · booked'], es: ['Yoga en la playa', 'mañana 7h · reservado'] },
+      { i: 'onda', f: 'aula-surf', pt: ['Aula de surfe', 'sábado 8h · prancha inclusa'], en: ['Surf lesson', 'Saturday 8am · board included'], es: ['Clase de surf', 'sábado 8h · tabla incluida'] },
+      { i: 'taca', f: 'jantar-a-dois', pt: ['Mesa para dois', 'hoje 20h · varanda'], en: ['Table for two', 'tonight 8pm · terrace'], es: ['Mesa para dos', 'hoy 20h · terraza'] },
+      { i: 'estrela', sol: true, pt: ['Só quem foi avalia', 'visita comprovada · ★ 5'], en: ['Only real guests review', 'verified visit · ★ 5'], es: ['Solo quien fue opina', 'visita comprobada · ★ 5'] },
+      { i: 'barco', f: 'vista-mar', pt: ['Passeio de veleiro', 'domingo 10h · 4 pessoas'], en: ['Sailing trip', 'Sunday 10am · 4 people'], es: ['Paseo en velero', 'domingo 10h · 4 personas'] },
+      { i: 'pasta', f: 'viagem-negocios', pt: ['Pub para reunião de negócios', 'quinta 19h · mesa reservada'], en: ['Pub for a business meeting', 'Thursday 7pm · table booked'], es: ['Pub para reunión de negocios', 'jueves 19h · mesa reservada'] },
+      { i: 'cama', f: 'hero-praia', pt: ['Pousada', 'sexta a domingo · vista pro mar'], en: ['Guesthouse', 'Friday to Sunday · sea view'], es: ['Posada', 'viernes a domingo · vista al mar'] },
+      { i: 'bussola', f: 'vista-montanha', pt: ['Trilha ao nascer do sol', 'confirmada'], en: ['Sunrise trail', 'confirmed'], es: ['Sendero al amanecer', 'confirmado'] },
+      { i: 'garfo', f: 'viagem-negocios', pt: ['Café perto do hotel', 'amanhã 8h'], en: ['Coffee near the hotel', 'tomorrow 8am'], es: ['Café cerca del hotel', 'mañana 8h'] }
+    ];
+    // fotos de cada tema, carregadas só depois que a página abriu
+    var fotosTema = {}, fotoAtiva = null;
+    function prepararFotos() {
+      LISTA.forEach(function (a) {
+        if (!a.f || fotosTema[a.f]) return;
+        if (fotoBase.getAttribute('src').indexOf(a.f) >= 0) { fotosTema[a.f] = fotoBase; return; }
+        var im = new Image(); im.alt = ''; im.className = 'troca'; im.decoding = 'async';
+        im.setAttribute('data-parallax', fotoBase.getAttribute('data-parallax') || '0.12');
+        im.src = '/assets/fotos/' + a.f + '.webp';
+        foto.insertBefore(im, fotoBase.nextSibling); fotosTema[a.f] = im; paralaxe.push(im);
+      });
+      rolarParalaxe();
+    }
+    function trocarFoto(nome) {
+      var alvoF = fotosTema[nome]; if (!alvoF || alvoF === fotoAtiva) return;
+      if (!alvoF.complete) return; // ainda carregando: mantém a atual
+      foto.querySelectorAll('img.troca').forEach(function (im) { im.classList.toggle('on', im === alvoF); });
+      fotoAtiva = alvoF;
+    }
+    var estreito = window.matchMedia('(max-width: 640px)');
+    var vagasLargas = [0.16, 0.5, 0.33, 0.68];   // altura (fração do palco), alternando para não encostar
+    var k = 0, vaga = 0, vivos = [], rodando = false, relogioAv = null, visivelAv = true;
+    function criar() {
+      var a = LISTA[k % LISTA.length]; k++;
+      var idi = doc.getAttribute('data-idioma') || 'pt';
+      var t = a[idi] || a.pt;
+      var el = document.createElement('div'); el.className = 'aviso-r';
+      el.innerHTML = '<span class="bola' + (a.sol ? ' sol' : '') + '"><svg class="ic p"' + (a.sol ? ' style="fill:currentColor"' : '') + '><use href="#i-' + a.i + '"/></svg></span>' +
+        '<span><span></span><small></small></span>' + (a.sol ? '' : '<span class="ok"><svg class="ic"><use href="#i-v"/></svg></span>');
+      el.querySelector('span > span').textContent = t[0]; el.querySelector('small').textContent = t[1];
+      avisos.appendChild(el);
+      var W = palco.clientWidth, H = palco.clientHeight;
+      var moldura = palco.querySelector('.celular-moldura');
+      var limite = moldura ? moldura.offsetLeft + moldura.offsetWidth + 12 : 0; // não cobre o celular
+      var w = el.offsetWidth, h = el.offsetHeight, x, y;
+      if (estreito.matches) { x = Math.max(0, W - w + 6); y = -h + 14; }
+      else {
+        var folga = Math.max(0, W - limite - w + 18);
+        x = W - w + 18 - Math.random() * Math.min(folga, 70);
+        x = Math.max(limite, x);
+        y = Math.max(80, Math.round(H * vagasLargas[vaga % vagasLargas.length])); vaga++;
+      }
+      el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
+      requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
+      if (a.f) trocarFoto(a.f);
+      vivos.push(el);
+      setTimeout(function () { el.classList.add('sai'); setTimeout(function () { el.remove(); vivos.splice(vivos.indexOf(el), 1); }, 800); }, estreito.matches ? 3200 : 3600);
+    }
+    function passo() { if (visivelAv && !document.hidden) criar(); }
+    function comecar() {
+      if (rodando) return; rodando = true; palco.classList.add('vivo');
+      passo(); relogioAv = setInterval(passo, estreito.matches ? 4000 : 2200);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { visivelAv = es[0].isIntersecting; }, { threshold: 0.15 }).observe(palco);
+    }
+    function iniciarAvisos() { prepararFotos(); fotosTema['hero-praia'] = fotosTema['hero-praia'] || fotoBase; setTimeout(comecar, 900); }
+    if (document.readyState === 'complete') iniciarAvisos(); else window.addEventListener('load', iniciarAvisos);
+  }
+
   /* ---------------- QR Code ilustrativo (desenho, não lê) ---------------- */
   document.querySelectorAll('.qr-desenho').forEach(function (svg) {
     var n = 29, out = '', seed = 20261206;
@@ -249,10 +359,18 @@
       b.tabIndex = on ? 0 : -1;
       var painel = document.getElementById(b.getAttribute('aria-controls'));
       if (painel) {
-        painel.hidden = !on;
+        painel.classList.toggle('ativo', on);
+        painel.inert = !on;
+        if (on) painel.removeAttribute('aria-hidden'); else painel.setAttribute('aria-hidden', 'true');
         if (on) painel.querySelectorAll('li').forEach(function (li) { li.style.animation = 'none'; void li.offsetWidth; li.style.animation = ''; });
       }
     });
+    // celular no bolso: o aviso muda junto com a aba
+    var aviso = document.getElementById('bolso-aviso');
+    if (aviso) {
+      aviso.querySelectorAll('.b-txt').forEach(function (t) { t.classList.toggle('on', +t.getAttribute('data-n') === i); });
+      if (!calmo) { aviso.classList.remove('chega'); void aviso.offsetWidth; aviso.classList.add('chega'); }
+    }
     if (foco) abas[i].focus();
     var trilho = abas[i].parentElement;
     if (trilho.scrollWidth > trilho.clientWidth) trilho.scrollTo({ left: abas[i].offsetLeft - 20, behavior: calmo ? 'auto' : 'smooth' });
@@ -266,6 +384,11 @@
         abrirAba((i + (e.key === 'ArrowRight' ? 1 : -1) + abas.length) % abas.length, true);
       }
     });
+  });
+  // painéis empilhados: os que não estão abertos ficam fora do teclado e do leitor de tela
+  abas.forEach(function (b, k) {
+    var p = document.getElementById(b.getAttribute('aria-controls'));
+    if (p && k !== 0) { p.inert = true; p.setAttribute('aria-hidden', 'true'); }
   });
   if (abas.length && !calmo) {
     var neg = document.getElementById('negocios');
