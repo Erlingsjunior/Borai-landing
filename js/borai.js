@@ -350,10 +350,10 @@
     function rodar() {
       limpar(); conversando = true;
       entra(msgs[0]);
-      var t = 1300;
+      var t = 350;
       // eu1, ele1, eu2, ele2, plano, (aperta), ele3
       [[1, 'ele'], [2, 'eu'], [3, 'ele'], [4, 'ele']].forEach(function (p) {
-        if (p[1] === 'ele') { depois(t, function () { dig.classList.add('on'); }); t += 1100; depois(t, function () { dig.classList.remove('on'); }); }
+        if (p[1] === 'ele') { depois(t, function () { dig.classList.add('on'); }); t += 900; depois(t, function () { dig.classList.remove('on'); }); }
         (function (i, quando) { depois(quando, function () { entra(msgs[i]); }); })(p[0], t);
         t += p[1] === 'eu' ? 1300 : 1500;
       });
@@ -374,7 +374,12 @@
     if (calmo) { msgs.forEach(function (m) { m.classList.add('mostra', 'on'); }); crescer(); }
     else if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) {
-        es.forEach(function (e) { conversaVisivel = e.isIntersecting; if (conversaVisivel && !conversando) rodar(); });
+        es.forEach(function (e) {
+          conversaVisivel = e.isIntersecting;
+          // saiu da tela: para e volta ao começo, para recomeçar na hora quando voltar
+          if (!conversaVisivel && conversando) { limpar(); conversando = false; entra(msgs[0]); dig.classList.remove("on"); }
+          if (conversaVisivel && !conversando) rodar();
+        });
       }, { threshold: 0.2 }).observe(cena);
     } else { rodar(); }
   }

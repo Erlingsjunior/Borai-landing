@@ -15,3 +15,6 @@ Todas as fotos são do Unsplash, sob a [Unsplash License](https://unsplash.com/l
 | pousada.webp | Portas de madeira abertas para varanda com cadeira e vista de colinas | Caroline Badran | https://unsplash.com/@___atmos | https://unsplash.com/photos/aPlq_OV6DaQ | Unsplash License | 1400 |
 | drink-por-do-sol.webp | Drink vermelho e óculos escuros numa mesa à beira-mar, ao pôr do sol (Norte de Goa, Índia) | Sohan Rayguru | https://unsplash.com/@sohan_r | https://unsplash.com/photos/kq6vgUQQ3Xc | Unsplash License | 1400 |
 | atelie-ceramica.webp | Mãos moldando um pote de barro no torno, em ateliê de cerâmica | Vitaly Gariev | https://unsplash.com/@silverkblack | https://unsplash.com/photos/BFBikYWtA9c | Unsplash License | 1400 |
+| jantar-a-dois-retrato.webp | Mesmo jantar (recorte vertical, mais nítido) | Holger Woizick | https://unsplash.com/@howyblackbelt | https://unsplash.com/photos/IAdBcgDP5W4 | Unsplash License | 1200 |
+| demo-caicara-1.webp | Seafood platter | Vitalii Kyktov | https://unsplash.com/@i_am_vitality | https://unsplash.com/photos/2xd9c6jQhGs | Unsplash License | — |
+| demo-surf-1.webp | Row of weathered surfboards | tatonomusic | https://unsplash.com/@tatonomusic | https://unsplash.com/photos/FFCgotROOTY | Unsplash License | — |

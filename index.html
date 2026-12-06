@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="/assets/fotos/hero-praia.webp">
-<link rel="stylesheet" href="/css/borai.css?v=11">
+<link rel="stylesheet" href="/css/borai.css?v=12">
 <!-- Vercel Web Analytics: visitas e páginas vistas, sem cookie -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -181,7 +181,7 @@
               <div class="bal eu" data-t="chat.eu1">Quero jantar bem hoje e fazer surf amanhã cedo. Somos dois.</div>
               <div class="bal ele" data-t="chat.ele1">Ótimo plano! Uma pergunta só: é a primeira vez no surf?</div>
               <div class="bal eu" data-t="chat.eu2">Primeira vez dos dois.</div>
-              <div class="bal ele" data-t="chat.ele2">Então montei assim, com tempo para descansar entre um e outro:</div>
+              <div class="bal ele" data-t="chat.ele2">Montei assim, com tempo para descansar entre um e outro:</div>
               <div class="plano-cartao">
                 <div class="cab"><b data-t="chat.seuPlano">Seu plano</b><span data-t="chat.pessoas">2 pessoas</span></div>
                 <div class="item-plano"><div class="mini f-jantar"></div><div class="txt"><b>Casa Ponta do Sol</b><span data-t="chat.item1">Jantar · mesa na varanda</span></div><div class="quando">20:00<small data-t="chat.hoje">hoje</small></div></div>
@@ -351,18 +351,18 @@
   <div class="caixa plano-grade">
     <div class="cena sobe" id="cena-plano">
       <!-- Foto: Holger Woizick, Unsplash — https://unsplash.com/photos/IAdBcgDP5W4 -->
-      <div class="cena-foto"><img src="/assets/fotos/jantar-a-dois.webp" alt="" loading="lazy" data-parallax="0.1" width="1400" height="788" style="object-position:40% 50%"></div>
+      <div class="cena-foto"><img src="/assets/fotos/jantar-a-dois-retrato.webp" alt="" loading="lazy" data-parallax="0.1" width="1200" height="1530" style="object-position:30% 50%"></div>
       <div class="conversa">
         <div class="conversa-cab"><div class="av-conc"><svg class="ic p"><use href="#i-conc"/></svg></div><div><b data-t="app.seuConc">Seu concierge</b><small data-t="app.disp">Disponível agora</small></div></div>
         <div class="msgs-vivas" id="msgs-vivas" aria-live="off">
           <div class="msg eu mostra on" data-t="chat.eu1">Quero jantar bem hoje e fazer surf amanhã cedo. Somos dois.</div>
           <div class="msg ele" data-t="chat.ele1">Ótimo plano! Uma pergunta só: é a primeira vez no surf?</div>
           <div class="msg eu" data-t="chat.eu2">Primeira vez dos dois.</div>
-          <div class="msg ele" data-t="chat.ele2">Então montei assim, com tempo para descansar entre um e outro:</div>
+          <div class="msg ele" data-t="chat.ele2">Montei assim, com tempo para descansar entre um e outro:</div>
           <div class="msg plano-cartao" style="max-width:100%;padding:0;align-self:stretch">
-            <div class="cab"><b data-t="chat.seuPlano">Seu plano</b><span data-t="chat.pessoas">2 pessoas</span></div>
-            <div class="item-plano"><div class="mini f-jantar"></div><div class="txt"><b>Casa Ponta do Sol</b><span data-t="chat.item1">Jantar · mesa na varanda</span></div><div class="quando">20:00<small data-t="chat.hoje">hoje</small></div></div>
-            <div class="item-plano"><div class="mini f-surf"></div><div class="txt"><b>Escola Onda Mansa</b><span data-t="chat.item2">Aula para iniciantes · 2 h</span></div><div class="quando">07:00<small data-t="chat.amanha">amanhã</small></div></div>
+            <div class="cab"><b data-t="chat.planoCidade">Seu plano em Ubatuba</b><span data-t="chat.pessoas">2 pessoas</span></div>
+            <div class="item-plano"><div class="mini t-caicara"></div><div class="txt"><b>Casa Ponta do Sol</b><span data-t="chat.tipo1">Cozinha caiçara · Ubatuba</span></div><div class="quando">20:00<small data-t="chat.hoje">hoje</small></div></div>
+            <div class="item-plano"><div class="mini t-surf"></div><div class="txt"><b>Escola Onda Mansa</b><span data-t="chat.tipo2">Escola de surf · Ubatuba</span></div><div class="quando">07:00<small data-t="chat.amanha">amanhã</small></div></div>
             <button type="button" class="reservar-dois" id="reservar-dois" tabindex="-1"><span data-t="chat.reservar">Reservar os dois</span></button>
           </div>
           <div class="msg ele" data-t="chat.ele3">Prontinho! As duas reservas estão confirmadas e o QR Code já está guardado.</div>
@@ -373,7 +373,7 @@
     <div>
       <span class="rotulo sobe"><i></i><span data-t="plano.rotulo">Um plano montado de verdade</span></span>
       <h2 class="sobe" style="--i:1;font-size:clamp(32px,3.6vw,48px);margin:18px 0 16px;letter-spacing:-.03em" data-t="plano.titulo">Você diz uma frase. Ele monta a noite e a manhã seguinte.</h2>
-      <p class="sobe" style="--i:2;font-size:18px;color:var(--calmo)" data-t="plano.texto">Uma pergunta por vez, só o necessário. No fim, um cartão com os horários reservados e o QR Code de chegada guardado no celular.</p>
+      <p class="sobe" style="--i:2;font-size:18px;color:#41474D" data-t="plano.texto">Uma pergunta por vez, só o necessário. No fim, um cartão com os horários reservados e o QR Code de chegada guardado no celular.</p>
       <ul class="lista-bens">
         <li class="sobe toque" style="--i:2"><span><svg class="ic p"><use href="#i-v"/></svg></span><div><b data-t="plano.b1">Confirmação na hora</b><small data-t="plano.b1d">O concierge combina direto com quem recebe você, conferindo a agenda do lugar.</small></div></li>
         <li class="sobe toque" style="--i:3"><span><svg class="ic p"><use href="#i-sino"/></svg></span><div><b data-t="plano.b2">Lembrete no dia</b><small data-t="plano.b2d">Mudou o plano? Remarque ou cancele com um toque, sem constrangimento.</small></div></li>
@@ -670,8 +670,8 @@
   </div>
 </footer>
 
-<script src="/js/textos/en.js?v=11"></script>
-<script src="/js/textos/es.js?v=11"></script>
-<script src="/js/borai.js?v=11"></script>
+<script src="/js/textos/en.js?v=12"></script>
+<script src="/js/textos/es.js?v=12"></script>
+<script src="/js/borai.js?v=12"></script>
 </body>
 </html>

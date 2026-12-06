@@ -35,7 +35,7 @@ window.BORAI_TEXTOS.en = {
   'chat.eu1': 'I want a good dinner tonight and to surf early tomorrow. We’re two.',
   'chat.ele1': 'Great plan! Just one question: is it your first time surfing?',
   'chat.eu2': 'First time for both of us.',
-  'chat.ele2': 'Then here’s the plan, with time to rest in between:',
+  'chat.ele2': 'Here’s the plan, with time to rest in between:',
   'chat.seuPlano': 'Your plan', 'chat.pessoas': '2 people', 'chat.item1': 'Dinner · terrace table', 'chat.item2': 'Beginners class · 2 h',
   'chat.hoje': 'today', 'chat.amanha': 'tomorrow', 'chat.reservar': 'Book both', 'chat.reservado': 'Booked ✓',
   'chat.ele3': 'All set! Both bookings are confirmed and your QR Code is saved.',
@@ -175,6 +175,7 @@ window.BORAI_TEXTOS.en = {
   'res.f3': 'So… where to next?',
   'res.f4': 'Your personal concierge. In your pocket, in any city.',
   'res.f5': 'Travelling is arriving and already knowing where to go.',
+  'chat.planoCidade': 'Your plan in Ubatuba', 'chat.tipo1': 'Caiçara cuisine · Ubatuba', 'chat.tipo2': 'Surf school · Ubatuba',
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
 
