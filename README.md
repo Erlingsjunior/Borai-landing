@@ -91,6 +91,7 @@ Para negócios, as abas explicam os três passos de cada tipo: **restaurante, ba
 | 6 | **O que dá para reservar** | `#reservar` | Comer, beber, aulas, passeios, bem-estar, cultura, onde dormir; faixa de viagem a trabalho |
 | 7 | **Para negócios** | `#negocios` | Abas por tipo de negócio e o botão para o BotAí |
 | 8 | **A família** | — | Tagged · Blimey · Boraí, com uma conta só |
+| 8b | **Momento da marca** | `#marca` | "Boraí" enorme, letras subindo uma a uma, a faísca pulsando de leve; "seu concierge pessoal" e "Bora + aí" |
 | 9 | **Baixar o app** | `#baixar` | App Store e Google Play "em breve" + lista de espera (desligada) |
 | 10 | **Perguntas frequentes** | `#perguntas` | É pago? Como o lugar sabe que eu fui? E se eu não puder ir? Meus dados? Funciona na minha cidade? Outra conta? |
 | 11 | **Rodapé** | — | Privacidade, termos, exclusão de dados, contato e "Um produto T.I.Sunami" |
@@ -116,7 +117,7 @@ borai-landing/
 ├── privacidade.html         # Política de Privacidade (pt, en, es na mesma página)
 ├── termos.html              # Termos de Uso (pt, en, es)
 ├── exclusao-de-dados.html   # como pedir a exclusão da conta e dos dados (pt, en, es)
-├── favicon.svg              # ícone da aba do navegador
+├── favicon.svg              # ícone da aba do navegador (o mesmo de assets/marca/borai-icone.svg)
 ├── vercel.json              # endereços limpos, atalhos, cabeçalhos de segurança e cache
 ├── css/
 │   └── borai.css            # todo o visual: cores, letras, cartões, movimento, celular
@@ -126,6 +127,12 @@ borai-landing/
 │       ├── en.js            # todos os textos em inglês
 │       └── es.js            # todos os textos em espanhol
 └── assets/
+    ├── marca/               # a marca, pronta para o site e para o app
+    │   ├── borai-logo.svg           # logo colorido (fundos claros)
+    │   ├── borai-logo-negativo.svg  # logo para fundos escuros ("Bor" branco)
+    │   ├── borai-ai.svg             # só o "aí" com a faísca
+    │   ├── borai-icone.svg / .png   # ícone: B branco + faísca no quadrado Maré (PNG 512×512)
+    │   └── borai-partilha.png       # imagem que aparece ao compartilhar o link (1200×630)
     └── fotos/
         ├── CREDITOS.md      # autor, página e licença de cada foto
         └── *.webp           # fotos otimizadas
@@ -275,7 +282,7 @@ O `vercel.json` já cuida de:
 | 🟦 | **Azul Maré** | `#0A6E8C` | Cor principal: botões, links, destaques |
 | | Maré funda | `#08566E` | Botão ao passar o mouse, títulos das páginas legais |
 | | Maré clara | `#E3EEF1` | Fundos suaves (seção de negócios, etiquetas) |
-| 🟨 | **Sol** | `#E9A23B` | **Só** em estrelas, celebração, selo "visita comprovada" e o grifo dos títulos |
+| 🟨 | **Sol** | `#E9A23B` | **Só** em estrelas, celebração, selo "visita comprovada", o grifo dos títulos **e o "aí" da marca** (exceção aprovada pelo Erling) |
 | 🟫 | **Fundo areia** | `#EFEDE6` | Fundo da página: um branco quente e suave, que não cansa a vista (nunca branco puro) |
 | ⬜ | Cartão | `#FAF8F3` | Cartões, um pouco mais claros que o fundo para se destacarem |
 | | Linha | `#E2DED4` | Bordas finas dos cartões |
@@ -290,10 +297,13 @@ O `vercel.json` já cuida de:
 | Texto de apoio `#4F555B` | 6,4:1 | 7,1:1 | 6,4:1 |
 | Azul Maré `#0A6E8C` | 5,0:1 | 5,5:1 | 4,9:1 |
 | Branco no botão Maré | 5,8:1 | | |
+| "aí" pequeno no texto `#93600F` | 4,6:1 | | |
+| Contorno dourado do "aí" no logo `#AE6F0C` | 3,5:1 | 3,9:1 | |
 
 O celular do topo e a faixa de fotos mantêm os tons do app (fundo `#F6F6F3`, cartão branco), para parecerem a tela real.
 
 - **Letras:** **Poppins** nos títulos e no nome "Boraí"; a letra do próprio aparelho no texto corrido.
+- **Marca:** "Bor" em Azul Maré e "aí" em dourado (Sol no alto, um dourado mais fundo embaixo), com um contorno dourado fino para o "aí" não sumir no fundo claro. O acento do "í" é uma pequena faísca. O "aí" lembra "AI" (inteligência artificial) dentro do nome: **Bor + aí**. Arquivos em `assets/marca/` (veja abaixo).
 - **Grifo nos títulos:** a palavra principal em Azul Maré com uma faixa Sol bem clara **atrás** das letras (letras como j, g, p e ç passam por cima). Em "Nenhuma fila, nenhuma ligação" cada parte é grifada uma depois da outra quando a seção aparece.
 - **Formas:** cantos macios (cartões arredondados, botões em pílula), sombra quase invisível e muito ar em volta.
 - **Movimento leve, nunca parado:**

@@ -166,6 +166,8 @@ window.BORAI_TEXTOS.en = {
   'mini.confirmado': 'Confirmed',
   'mini.comprovada': 'Verified visit',
 
+  'marca.assina': 'your personal concierge', 'marca.linha': 'Bora (Brazilian for “let’s go”) + <b class="ai-ouro">aí</b>: the intelligence that takes you wherever you want to go.',
+
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
 

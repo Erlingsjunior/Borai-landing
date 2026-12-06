@@ -166,6 +166,8 @@ window.BORAI_TEXTOS.es = {
   'mini.confirmado': 'Confirmado',
   'mini.comprovada': 'Visita comprobada',
 
+  'marca.assina': 'tu conserje personal', 'marca.linha': 'Bora (“vamos”, en Brasil) + <b class="ai-ouro">aí</b>: la inteligencia que te lleva adonde quieras ir.',
+
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
 
