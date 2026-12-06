@@ -308,6 +308,46 @@
     });
   }
 
+  /* ---------------- lista de espera ("me avise quando lançar") ----------------
+     O destino fica num lugar só: o atributo data-destino do formulário, no index.html.
+     Vazio = o campo só aparece em localhost ou com ?previa=lista, e nada é enviado. */
+  var lista = document.getElementById('lista-espera');
+  if (lista) {
+    original['lista.enviando'] = 'Enviando…';
+    original['lista.ok'] = 'Pronto! Avisamos você quando o Boraí lançar.';
+    original['lista.invalido'] = 'Confira o e-mail, parece que falta alguma coisa.';
+    original['lista.erro'] = 'Não deu certo agora. Tente de novo em instantes.';
+    original['lista.previa'] = 'Prévia: nada foi enviado. A lista ainda não está aberta.';
+    var destino = (lista.getAttribute('data-destino') || '').trim();
+    var previa = !destino && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]previa=lista\b/.test(location.search));
+    var destinoValido = /^https:\/\//.test(destino);
+    if (destinoValido || previa) lista.hidden = false;
+    var campo = lista.querySelector('input[type=email]');
+    var status = lista.querySelector('.lista-status');
+    var botaoLista = lista.querySelector('button');
+    var dizer = function (k, tipo) {
+      status.textContent = texto(k, doc.getAttribute('data-idioma') || 'pt');
+      status.setAttribute('data-tipo', tipo || '');
+    };
+    lista.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = (campo.value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) { dizer('lista.invalido', 'erro'); campo.focus(); return; }
+      if (lista.querySelector('.pote').value) { dizer('lista.ok', 'ok'); return; } // robô: finge que deu certo
+      if (!destinoValido) { dizer('lista.previa', 'aviso'); return; }
+      botaoLista.disabled = true; dizer('lista.enviando', '');
+      fetch(destino, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email: email, idioma: doc.getAttribute('data-idioma') || 'pt', pagina: 'appborai.com' })
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        lista.classList.add('feito'); campo.value = ''; dizer('lista.ok', 'ok');
+      }).catch(function () { dizer('lista.erro', 'erro'); })
+        .then(function () { botaoLista.disabled = false; });
+    });
+  }
+
   /* ---------------- começar ---------------- */
   aplicarIdioma(idiomaInicial(), false);
   topoRolou(); rolarParalaxe();

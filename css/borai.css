@@ -341,6 +341,24 @@ svg.ic.pp{width:15px;height:15px}
 .loja b{display:block;font-size:16px;line-height:1.15}
 .loja small{display:block;font-size:12px;color:var(--calmo);font-weight:600}
 .loja em{font-style:normal;margin-left:6px;font-size:11.5px;font-weight:700;color:var(--sol-texto);background:var(--sol-claro);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.lista{margin-top:26px;max-width:560px}
+.lista[hidden]{display:none}
+.lista-titulo{font-family:var(--titulo);font-weight:600;font-size:17px;margin:0 0 10px;opacity:1!important}
+.lista-linha{display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .3s,border-color .3s}
+.lista-linha:focus-within{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.6)}
+.lista input[type=email]{flex:1;min-width:0;height:50px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:#fff;font:inherit;font-size:16px;outline:none}
+.lista input[type=email]::placeholder{color:rgba(255,255,255,.72)}
+.lista .btn{min-height:50px;padding:8px 22px;font-size:15px;flex:none}
+.lista .btn:disabled{opacity:.7;cursor:wait}
+.lista .pote{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
+.baixar .lista-aviso{font-size:13.5px;margin:10px 4px 0;opacity:.85}
+.lista-aviso a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.baixar .lista-status{font-size:14.5px;font-weight:600;margin:8px 4px 0;min-height:1.4em;opacity:1}
+.lista-status[data-tipo=ok]{color:#BFEBD3}
+.lista-status[data-tipo=erro]{color:#FFD9C2}
+.lista-status[data-tipo=aviso]{color:#FBE3B8}
+.hero-nota.regiao{margin-top:8px}
+.hero-nota.regiao svg{color:var(--mare)}
 
 /* 9. perguntas */
 .perguntas .caixa{max-width:880px}
@@ -510,6 +528,7 @@ svg.ic.pp{width:15px;height:15px}
 .doc h1{font-size:clamp(30px,3.6vw,42px);margin:18px 0 10px;letter-spacing:-.03em}
 .doc .atual{color:var(--calmo);font-size:14px}
 .doc h2{font-size:20px;color:var(--mare-funda);margin:34px 0 10px}
+.doc h3{font-size:17px;color:var(--texto);margin:22px 0 6px;scroll-margin-top:96px}
 .doc p{margin:10px 0;color:#2F3438}
 .doc ul,.doc ol{margin:10px 0;padding-left:22px;color:#2F3438}
 .doc li{margin:6px 0}
@@ -588,6 +607,8 @@ html:not([data-idioma]) [data-lang="pt"]{display:block}
   .baixar-dentro{padding:32px 22px}
   .lojas{flex-direction:column}
   .loja{width:100%}
+  .lista-linha{flex-direction:column;border-radius:22px;padding:6px}
+  .lista .btn{width:100%}
   .rodape .caixa{grid-template-columns:1fr}
   .doc{padding:96px 0 56px}
   .doc-cartao{padding:28px 20px 32px}

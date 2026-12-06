@@ -107,6 +107,7 @@
         </a>
       </div>
       <p class="hero-nota sobe" style="--i:4"><svg class="ic p"><use href="#i-check"/></svg><span data-t="hero.nota">Grátis para o viajante. Nada é pago antes.</span></p>
+      <p class="hero-nota regiao sobe" style="--i:5"><svg class="ic p"><use href="#i-pino"/></svg><span data-t="hero.regiao">Começando pelo estado de São Paulo.</span></p>
     </div>
 
     <div class="palco sobe" style="--i:2" id="palco">
@@ -513,11 +514,31 @@
       <div class="baixar-dentro">
         <span class="rotulo"><i></i><span data-t="bx.rotulo">Em breve nas lojas</span></span>
         <h2 data-t="bx.titulo">O Boraí está chegando.</h2>
-        <p data-t="bx.texto">O aplicativo está sendo preparado com carinho para iPhone e Android. Logo esta página ganha os botões das lojas.</p>
+        <p data-t="bx.texto">O aplicativo está sendo preparado com carinho para iPhone e Android, começando pelo estado de São Paulo. Logo esta página ganha os botões das lojas.</p>
         <div class="lojas">
           <div class="loja" aria-disabled="true"><svg class="ic"><use href="#i-cel"/></svg><span><small data-t="bx.para">Para iPhone</small><b>App Store</b></span><em data-t="bx.breve">em breve</em></div>
           <div class="loja" aria-disabled="true"><svg class="ic"><use href="#i-cel"/></svg><span><small data-t="bx.paraA">Para Android</small><b>Google Play</b></span><em data-t="bx.breve">em breve</em></div>
         </div>
+
+        <!-- LISTA DE ESPERA ("me avise quando lançar")
+             DESTINO ÚNICO: o atributo data-destino logo abaixo.
+             - Vazio (como está): no site publicado o campo fica escondido e nenhum e-mail é guardado.
+               Para ver o campo antes, abra a página em localhost ou com ?previa=lista (nada é enviado na prévia).
+             - Depois do OK do Erling: coloque aqui o endereço HTTPS que recebe os e-mails
+               (por exemplo, o endereço de um formulário do Formspree, ou uma função própria na Vercel).
+               O site manda um POST em JSON: { "email", "idioma", "pagina" }.
+             - Nunca coloque chave, senha ou token aqui: o endereço precisa funcionar sem segredo no navegador. -->
+        <form class="lista" id="lista-espera" data-destino="" novalidate hidden>
+          <p class="lista-titulo" data-t="lista.titulo">Me avise quando lançar</p>
+          <div class="lista-linha">
+            <label class="sr" for="lista-email" data-t="lista.rotulo">Seu e-mail</label>
+            <input id="lista-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="seu@email.com" data-t-attr="placeholder:lista.exemplo">
+            <input class="pote" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="btn btn-branco" type="submit"><span data-t="lista.btn">Me avise</span><svg class="ic seta"><use href="#i-enviar"/></svg></button>
+          </div>
+          <p class="lista-aviso" data-t-html="lista.aviso">Só usamos seu e-mail para avisar quando o Boraí lançar. Você sai da lista quando quiser. Veja a <a href="/privacidade#lista-de-espera">Política de Privacidade</a>.</p>
+          <p class="lista-status" role="status" aria-live="polite"></p>
+        </form>
       </div>
     </div>
   </div>
@@ -534,7 +555,7 @@
     <details class="pergunta sobe"><summary><span data-t="faq.q2">Como o lugar sabe que eu fui?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t="faq.r2">Na chegada, você mostra o QR Code da reserva e o lugar lê com o celular. Se a câmera falhar, você dita um código de 4 números que aparece embaixo do QR.</p></details>
     <details class="pergunta sobe"><summary><span data-t="faq.q3">E se eu não puder ir?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t="faq.r3">Toque em “Não vou mais” no lembrete. O concierge avisa o lugar e libera a vaga para outra pessoa. Sem bronca e sem custo.</p></details>
     <details class="pergunta sobe"><summary><span data-t="faq.q4">Meus dados ficam com quem?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t-html="faq.r4">Com a T.I.Sunami, que nunca vende seus dados. O lugar recebe só o necessário para a reserva: nome, horário e número de pessoas. Veja a <a href="/privacidade">Política de Privacidade</a>.</p></details>
-    <details class="pergunta sobe"><summary><span data-t="faq.q5">Funciona na minha cidade?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t="faq.r5">O Boraí cresce cidade a cidade, junto com os negócios que entram. Quanto mais lugares numa cidade, melhor o concierge fica. Tem um negócio? Ele pode ser o primeiro da sua.</p></details>
+    <details class="pergunta sobe"><summary><span data-t="faq.q5">Funciona na minha cidade?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t="faq.r5">O Boraí começa pelo estado de São Paulo, primeiro pelas cidades do interior, e cresce cidade a cidade junto com os negócios que entram. Quanto mais lugares numa cidade, melhor o concierge fica. Tem um negócio? Ele pode ser o primeiro da sua.</p></details>
     <details class="pergunta sobe"><summary><span data-t="faq.q6">Preciso criar outra conta?</span><span class="mais"><svg class="ic p"><use href="#i-mais"/></svg></span></summary><p class="resp" data-t="faq.r6">Se você já tem conta na Tagged, não. É o mesmo login. Se não tem, cria uma só e ela vale para a família toda.</p></details>
   </div>
 </section>

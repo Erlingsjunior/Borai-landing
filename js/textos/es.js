@@ -116,15 +116,27 @@ window.BORAI_TEXTOS.es = {
   'fam.eu': 'tu conserje personal',
 
   'bx.rotulo': 'Pronto en las tiendas', 'bx.titulo': 'Boraí está llegando.',
-  'bx.texto': 'La aplicación se está preparando con cariño para iPhone y Android. Pronto esta página tendrá los botones de las tiendas.',
   'bx.para': 'Para iPhone', 'bx.paraA': 'Para Android', 'bx.breve': 'pronto',
+  "hero.regiao": "Empezando por el estado de São Paulo, Brasil.",
+  "bx.texto": "La aplicación se está preparando con cariño para iPhone y Android, empezando por el estado de São Paulo. Pronto esta página tendrá los botones de las tiendas.",
+  "faq.r5": "Boraí empieza por el estado de São Paulo, primero por las ciudades del interior, y crece ciudad por ciudad junto con los negocios que entran. Cuantos más lugares en una ciudad, mejor se vuelve el conserje. ¿Tienes un negocio? Puede ser el primero de la tuya.",
+  "lista.titulo": "Avísame cuando se lance",
+  "lista.rotulo": "Tu correo",
+  "lista.exemplo": "tu@correo.com",
+  "lista.btn": "Avísame",
+  "lista.aviso": "Solo usamos tu correo para avisarte cuando Boraí se lance. Puedes salir de la lista cuando quieras. Mira la <a href=\"/privacidade#lista-de-espera-es\">Política de Privacidad</a>.",
+  "lista.enviando": "Enviando…",
+  "lista.ok": "¡Listo! Te avisaremos cuando Boraí se lance.",
+  "lista.invalido": "Revisa el correo, algo no cuadra.",
+  "lista.erro": "No funcionó ahora. Inténtalo de nuevo en un momento.",
+  "lista.previa": "Vista previa: no se envió nada. La lista aún no está abierta.",
 
   'faq.rotulo': 'Preguntas frecuentes', 'faq.titulo': 'Lo que todos preguntan.',
   'faq.q1': '¿Tiene costo para quien viaja?', 'faq.r1': 'No. Boraí es gratis para quien viaja, y no se paga nada antes. Pagas la cuenta directo al lugar, como siempre.',
   'faq.q2': '¿Cómo sabe el lugar que fui?', 'faq.r2': 'Al llegar, muestras el código QR de la reserva y el lugar lo lee con el celular. Si la cámara falla, dictas un código de 4 números que aparece debajo del QR.',
   'faq.q3': '¿Y si no puedo ir?', 'faq.r3': 'Toca “Ya no voy” en el recordatorio. El conserje avisa al lugar y libera el cupo para otra persona. Sin regaños y sin costo.',
   'faq.q4': '¿Quién guarda mis datos?', 'faq.r4': 'T.I.Sunami, que nunca vende tus datos. El lugar recibe solo lo necesario para la reserva: nombre, horario y número de personas. Mira la <a href="/privacidade">Política de Privacidad</a>.',
-  'faq.q5': '¿Funciona en mi ciudad?', 'faq.r5': 'Boraí crece ciudad por ciudad, junto con los negocios que entran. Cuantos más lugares en una ciudad, mejor se vuelve el conserje. ¿Tienes un negocio? Puede ser el primero de la tuya.',
+  'faq.q5': '¿Funciona en mi ciudad?',
   'faq.q6': '¿Necesito otra cuenta?', 'faq.r6': 'Si ya tienes cuenta en Tagged, no. Es el mismo acceso. Si no tienes, creas una sola y sirve para toda la familia.',
 
   'rod.frase': 'Boraí, tu conserje personal.', 'rod.legal': 'Tus datos', 'rod.priv': 'Política de Privacidad', 'rod.termos': 'Términos de Uso',
@@ -133,3 +145,4 @@ window.BORAI_TEXTOS.es = {
 
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
+

@@ -116,15 +116,27 @@ window.BORAI_TEXTOS.en = {
   'fam.eu': 'your personal concierge',
 
   'bx.rotulo': 'Coming soon to the stores', 'bx.titulo': 'Boraí is on its way.',
-  'bx.texto': 'The app is being carefully prepared for iPhone and Android. Soon this page will get the store buttons.',
   'bx.para': 'For iPhone', 'bx.paraA': 'For Android', 'bx.breve': 'coming soon',
+  "hero.regiao": "Starting with the state of São Paulo, Brazil.",
+  "bx.texto": "The app is being carefully prepared for iPhone and Android, starting with the state of São Paulo. Soon this page will get the store buttons.",
+  "faq.r5": "Boraí starts with the state of São Paulo, beginning with cities in the interior, and grows city by city together with the businesses that join. The more places in a city, the better the concierge gets. Run a business? It can be the first in yours.",
+  "lista.titulo": "Let me know when it launches",
+  "lista.rotulo": "Your email",
+  "lista.exemplo": "you@email.com",
+  "lista.btn": "Notify me",
+  "lista.aviso": "We only use your email to tell you when Boraí launches. You can leave the list whenever you like. See the <a href=\"/privacidade#waitlist\">Privacy Policy</a>.",
+  "lista.enviando": "Sending…",
+  "lista.ok": "Done! We will let you know when Boraí launches.",
+  "lista.invalido": "Check the email, something looks off.",
+  "lista.erro": "That did not work right now. Please try again in a moment.",
+  "lista.previa": "Preview: nothing was sent. The list is not open yet.",
 
   'faq.rotulo': 'Frequently asked questions', 'faq.titulo': 'What everyone asks.',
   'faq.q1': 'Do travellers pay?', 'faq.r1': 'No. Boraí is free for travellers, and nothing is paid upfront. You pay the bill straight to the place, as always.',
   'faq.q2': 'How does the place know I went?', 'faq.r2': 'When you arrive, you show the booking’s QR Code and the place scans it with their phone. If the camera fails, you read out a 4-digit code shown under the QR.',
   'faq.q3': 'What if I can’t make it?', 'faq.r3': 'Tap “I’m not going” on the reminder. The concierge lets the place know and frees the spot for someone else. No telling-off and no cost.',
   'faq.q4': 'Who keeps my data?', 'faq.r4': 'T.I.Sunami, which never sells your data. The place only gets what the booking needs: name, time and number of people. See the <a href="/privacidade">Privacy Policy</a>.',
-  'faq.q5': 'Does it work in my city?', 'faq.r5': 'Boraí grows city by city, together with the businesses that join. The more places in a city, the better the concierge gets. Run a business? It can be the first in yours.',
+  'faq.q5': 'Does it work in my city?',
   'faq.q6': 'Do I need another account?', 'faq.r6': 'Not if you already have a Tagged account. It’s the same login. If you don’t, create one and it works for the whole family.',
 
   'rod.frase': 'Boraí, your personal concierge.', 'rod.legal': 'Your data', 'rod.priv': 'Privacy Policy', 'rod.termos': 'Terms of Use',
@@ -133,3 +145,4 @@ window.BORAI_TEXTOS.en = {
 
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
+
