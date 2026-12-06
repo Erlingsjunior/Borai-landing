@@ -329,7 +329,7 @@ svg.ic.pp{width:15px;height:15px}
 .baixar{padding:40px 0 104px}
 .baixar-cartao{position:relative;border-radius:36px;overflow:hidden;min-height:480px;display:flex;align-items:flex-end;color:#fff;isolation:isolate}
 .baixar-cartao>img{position:absolute;left:0;top:-10%;width:100%;height:120%;object-fit:cover;z-index:-2;transform:translate3d(0,var(--py,0px),0)}
-.baixar-cartao:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,40,52,.15) 0%,rgba(6,40,52,.82) 78%)}
+.baixar-cartao:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,40,52,.42) 0%,rgba(6,40,52,.86) 70%)}
 .baixar-dentro{padding:56px;max-width:720px}
 .baixar h2{font-size:clamp(32px,4vw,54px);letter-spacing:-.03em;margin:18px 0 14px}
 .baixar p{font-size:18px;opacity:.9}
