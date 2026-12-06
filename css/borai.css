@@ -104,8 +104,8 @@ svg.ic.pp{width:15px;height:15px}
 .hero .caixa{position:relative;z-index:1;display:grid;grid-template-columns:1.02fr .98fr;gap:40px;align-items:center}
 .hero-texto{max-width:600px}
 .hero h1{font-size:clamp(40px,5.2vw,70px);letter-spacing:-.035em;line-height:1.04;margin:22px 0 22px}
-.hero h1 em{font-style:normal;color:var(--mare);position:relative;white-space:nowrap}
-.hero h1 em:after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.16em;background:var(--sol);opacity:.35;border-radius:4px;transform-origin:left;animation:sublinha 1.4s .6s var(--suave) both}
+.hero h1 em{font-style:normal;color:var(--mare);position:relative;white-space:nowrap;isolation:isolate}
+.hero h1 em:after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:.04em;height:.16em;background:var(--sol);opacity:.35;border-radius:4px;transform-origin:left;animation:sublinha 1.4s .6s var(--suave) both}
 @keyframes sublinha{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .hero-lead{font-size:clamp(17px,1.45vw,19px);color:var(--calmo);max-width:520px;line-height:1.55}
 .hero-botoes{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
