@@ -366,6 +366,225 @@
     if (document.readyState === 'complete') iniciarAvisos(); else window.addEventListener('load', iniciarAvisos);
   }
 
+  /* ---------------- Como funciona: a cena viva em 6 atos ----------------
+     1 você pede · 2 ele pergunta a todos os lugares · 3 monta o panorama · 4 você escolhe, ele reserva (QR dos dois lados)
+     5 viagem sem dinheiro preso · 6 ele continua com você. Tudo é calculado a partir de (ato, tempo): no modo calmo
+     cada ato aparece pronto e parado. Lugares do catálogo de demonstração do app. */
+  var fxPalco = document.getElementById('fx-palco');
+  if (fxPalco) (function () {
+    var LUG = [["Cozinha Caiçara Água Fria","Ubatuba",125],["Rancho Quaresmeira Lilás","Iguape",80],["Quiosque Brisa de Março","Caraguatatuba",140],["Bistrô Ipê da Ladeira","Cananéia",125],["Mesa Trilho Velho","Cananéia",115],["Fogão a Lenha Bromélia Rubi","Socorro",75],["Cozinha da Roça Rio Manso","Serra Negra",80],["Forno Pitanga Madura","São Bento do Sapucaí",110],["Café Remanso Claro","São Bento do Sapucaí",30],["Empório Uvaia Mansa","Embu das Artes",50],["Bar Orvalho Novo","Serra Negra",80],["Balcão Jequitibá Antigo","Bertioga",75],["Cervejaria Coqueiro Torto","Socorro",65],["Brassagem Araçá Doce","Cunha",55],["Quiosque Céu de Agosto","Caraguatatuba",50],["Barraca Siriema Alegre","Bertioga",40],["Adega Cuíca do Vale","Serra Negra",115],["Escola de Surf Juçara do Morro","Ubatuba",150],["Surf Clube Cambuci Dourado","Cananéia",190],["Escola de Surf Araucária Torta","Ubatuba",165],["Ioga Peroba Rosa","Bertioga",60],["Espaço Guapuruvu Velho","Cananéia",60],["Escalada Grumixama Azul","São Luiz do Paraitinga",285],["Rocha Viva Embaúba Prata","Holambra",235],["Remada Maré de Lua","Caraguatatuba",95],["Aula de Cozinha Cajá Manso","Águas de Lindóia",205],["Saveiro Jacatirão","Iguape",210],["Escuna Pé de Serra Alta","Iguape",235],["Lancha Taioba Verde","São Sebastião",200],["Trilha das Águas Garoupa Mansa","Cunha",145],["Roteiro Biguá Sereno","Águas de Lindóia",115],["Trilha Pinha Seca","Campos do Jordão",110],["Caminhos Sabiá da Tarde","Caraguatatuba",80],["Rafting Fim de Tarde","Holambra",115],["Corredeira Canoa Lenta","Holambra",125],["Spa Manacá Branco","Analândia",205],["Refúgio Saracura Mansa","Serra Negra",345],["Mãos de Vento Nordeste","Cunha",215],["Termas Serra Azulada","Socorro",120],["Barbearia Sapucaia","Serra Negra",60],["Ateliê Pedra do Vigia","São Francisco Xavier",140],["Olaria Areia Fina Leste","Analândia",120],["Casa da Memória Marola Mansa","Socorro",35],["Caminhada Histórica Mirante Calmo","Analândia",60],["Pousada Neblina Clara","Embu das Artes",450],["Pousada Ingá Doce","Santo Antônio do Pinhal",525],["Pousada Tiê-Sangue","Caraguatatuba",490],["Pousada Sol de Inverno","Santo Antônio do Pinhal",600],["Hotel Canela-Sassafrás","Campos do Jordão",675],["Chalé Tucano Bico-Verde","Iguape",380],["Balada Tambor de Areia","Holambra",60],["Clube Estrela Cadente Leste","Cananéia",80],["Balada Cigarra Elétrica","Socorro",115],["Clube Coruja Acordada","Bertioga",75],["Balada Vagalume Azul","Holambra",55],["Bar Neon do Cais","Holambra",85],["Lounge Sereno da Madrugada","São Sebastião",40],["Bar Lua Cheia de Março","São Sebastião",80],["Lounge Maré Alta Noturna","Brotas",75],["Pousada Pinheirinho Bravo","Ubatuba",570],["Hotel Boto Cinza","Socorro",860],["Pousada Bambuzal Sereno","Holambra",400],["Empório Jabuticaba Preta","Analândia",35],["Trilha das Águas Mangue Manso","Santo Antônio do Pinhal",150],["Chalé Restinga Alta","Cananéia",815],["Pousada Ostra Clara","Iguape",405]];
+    var ESC = ['Pousada Pinheirinho Bravo', 'Cozinha Caiçara Água Fria', 'Escola de Surf Juçara do Morro'];
+    var DUR = [7.5, 8, 6.5, 9.5, 7, 11.5];
+    var TROCAS = [[1, 0.8, 2.4], [2, 4.4, 6.0], [1, 8.0, 9.6]];   // ato 6: [qual escolhido, ida, volta]
+    var palco = fxPalco, cel = palco.querySelector('.fx-cel');
+    var botoes = [].slice.call(document.querySelectorAll('.fx-ato'));
+    var legendas = [].slice.call(document.querySelectorAll('.fx-leg'));
+    var telas = {}; palco.querySelectorAll('.fx-tela').forEach(function (e) { telas[e.getAttribute('data-tela')] = e; });
+    function marca(e, attr) { var a = e.getAttribute(attr).split(':'), b = (e.getAttribute('data-ate') || '').split(':'); return { e: e, a: +a[0], t: +a[1], so: e.hasAttribute('data-so'), aa: b[0] ? +b[0] : 0, at: +b[1] || 0, on: null }; }
+    var marcados = [].slice.call(palco.querySelectorAll('[data-em]')).map(function (e) { return marca(e, 'data-em'); });
+    var escolhas = [].slice.call(palco.querySelectorAll('[data-esc]')).map(function (e) { return marca(e, 'data-esc'); });
+    var hud = palco.querySelector('.fx-hud'), n1 = document.getElementById('fx-n1'), n2 = document.getElementById('fx-n2'), n3 = document.getElementById('fx-n3');
+    var cv = palco.querySelector('canvas'), cx = cv.getContext('2d');
+    var W = 0, H = 0, dpr = 1, hubX = 0, hubY = 0, nos = [], idxEsc = [], estreito = false;
+    function rnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+    function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function lerp(a, b, v) { return a + (b - a) * v; }
+    function idi() { return doc.getAttribute('data-idioma') || 'pt'; }
+    function tt(c) { return texto(c, idi()); }
+    function medir() {
+      dpr = Math.min(2, window.devicePixelRatio || 1); W = palco.clientWidth; H = palco.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      estreito = W < 700;
+      var rx, ry;
+      if (estreito) { var topo = 112; hubX = W / 2; hubY = topo + (cel.offsetTop - topo) / 2; rx = W / 2 - 18; ry = (cel.offsetTop - topo) / 2 - 12; }
+      else { var esq = cel.offsetLeft + cel.offsetWidth; hubX = esq + (W - esq) / 2; hubY = H / 2 - 34; rx = Math.min((W - esq) / 2 - 30, 330); ry = H / 2 - 80; }
+      var N = LUG.length; idxEsc = [];
+      nos = LUG.map(function (l, i) {
+        var f = Math.sqrt((i + 0.6) / N), ang = i * 2.39996 + 0.5, r = 0.26 + 0.74 * f;
+        var e = ESC.indexOf(l[0]);
+        if (e >= 0) idxEsc[e] = i;
+        return { x: hubX + Math.cos(ang) * rx * r, y: hubY + Math.sin(ang) * ry * r, nome: l[0], preco: l[2], esc: e,
+          cheio: e < 0 && rnd(i + 7) < 0.2, ida: 0.4 + i * 0.028, rapido: e >= 0 || rnd(i + 11) < 0.34,
+          volta: 0.4 + i * 0.028 + 0.6 + ((e >= 0 || rnd(i + 11) < 0.34) ? 0.25 + rnd(i + 3) * 0.3 : 1.1 + rnd(i + 3) * 1.8),
+          rot: e >= 0 || i % (estreito ? 13 : 9) === 4 };
+      });
+    }
+    var caixas = [];
+    var AZUL = '#0A6E8C', VERDE = '#2E8B57', CINZA = '#A3ABB0', VERDE_F = '#1F6E43', TINTA = '#16191C';
+    function ponto(x, y, r, cor, a) { if (a <= 0) return; cx.globalAlpha = a; cx.fillStyle = cor; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill(); }
+    function halo(x, y, r, cor, a) { if (a <= 0) return; cx.globalAlpha = a; var g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, cor); g.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill(); }
+    function raio(n, t0, t1, t, volta, cor) {          // a mensagem viajando entre o concierge e o lugar
+      var v = (t - t0) / (t1 - t0); if (v <= 0 || v >= 1) return;
+      var e = v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2;
+      var x0 = volta ? n.x : hubX, y0 = volta ? n.y : hubY, x1 = volta ? hubX : n.x, y1 = volta ? hubY : n.y;
+      var x = lerp(x0, x1, e), y = lerp(y0, y1, e), xr = lerp(x0, x1, Math.max(0, e - 0.25)), yr = lerp(y0, y1, Math.max(0, e - 0.25));
+      var g = cx.createLinearGradient(xr, yr, x, y); g.addColorStop(0, 'rgba(10,110,140,0)'); g.addColorStop(1, cor);
+      cx.globalAlpha = 0.9; cx.strokeStyle = g; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(xr, yr); cx.lineTo(x, y); cx.stroke();
+      halo(x, y, 10, cor, 0.5); ponto(x, y, 3, cor, 1);
+    }
+    function rotulo(n, sub, cor, a) {
+      if (a <= 0) return;
+      cx.font = '600 11.5px Inter, system-ui, sans-serif'; cx.textBaseline = 'middle'; cx.textAlign = 'left';
+      var nome = n.nome, w = Math.max(cx.measureText(nome).width, sub ? cx.measureText(sub).width : 0) + 16, h = sub ? 36 : 22;
+      var x = n.x + 10, y = n.y - h / 2;
+      if (x + w > W - 6) x = n.x - 10 - w;
+      function bate(px, py) { return caixas.some(function (b) { return px < b[0] + b[2] + 4 && b[0] < px + w + 4 && py < b[1] + b[3] + 4 && b[1] < py + h + 4; }); }
+      var cima = estreito ? 92 : 6, baixo = estreito ? cel.offsetTop - 6 : H - 84;
+      if (y < cima) y = cima; if (y + h > baixo) y = baixo - h;
+      if (bate(x, y)) { var x2 = x > n.x ? n.x - 10 - w : n.x + 10; if (x2 >= 6 && x2 + w <= W - 6 && !bate(x2, y)) x = x2; else if (n.esc < 0) return; }
+      caixas.push([x, y, w, h]);
+      cx.globalAlpha = a * 0.96; cx.fillStyle = '#FFFFFF'; cx.beginPath();
+      if (cx.roundRect) cx.roundRect(x, y, w, h, 9); else cx.rect(x, y, w, h); cx.fill(); cx.strokeStyle = '#E2DED4'; cx.lineWidth = 1; cx.stroke();
+      cx.globalAlpha = a; cx.fillStyle = TINTA; cx.fillText(nome, x + 8, y + (sub ? 12 : 11));
+      if (sub) { cx.fillStyle = cor; cx.fillText(sub, x + 8, y + 26); }
+    }
+    function caixa(x, y, w, h, r) { cx.beginPath(); if (cx.roundRect) cx.roundRect(x, y, w, h, r); else cx.rect(x, y, w, h); }
+    function alvo() { return [cel.offsetLeft + cel.offsetWidth / 2, cel.offsetTop + Math.min(150, cel.offsetHeight * 0.3)]; }
+    function bate(x, y, w, h) { return caixas.some(function (b) { return x < b[0] + b[2] + 4 && b[0] < x + w + 4 && y < b[1] + b[3] + 4 && b[1] < y + h + 4; }); }
+    function pontinhos(x, y, a, t, cor) {               // "digitando…": três pontos que pulsam
+      for (var k = 0; k < 3; k++) ponto(x + k * 7, y, 2.3, cor, a * (0.35 + 0.65 * Math.max(0, Math.sin(t * 7 - k * 0.9))));
+    }
+    // o balão em cima da bolinha: primeiro carregando, depois a resposta (e a etiqueta de quem responde na hora)
+    function balao(n, t) {
+      var esperando = t < n.volta, a = cl((t - n.ida - 0.6) / 0.25) * (1 - cl((t - n.volta - 0.75) / 0.2));
+      if (a <= 0) return;
+      cx.font = '600 11.5px Inter, system-ui, sans-serif'; cx.textBaseline = 'middle'; cx.textAlign = 'left';
+      var sub = esperando ? '' : (n.cheio ? tt('fx.cs') : tt('fx.cl') + ' · R$ ' + n.preco);
+      var w = Math.max(cx.measureText(n.nome).width, sub ? cx.measureText(sub).width : 34) + 18, h = 38;
+      var etq = !esperando && n.rapido && !n.cheio, we = 0;
+      if (etq) { cx.font = '700 10px Inter, system-ui, sans-serif'; we = cx.measureText(tt('fx.rh')).width + 14; }
+      var x = n.x - w / 2, y = n.y - 12 - h, ht = etq ? h + 18 : h, yt = y - (etq ? 18 : 0);
+      x = Math.max(6, Math.min(W - 6 - w, x));
+      var cima = estreito ? 92 : 6; if (yt < cima) { y += cima - yt; yt = cima; }
+      if (bate(x, yt, w, ht) && n.esc < 0) return;
+      caixas.push([x, yt, w, ht]);
+      var pop = esperando ? 1 : 1 + 0.12 * Math.max(0, 1 - (t - n.volta) / 0.18);
+      cx.save(); cx.translate(n.x, n.y - 10); cx.scale(pop, pop); cx.translate(-n.x, -(n.y - 10));
+      var cor = esperando ? AZUL : (n.cheio ? '#6B757B' : VERDE);
+      cx.globalAlpha = a; cx.fillStyle = '#FFFFFF'; caixa(x, y, w, h, 10); cx.fill();
+      cx.globalAlpha = a * 0.9; cx.strokeStyle = cor; cx.lineWidth = 1.2; caixa(x, y, w, h, 10); cx.stroke();
+      cx.globalAlpha = a; cx.fillStyle = '#FFFFFF'; cx.beginPath(); cx.moveTo(n.x - 6, y + h - 0.5); cx.lineTo(n.x, y + h + 7); cx.lineTo(n.x + 6, y + h - 0.5); cx.fill();
+      cx.globalAlpha = a; cx.font = '600 11.5px Inter, system-ui, sans-serif'; cx.fillStyle = TINTA; cx.fillText(n.nome, x + 9, y + 12);
+      if (esperando) pontinhos(x + 12, y + 27, a, t + n.ida * 3, AZUL);
+      else { cx.fillStyle = cor; cx.fillText(sub, x + 9, y + 27); }
+      if (etq) {
+        cx.font = '700 10px Inter, system-ui, sans-serif'; var xe = x + (w - we) / 2;
+        cx.globalAlpha = a; cx.fillStyle = VERDE_F; caixa(xe, yt, we, 15, 7.5); cx.fill();
+        cx.fillStyle = '#FFFFFF'; cx.fillText(tt('fx.rh'), xe + 7, yt + 8);
+      }
+      cx.restore();
+    }
+    // a resposta voando de volta para o celular
+    function voo(n, t, grande) {
+      var v = (t - n.volta - (grande ? 0.75 : 0.15)) / 0.75; if (v <= 0 || v >= 1) return;
+      var e = v * v * (3 - 2 * v), p = alvo(), x0 = n.x, y0 = n.y - (grande ? 30 : 10);
+      var mx = (x0 + p[0]) / 2, my = Math.min(y0, p[1]) - 60;
+      var x = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * mx + e * e * p[0], y = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * my + e * e * p[1];
+      var cor = n.cheio ? CINZA : VERDE_F, a = 1 - cl((v - 0.75) / 0.25);
+      if (grande && !n.cheio) {
+        cx.font = '700 11px Inter, system-ui, sans-serif'; cx.textBaseline = 'middle'; cx.textAlign = 'center';
+        var s = 'R$ ' + n.preco, w = cx.measureText(s).width + 16, k = 1 - 0.35 * e;
+        cx.save(); cx.translate(x, y); cx.scale(k, k);
+        cx.globalAlpha = a; cx.fillStyle = cor; caixa(-w / 2, -10, w, 20, 10); cx.fill();
+        cx.fillStyle = '#FFFFFF'; cx.fillText(s, 0, 1); cx.restore();
+      } else { halo(x, y, 9, cor, a * 0.7); cx.globalAlpha = a; cx.fillStyle = cor; caixa(x - 7, y - 4.5, 14, 9, 4.5); cx.fill(); }
+    }
+    function desenhar(ato, t) {
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+      var geral = ato === 5 ? 0.2 : 1;
+      var aHub = (ato === 1 ? cl((t - 3.0) / 0.8) : 1) * geral;
+      var foco = ato === 4 ? cl((t - 3.0) / 0.6) : (ato === 6 ? 1 : 0);
+      nos.forEach(function (n, i) {
+        var a, cor, r = 2.6, chegou = false, voltou = false;
+        if (ato === 1) { a = cl((t - 3.6 - i * 0.025) / 0.4) * 0.5; cor = '#8FB8C6'; }
+        else if (ato === 2) { chegou = t >= n.ida + 0.6; voltou = t >= n.volta + 0.6; a = chegou ? 1 : 0.45; cor = voltou ? (n.cheio ? CINZA : VERDE) : (chegou ? AZUL : '#8FB8C6'); if (chegou && !voltou) r = 3.4; }
+        else { cor = n.cheio ? CINZA : VERDE; a = 1; if (n.esc < 0) a = lerp(1, 0.16, foco); else r = lerp(2.6, 5.5, foco); }
+        a *= geral;
+        var fio = ato === 2 ? (chegou ? 0.1 : 0) : ato === 3 ? 0.1 : ato >= 4 ? (n.esc >= 0 ? lerp(0.1, 0.35, foco) : lerp(0.1, 0.02, foco)) : 0;
+        if (fio > 0 && ato !== 5) { cx.globalAlpha = fio; cx.strokeStyle = cor; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(hubX, hubY); cx.lineTo(n.x, n.y); cx.stroke(); }
+        halo(n.x, n.y, r * 3.5, cor, a * 0.14); ponto(n.x, n.y, r, cor, a);
+      });
+      if (ato === 2) nos.forEach(function (n) {
+        raio(n, n.ida, n.ida + 0.6, t, false, AZUL);
+        if (!n.rot && t >= n.ida + 0.6 && t < n.volta) { cx.globalAlpha = 0.95; cx.fillStyle = '#FFFFFF'; caixa(n.x - 11, n.y - 19, 22, 11, 5.5); cx.fill(); cx.strokeStyle = '#D5E3E8'; cx.lineWidth = 1; cx.stroke(); pontinhos(n.x - 6, n.y - 13.5, 0.9, t + n.ida * 3, AZUL); }
+        if (!n.rot && t >= n.volta && t < n.volta + 0.25) { cx.globalAlpha = 1 - (t - n.volta) / 0.25; cx.fillStyle = n.cheio ? CINZA : VERDE; caixa(n.x - 7, n.y - 17, 14, 9, 4.5); cx.fill(); }
+        voo(n, t, n.rot);
+      });
+      if (ato === 3) nos.forEach(function (n, i) { if (!n.cheio) raio(n, 0.1 + i * 0.014, 0.9 + i * 0.014, t, true, VERDE); });
+      if (ato === 4) ESC.forEach(function (x, e) { var n = nos[idxEsc[e]]; raio(n, 3.4 + e * 0.18, 4.1 + e * 0.18, t, false, '#08566E'); raio(n, 4.6 + e * 0.18, 5.3 + e * 0.18, t, true, VERDE); });
+      if (ato === 6) TROCAS.forEach(function (q) { var n = nos[idxEsc[q[0]]]; raio(n, q[1], q[1] + 0.6, t, false, '#08566E'); raio(n, q[2] - 0.7, q[2] - 0.1, t, true, VERDE); });
+      // o concierge no centro: ondas enquanto pergunta
+      if (ato === 2) for (var w = 0; w < 3; w++) { var o = (t * 0.7 + w / 3) % 1; cx.globalAlpha = (1 - o) * 0.4 * cl(6.5 - t); cx.strokeStyle = AZUL; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(hubX, hubY, 26 + o * (estreito ? 70 : 120), 0, 6.2832); cx.stroke(); }
+      halo(hubX, hubY, 80, 'rgba(10,110,140,0.55)', 0.3 * aHub); ponto(hubX, hubY, 27, '#E3EEF1', aHub); ponto(hubX, hubY, 24, '#FFFFFF', aHub);
+      if (aHub > 0) {
+        cx.globalAlpha = aHub; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.font = '700 15px Poppins, system-ui, sans-serif'; cx.fillStyle = '#0A6E8C'; cx.fillText('Bor', hubX - 7, hubY + 1);
+        cx.fillStyle = '#E9A23B'; cx.fillText('aí', hubX + 12, hubY + 1);
+        cx.font = '600 12px Inter, system-ui, sans-serif'; cx.fillStyle = '#08566E'; cx.fillText(tt('fx.ch'), hubX, hubY + 40);
+      }
+      // nomes dos lugares (os escolhidos primeiro; um nome nunca cobre outro)
+      caixas = [];
+      nos.slice().sort(function (a, b) { return (b.esc >= 0) - (a.esc >= 0); }).forEach(function (n) {
+        if (!n.rot) return;
+        if (ato === 2) balao(n, t);
+        else if (ato === 3 && n.esc < 0) rotulo(n, null, '', cl(1 - t / 0.8));
+        else if ((ato === 4 || ato === 6) && n.esc >= 0) {
+          var aR = ato === 4 ? cl((t - 3.0) / 0.5) : 1, ok = ato === 6 || t >= 5.3 + n.esc * 0.18;
+          rotulo(n, ok ? tt('fx.cr') : 'R$ ' + n.preco, ok ? VERDE : AZUL, aR);
+        }
+      });
+      cx.globalAlpha = 1;
+    }
+    var ato = 1, t = 0, rodando = false, ultimo = 0, visivel = false;
+    function chega(a, t0) { return ato > a || (ato === a && t >= t0); }
+    function aplicar() {
+      botoes.forEach(function (b, i) {
+        var on = i === ato - 1;
+        if (b._on !== on) { b._on = on; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); legendas[i].classList.toggle('on', on); }
+        b.style.setProperty('--p', on ? Math.min(1, t / DUR[ato - 1]).toFixed(3) : (i < ato - 1 ? 1 : 0));
+      });
+      marcados.forEach(function (m) {
+        var on = m.so ? (ato === m.a && t >= m.t) : chega(m.a, m.t);
+        if (on && m.aa && chega(m.aa, m.at)) on = false;
+        if (m.on !== on) { m.on = on; m.e.classList.toggle('on', on); }
+      });
+      escolhas.forEach(function (m) { var on = chega(m.a, m.t); if (m.on !== on) { m.on = on; m.e.classList.toggle('esc', on); } });
+      var tela = ato <= 2 ? 'chat' : ato === 3 ? (t >= 1.4 ? 'pano' : 'chat') : ato === 4 ? (t >= 6.4 ? 'qr' : 'pano') : ato === 5 ? 'qr' : 'chat2';
+      for (var nome in telas) telas[nome].classList.toggle('on', nome === tela);
+      hud.classList.toggle('on', ato === 2 || ato === 3);
+      palco.classList.toggle('viagem', ato === 5);
+      if (ato === 2 || ato === 3) {
+        var lug = 0, resp = 0;
+        nos.forEach(function (n) { if (ato === 3 || t >= n.ida + 0.6) lug++; if (ato === 3 || t >= n.volta + (n.rot ? 1.5 : 0.9)) resp++; });
+        n1.textContent = lug; n2.textContent = lug * 3; n3.textContent = resp * 3;
+      }
+    }
+    function quadro(agora) {
+      if (!rodando) return;
+      var dt = ultimo ? Math.min(0.1, (agora - ultimo) / 1000) : 0; ultimo = agora; t += dt;
+      if (t >= DUR[ato - 1]) { ato = ato % 6 + 1; t = 0; }
+      aplicar(); desenhar(ato, t);
+      requestAnimationFrame(quadro);
+    }
+    function ligar() { if (rodando || calmo) return; rodando = true; ultimo = 0; requestAnimationFrame(quadro); }
+    function desligar() { rodando = false; }
+    function irPara(i) { ato = i + 1; t = calmo ? DUR[i] - 0.01 : 0; aplicar(); desenhar(ato, t); }
+    botoes.forEach(function (b, i) { b.addEventListener('click', function () { irPara(i); }); });
+    function refazer() { medir(); desenhar(ato, t); }
+    medir();
+    if (calmo) t = DUR[0] - 0.01;
+    // para conferir um quadro parado: ?quadro=2:3.5 (ato:segundos)
+    var qd = /[?&]quadro=(\d):([\d.]+)/.exec(location.search);
+    if (qd) { ato = +qd[1]; t = +qd[2]; calmo = true; }
+    aplicar(); desenhar(ato, t);
+    window.addEventListener('resize', refazer);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refazer);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; if (visivel && !document.hidden) ligar(); else desligar(); }, { threshold: 0.2 }).observe(palco);
+    } else ligar();
+    document.addEventListener('visibilitychange', function () { if (document.hidden) desligar(); else if (visivel) ligar(); });
+  })();
+
   /* ---------------- QR Code ilustrativo (desenho, não lê) ---------------- */
   document.querySelectorAll('.qr-desenho').forEach(function (svg) {
     var n = 29, out = '', seed = 20261206;
