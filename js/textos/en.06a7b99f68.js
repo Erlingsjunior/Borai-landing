@@ -290,7 +290,7 @@ window.BORAI_TEXTOS.en = {
   'pa.desc': 'Join Boraí for free: the concierge brings travelers to you, bookings arrive in the partner app and visits are confirmed by QR Code.',
   'pa.nav': 'Become a partner',
   'pa.rotulo': 'For partners',
-  'pa.titulo': 'Your business on the way of <em class="grifo" style="--g:0">everyone arriving.</em>',
+  'pa.titulo': 'Your business is <em class="grifo" style="--g:0">the destination</em> on the way of those arriving.',
   'pa.lead': 'Boraí’s concierge talks with people planning their trips and brings you the ones looking for exactly what you offer. The request arrives ready, you confirm, and the customer shows up with the QR Code in hand.',
   'pa.btn1': 'Start for free',
   'pa.btn1s': 'Put my business on Boraí',

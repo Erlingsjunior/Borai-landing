@@ -290,7 +290,7 @@ window.BORAI_TEXTOS.es = {
   'pa.desc': 'Entra gratis en Boraí: el concierge te trae viajeros, la reserva llega a la app de socios y la visita se comprueba con código QR.',
   'pa.nav': 'Hazte socio',
   'pa.rotulo': 'Para socios',
-  'pa.titulo': 'Tu negocio en el camino de <em class="grifo" style="--g:0">quien está llegando.</em>',
+  'pa.titulo': 'Tu negocio es <em class="grifo" style="--g:0">el destino</em> en el camino de quien está llegando.',
   'pa.lead': 'El concierge de Boraí conversa con quien está planeando el viaje y te trae a quien busca exactamente lo que ofreces. El pedido llega listo, confirmas y el cliente llega con el código QR en la mano.',
   'pa.btn1': 'Empezar gratis',
   'pa.btn1s': 'Poner mi negocio en Boraí',
