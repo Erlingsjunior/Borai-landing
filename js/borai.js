@@ -65,6 +65,7 @@
   function idiomaInicial() {
     var q = new URLSearchParams(location.search).get('lang');
     if (q && LANG_HTML[q]) return q;
+    var cam = /\/(en|es)\/?$/.exec(location.pathname); if (cam) return cam[1];
     try { var s = localStorage.getItem(CHAVE); if (s && LANG_HTML[s]) return s; } catch (e) {}
     var n = (navigator.language || 'pt').slice(0, 2).toLowerCase();
     return (n === 'en' || n === 'es') ? n : 'pt';
@@ -370,6 +371,32 @@
      1 você pede · 2 ele pergunta a todos os lugares · 3 monta o panorama · 4 você escolhe, ele reserva (QR dos dois lados)
      5 viagem sem dinheiro preso · 6 ele continua com você. Tudo é calculado a partir de (ato, tempo): no modo calmo
      cada ato aparece pronto e parado. Lugares do catálogo de demonstração do app. */
+  /* ---------------- Parceiro: o celular do lado do negócio (pedido → aceite → agenda → caixa → resumo) ---------------- */
+  var paDemo = document.getElementById('pa-demo');
+  if (paDemo) (function () {
+    var etapas = [].slice.call(paDemo.querySelectorAll('[data-de],[data-ate]'));
+    var passos = [].slice.call(document.querySelectorAll('.pa-passo'));
+    var s = -1, relogio = null;
+    function por(n) {
+      s = n;
+      etapas.forEach(function (e) {
+        var de = e.getAttribute('data-de'), ate = e.getAttribute('data-ate');
+        e.classList.toggle('on', (de == null || n >= +de) && (ate == null || n < +ate));
+      });
+      passos.forEach(function (p) { var k = +p.getAttribute('data-s'); p.classList.toggle('on', k === n || (n === 3 && k === 2)); });
+    }
+    if (calmo) { por(4); return; }
+    por(0);
+    function seguir() { por((s + 1) % 5); }
+    function ligar() { if (!relogio) relogio = setInterval(seguir, 2400); }
+    function parar() { clearInterval(relogio); relogio = null; }
+    if ('IntersectionObserver' in window) {
+      var vistos = new Set(), lista = document.querySelector('.pa-passos');
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) vistos.add(e.target); else vistos.delete(e.target); }); if (vistos.size && !document.hidden) ligar(); else parar(); }, { threshold: 0.3 });
+      io.observe(paDemo); if (lista) io.observe(lista);
+    } else ligar();
+  })();
+
   var fxPalco = document.getElementById('fx-palco');
   if (fxPalco) (function () {
     var LUG = [["Cozinha Caiçara Água Fria","Ubatuba",125],["Rancho Quaresmeira Lilás","Iguape",80],["Quiosque Brisa de Março","Caraguatatuba",140],["Bistrô Ipê da Ladeira","Cananéia",125],["Mesa Trilho Velho","Cananéia",115],["Fogão a Lenha Bromélia Rubi","Socorro",75],["Cozinha da Roça Rio Manso","Serra Negra",80],["Forno Pitanga Madura","São Bento do Sapucaí",110],["Café Remanso Claro","São Bento do Sapucaí",30],["Empório Uvaia Mansa","Embu das Artes",50],["Bar Orvalho Novo","Serra Negra",80],["Balcão Jequitibá Antigo","Bertioga",75],["Cervejaria Coqueiro Torto","Socorro",65],["Brassagem Araçá Doce","Cunha",55],["Quiosque Céu de Agosto","Caraguatatuba",50],["Barraca Siriema Alegre","Bertioga",40],["Adega Cuíca do Vale","Serra Negra",115],["Escola de Surf Juçara do Morro","Ubatuba",150],["Surf Clube Cambuci Dourado","Cananéia",190],["Escola de Surf Araucária Torta","Ubatuba",165],["Ioga Peroba Rosa","Bertioga",60],["Espaço Guapuruvu Velho","Cananéia",60],["Escalada Grumixama Azul","São Luiz do Paraitinga",285],["Rocha Viva Embaúba Prata","Holambra",235],["Remada Maré de Lua","Caraguatatuba",95],["Aula de Cozinha Cajá Manso","Águas de Lindóia",205],["Saveiro Jacatirão","Iguape",210],["Escuna Pé de Serra Alta","Iguape",235],["Lancha Taioba Verde","São Sebastião",200],["Trilha das Águas Garoupa Mansa","Cunha",145],["Roteiro Biguá Sereno","Águas de Lindóia",115],["Trilha Pinha Seca","Campos do Jordão",110],["Caminhos Sabiá da Tarde","Caraguatatuba",80],["Rafting Fim de Tarde","Holambra",115],["Corredeira Canoa Lenta","Holambra",125],["Spa Manacá Branco","Analândia",205],["Refúgio Saracura Mansa","Serra Negra",345],["Mãos de Vento Nordeste","Cunha",215],["Termas Serra Azulada","Socorro",120],["Barbearia Sapucaia","Serra Negra",60],["Ateliê Pedra do Vigia","São Francisco Xavier",140],["Olaria Areia Fina Leste","Analândia",120],["Casa da Memória Marola Mansa","Socorro",35],["Caminhada Histórica Mirante Calmo","Analândia",60],["Pousada Neblina Clara","Embu das Artes",450],["Pousada Ingá Doce","Santo Antônio do Pinhal",525],["Pousada Tiê-Sangue","Caraguatatuba",490],["Pousada Sol de Inverno","Santo Antônio do Pinhal",600],["Hotel Canela-Sassafrás","Campos do Jordão",675],["Chalé Tucano Bico-Verde","Iguape",380],["Balada Tambor de Areia","Holambra",60],["Clube Estrela Cadente Leste","Cananéia",80],["Balada Cigarra Elétrica","Socorro",115],["Clube Coruja Acordada","Bertioga",75],["Balada Vagalume Azul","Holambra",55],["Bar Neon do Cais","Holambra",85],["Lounge Sereno da Madrugada","São Sebastião",40],["Bar Lua Cheia de Março","São Sebastião",80],["Lounge Maré Alta Noturna","Brotas",75],["Pousada Pinheirinho Bravo","Ubatuba",570],["Hotel Boto Cinza","Socorro",860],["Pousada Bambuzal Sereno","Holambra",400],["Empório Jabuticaba Preta","Analândia",35],["Trilha das Águas Mangue Manso","Santo Antônio do Pinhal",150],["Chalé Restinga Alta","Cananéia",815],["Pousada Ostra Clara","Iguape",405]];
@@ -377,7 +404,7 @@
     var DUR = [7.5, 8, 6.5, 9.5, 7, 11.5];
     var TROCAS = [[1, 0.8, 2.4], [2, 4.4, 6.0], [1, 8.0, 9.6]];   // ato 6: [qual escolhido, ida, volta]
     var palco = fxPalco, cel = palco.querySelector('.fx-cel');
-    var botoes = [].slice.call(document.querySelectorAll('.fx-ato'));
+    var botoes = [].slice.call(document.querySelectorAll('.fx-passo'));
     var legendas = [].slice.call(document.querySelectorAll('.fx-leg'));
     var telas = {}; palco.querySelectorAll('.fx-tela').forEach(function (e) { telas[e.getAttribute('data-tela')] = e; });
     function marca(e, attr) { var a = e.getAttribute(attr).split(':'), b = (e.getAttribute('data-ate') || '').split(':'); return { e: e, a: +a[0], t: +a[1], so: e.hasAttribute('data-so'), aa: b[0] ? +b[0] : 0, at: +b[1] || 0, on: null }; }
@@ -529,7 +556,7 @@
         if (ato === 2) balao(n, t);
         else if (ato === 3 && n.esc < 0) rotulo(n, null, '', cl(1 - t / 0.8));
         else if ((ato === 4 || ato === 6) && n.esc >= 0) {
-          var aR = ato === 4 ? cl((t - 3.0) / 0.5) : 1, ok = ato === 6 || t >= 5.3 + n.esc * 0.18;
+          var aR = ato === 4 ? cl((t - 3.0) / 0.5) * (estreito ? 1 - cl((t - 5.1) / 0.3) : 1) : 1, ok = ato === 6 || t >= 5.3 + n.esc * 0.18;
           rotulo(n, ok ? tt('fx.cr') : 'R$ ' + n.preco, ok ? VERDE : AZUL, aR);
         }
       });
@@ -538,11 +565,14 @@
     var ato = 1, t = 0, rodando = false, ultimo = 0, visivel = false;
     function chega(a, t0) { return ato > a || (ato === a && t >= t0); }
     function aplicar() {
+      var pa = Math.floor((ato - 1) / 2), feito = (ato % 2 === 0 ? DUR[ato - 2] : 0) + t;
       botoes.forEach(function (b, i) {
-        var on = i === ato - 1;
-        if (b._on !== on) { b._on = on; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); legendas[i].classList.toggle('on', on); }
-        b.style.setProperty('--p', on ? Math.min(1, t / DUR[ato - 1]).toFixed(3) : (i < ato - 1 ? 1 : 0));
+        var on = i === pa;
+        if (b._on !== on) { b._on = on; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }
+        b.style.setProperty('--p', on ? Math.min(1, feito / (DUR[2 * i] + DUR[2 * i + 1])).toFixed(3) : (i < pa ? 1 : 0));
+        b.classList.toggle('seg', on && ato % 2 === 0);
       });
+      legendas.forEach(function (l, i) { var on = i === ato - 1; if (l._on !== on) { l._on = on; l.classList.toggle('on', on); } });
       marcados.forEach(function (m) {
         var on = m.so ? (ato === m.a && t >= m.t) : chega(m.a, m.t);
         if (on && m.aa && chega(m.aa, m.at)) on = false;
@@ -569,10 +599,10 @@
     function ligar() { if (rodando || calmo) return; rodando = true; ultimo = 0; requestAnimationFrame(quadro); }
     function desligar() { rodando = false; }
     function irPara(i) { ato = i + 1; t = calmo ? DUR[i] - 0.01 : 0; aplicar(); desenhar(ato, t); }
-    botoes.forEach(function (b, i) { b.addEventListener('click', function () { irPara(i); }); });
+    botoes.forEach(function (b, i) { b.addEventListener('click', function () { irPara(calmo ? 2 * i + 1 : 2 * i); }); });
     function refazer() { medir(); desenhar(ato, t); }
     medir();
-    if (calmo) t = DUR[0] - 0.01;
+    if (calmo) { ato = 2; t = DUR[1] - 0.01; }
     // para conferir um quadro parado: ?quadro=2:3.5 (ato:segundos)
     var qd = /[?&]quadro=(\d):([\d.]+)/.exec(location.search);
     if (qd) { ato = +qd[1]; t = +qd[2]; calmo = true; }

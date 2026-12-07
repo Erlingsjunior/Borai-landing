@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="/assets/fotos/hero-praia.webp">
-<link rel="stylesheet" href="/css/borai.css?v=26">
+<link rel="stylesheet" href="/css/borai.css?v=30">
 <!-- Vercel Web Analytics: visitas e páginas vistas, sem cookie -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -86,6 +86,7 @@
         <button type="button" data-idioma-btn="en" aria-pressed="false" lang="en">en</button>
         <button type="button" data-idioma-btn="es" aria-pressed="false" lang="es">es</button>
       </div>
+      <a href="/parceiro" class="btn-topo btn-topo-tinta" data-t="pa.nav">Torne-se parceiro</a>
       <a href="#baixar" class="btn-topo" data-t="nav.baixar">Baixar o app</a>
     </div>
   </div>
@@ -106,7 +107,7 @@
           <span class="duas"><span data-t="hero.btnViajante">Sou viajante</span><small data-t="hero.btnViajanteSub">Baixar o app</small></span>
           <svg class="ic seta"><use href="#i-enviar"/></svg>
         </a>
-        <a href="#negocios" class="btn btn-tinta">
+        <a href="/parceiro" class="btn btn-tinta">
           <span class="duas"><span data-t="hero.btnNegocio">Tenho um negócio</span><small data-t="hero.btnNegocioSub">Colocar no Boraí</small></span>
           <svg class="ic seta"><use href="#i-enviar"/></svg>
         </a>
@@ -297,50 +298,78 @@
       <h2 class="sobe" style="--i:1" data-t-html="como.titulo">Três passos. <em class="grifo" style="--g:0">Nenhuma fila,</em> <em class="grifo" style="--g:1">nenhuma ligação.</em></h2>
       <p class="sobe" style="--i:2" data-t="como.texto">O concierge conversa com os lugares por você e só volta quando está tudo certo.</p>
     </div>
-    <div class="passos">
-      <article class="passo toque sobe" style="--i:0">
-        <div class="num"><b><svg class="ic"><use href="#i-conc"/></svg></b>01</div>
-        <h3 data-t="como.p1t">Peça do seu jeito</h3>
-        <p data-t="como.p1d">Escreva como falaria com um amigo que mora na cidade: “jantar com vista para o mar hoje, para dois”.</p>
-        <button type="button" class="saiba" aria-expanded="false" aria-controls="mais-p1"><span data-t="passo.mais">Saiba mais</span><i aria-hidden="true"><svg class="ic p"><use href="#i-mais"/></svg></i></button>
-        <div class="mais-passo" id="mais-p1"><div>
-          <div class="mini m1" aria-hidden="true">
-            <div class="m-bal"><span class="digita" data-t="mini.pedido">jantar com vista pro mar hoje, pra dois</span><i class="cursor"></i></div>
-            <div class="m-enviar"><svg class="ic p"><use href="#i-enviar"/></svg></div>
-          </div>
-          <p data-t="como.p1x">Pode pedir em português, inglês ou espanhol, por texto. Sem formulário, sem cadastro em cada lugar.</p>
-        </div></div>
-        <span class="fantasma" aria-hidden="true">1</span>
-      </article>
-      <article class="passo toque sobe" style="--i:1">
-        <div class="num"><b><svg class="ic"><use href="#i-relogio"/></svg></b>02</div>
-        <h3 data-t="como.p2t">Ele reserva na hora</h3>
-        <p data-t="como.p2d">O concierge fala com o atendente de cada lugar, confere a agenda e confirma. Você recebe tudo pronto.</p>
-        <button type="button" class="saiba" aria-expanded="false" aria-controls="mais-p2"><span data-t="passo.mais">Saiba mais</span><i aria-hidden="true"><svg class="ic p"><use href="#i-mais"/></svg></i></button>
-        <div class="mais-passo" id="mais-p2"><div>
-          <div class="mini m2" aria-hidden="true">
-            <div class="m-linha a"><b data-t="mini.concierge">Concierge</b><span data-t="mini.pergunta">Mesa para 2 hoje, 20h?</span></div>
-            <div class="m-linha b"><b data-t="mini.atendente">Atendente do lugar</b><span data-t="mini.resposta">Temos na varanda. Reservado!</span></div>
-            <div class="m-ok"><svg class="ic p"><use href="#i-v"/></svg><span data-t="mini.confirmado">Confirmado</span></div>
-          </div>
-          <p data-t="como.p2x">Conversa direto com o atendente de cada lugar, confere horário e preço e só volta com tudo certo. Nenhuma ligação.</p>
-        </div></div>
-        <span class="fantasma" aria-hidden="true">2</span>
-      </article>
-      <article class="passo toque sobe" style="--i:2">
-        <div class="num"><b><svg class="ic"><use href="#i-qr"/></svg></b>03</div>
-        <h3 data-t="como.p3t">Mostre o QR Code na chegada</h3>
-        <p data-t="como.p3d">O lugar lê o seu código e a visita fica comprovada. A conta você paga direto ao lugar, como sempre.</p>
-        <button type="button" class="saiba" aria-expanded="false" aria-controls="mais-p3"><span data-t="passo.mais">Saiba mais</span><i aria-hidden="true"><svg class="ic p"><use href="#i-mais"/></svg></i></button>
-        <div class="mais-passo" id="mais-p3"><div>
-          <div class="mini m3" aria-hidden="true">
-            <div class="m-qr"><svg class="qr-desenho" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg><i class="m-scan"></i></div>
-            <div class="m-selo"><svg class="ic p" style="fill:currentColor"><use href="#i-estrela"/></svg><span data-t="mini.comprovada">Visita comprovada</span></div>
-          </div>
-          <p data-t="como.p3x">Você paga direto ao lugar, como sempre. Depois, só quem foi avalia.</p>
-        </div></div>
-        <span class="fantasma" aria-hidden="true">3</span>
-      </article>
+    <!-- a cena viva: os 3 passos são a navegação (passo 1 = atos 1 e 2, passo 2 = atos 3 e 4, passo 3 = atos 5 e 6) -->
+    <div class="fx-cena">
+    <div class="fx-passos" role="tablist">
+      <button type="button" class="fx-passo on" role="tab" aria-selected="true"><span class="fx-pn" aria-hidden="true"><svg class="ic"><use href="#i-conc"/></svg></span><span class="fx-pt"><small>01</small><b data-t="como.p1t">Peça do seu jeito</b><span class="fx-ps"><span data-t="fx.a1">Você pede</span> · <span data-t="fx.a2">Ele pergunta a todos</span></span></span><i aria-hidden="true"></i></button>
+      <button type="button" class="fx-passo" role="tab" aria-selected="false"><span class="fx-pn" aria-hidden="true"><svg class="ic"><use href="#i-relogio"/></svg></span><span class="fx-pt"><small>02</small><b data-t="como.p2t">Ele reserva na hora</b><span class="fx-ps"><span data-t="fx.a3">Monta o panorama</span> · <span data-t="fx.a4">Você escolhe, ele reserva</span></span></span><i aria-hidden="true"></i></button>
+      <button type="button" class="fx-passo" role="tab" aria-selected="false"><span class="fx-pn" aria-hidden="true"><svg class="ic"><use href="#i-qr"/></svg></span><span class="fx-pt"><small>03</small><b data-t="como.p3t">Mostre o QR Code na chegada</b><span class="fx-ps"><span data-t="fx.a5">Viaje sem dinheiro preso</span> · <span data-t="fx.a6">Ele segue com você</span></span></span><i aria-hidden="true"></i></button>
+    </div>
+    <div class="fx-legendas" aria-live="polite">
+      <div class="fx-leg on"><h3 data-t="fx.l1t">Tudo começa com uma frase.</h3><p data-t="fx.l1">Você diz o que quer, do seu jeito. O concierge entende e entra em ação.</p></div>
+      <div class="fx-leg"><h3 data-t="fx.l2t">Ele pergunta a dezenas de lugares ao mesmo tempo.</h3><p data-t="fx.l2">Vaga, valor, horário: dispara para todos os lugares que podem servir e recebe as respostas em segundos. Para uma pessoa, seriam dias ao telefone. Para cada lugar, seria parar o trabalho para responder.</p></div>
+      <div class="fx-leg"><h3 data-t="fx.l3t">E monta o panorama para você.</h3><p data-t="fx.l3">Só o que tem vaga, com foto, nota e preço a partir de. Tudo numa tela.</p></div>
+      <div class="fx-leg"><h3 data-t="fx.l4t">Você escolhe. Ele reserva só o que você escolheu.</h3><p data-t="fx.l4">O concierge volta só aos lugares escolhidos, confirma cada reserva e gera os QR Codes: um no seu celular, outro no de quem recebe você.</p></div>
+      <div class="fx-leg"><h3 data-t="fx.l5t">Agora é só viajar.</h3><p data-t="fx.l5">Nada é pago antes. Você paga no lugar, na hora, sem dinheiro preso. O QR Code faz a chegada.</p></div>
+      <div class="fx-leg"><h3 data-t="fx.l6t">E ele continua com você.</h3><p data-t="fx.l6">Trocar o vinho, mudar um horário, incluir mais uma pessoa: é só pedir. Ele conversa com o lugar e resolve na hora.</p></div>
+    </div>
+    <div class="fx-palco" id="fx-palco" aria-hidden="true">
+      <canvas class="fx-rede"></canvas>
+      <div class="fx-hud"><div><b id="fx-n1">0</b><span data-t="fx.h1">lugares consultados</span></div><div><b id="fx-n2">0</b><span data-t="fx.h2">perguntas enviadas</span></div><div><b id="fx-n3">0</b><span data-t="fx.h3">respostas recebidas</span></div></div>
+      <div class="fx-parceiros">
+        <div class="fx-pc" data-so data-em="4:5.4"><span class="fx-pc-ok"><svg class="ic p"><use href="#i-v"/></svg></span><span><small data-t="fx.pc0">No app, lado do negócio</small><b>Pousada Pinheirinho Bravo</b><span data-t="fx.pc">Rafael · 4 pessoas · QR Code pronto</span></span></div>
+        <div class="fx-pc" data-so data-em="4:5.7"><span class="fx-pc-ok"><svg class="ic p"><use href="#i-v"/></svg></span><span><small data-t="fx.pc0">No app, lado do negócio</small><b>Cozinha Caiçara Água Fria</b><span data-t="fx.pc">Rafael · 4 pessoas · QR Code pronto</span></span></div>
+        <div class="fx-pc" data-so data-em="4:6.0"><span class="fx-pc-ok"><svg class="ic p"><use href="#i-v"/></svg></span><span><small data-t="fx.pc0">No app, lado do negócio</small><b>Escola de Surf Juçara do Morro</b><span data-t="fx.pc">Rafael · 4 pessoas · QR Code pronto</span></span></div>
+      </div>
+      <div class="fx-cel"><div class="fx-cel-dentro">
+        <div class="fx-cel-topo"><span class="fx-av"><svg class="ic p"><use href="#i-conc"/></svg></span><span><b data-t="fx.cel">Concierge Boraí</b><small data-t="fx.online">disponível agora</small></span></div>
+        <div class="fx-tela" data-tela="chat">
+          <div class="fx-m eu" data-em="1:0.4" data-t="fx.c1">Quero reservar o fim de semana em Ubatuba. Somos 4, com duas crianças: pousada, um jantar caiçara e aula de surf.</div>
+          <div class="fx-m dig" data-em="1:1.5" data-ate="1:2.7"><i></i><i></i><i></i></div>
+          <div class="fx-m ele" data-em="1:2.7" data-t="fx.c2">Pois não. Consulto agora todos os lugares que podem servir e já lhe trago o panorama.</div>
+          <div class="fx-m st" data-em="2:0.2" data-t="fx.c3">Consultando os lugares…</div>
+          <div class="fx-m st ok" data-em="2:6.2" data-t="fx.c4">Respostas recebidas ✓</div>
+        </div>
+        <div class="fx-tela pano" data-tela="pano">
+          <h4 data-em="3:1.5" data-t="fx.p0">Seu panorama</h4>
+          <small class="fx-gr" data-em="3:1.85" data-t="fx.g1">Pousada · sexta a domingo</small><div class="fx-op" data-em="3:2.00" data-esc="4:0.8"><span class="f" style="background-image:url(/assets/fotos/pousada.webp)"></span><span class="tx"><b>Pousada Pinheirinho Bravo</b><small>Ubatuba · ★ 4,3</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 570</b></span></div><div class="fx-op" data-em="3:2.15"><span class="f" style="background-image:url(/assets/fotos/hero-praia.webp)"></span><span class="tx"><b>Pousada Tiê-Sangue</b><small>Caraguatatuba · ★ 4,6</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 490</b></span></div>
+            <small class="fx-gr" data-em="3:2.30" data-t="fx.g2">Jantar caiçara · sábado</small><div class="fx-op" data-em="3:2.45" data-esc="4:1.6"><span class="f" style="background-image:url(/assets/fotos/demo-caicara-1.webp)"></span><span class="tx"><b>Cozinha Caiçara Água Fria</b><small>Ubatuba · ★ 4,5</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 125</b></span></div><div class="fx-op" data-em="3:2.60"><span class="f" style="background-image:url(/assets/fotos/demo-caicara-3.webp)"></span><span class="tx"><b>Quiosque Brisa de Março</b><small>Caraguatatuba · ★ 4,6</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 140</b></span></div>
+            <small class="fx-gr" data-em="3:2.90" data-t="fx.g3">Surf e mar · domingo</small><div class="fx-op" data-em="3:3.05" data-esc="4:2.4"><span class="f" style="background-image:url(/assets/fotos/aula-surf.webp)"></span><span class="tx"><b>Escola de Surf Juçara do Morro</b><small>Ubatuba · ★ 4,4</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 150</b></span></div><div class="fx-op" data-em="3:3.20"><span class="f" style="background-image:url(/assets/fotos/viajantes-felizes.webp)"></span><span class="tx"><b>Escola de Surf Araucária Torta</b><small>Ubatuba · ★ 4,6</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 165</b></span></div><div class="fx-op" data-em="3:3.35"><span class="f" style="background-image:url(/assets/fotos/vista-mar.webp)"></span><span class="tx"><b>Remada Maré de Lua</b><small>Caraguatatuba · ★ 4,4</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 95</b></span></div>
+          <div class="fx-m st" data-em="4:3.0" data-t="fx.p1">Reservando só os escolhidos…</div>
+        </div>
+        <div class="fx-tela qrs" data-tela="qr">
+          <h4 data-em="4:6.4" data-t="fx.q0">Tudo reservado ✓</h4>
+          <div class="fx-qrl" data-em="4:6.6"><svg class="qr-desenho" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg><span><b>Pousada Pinheirinho Bravo</b><small data-t="fx.q1">QR Code de chegada</small></span></div>
+          <div class="fx-qrl" data-em="4:6.9"><svg class="qr-desenho" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg><span><b>Cozinha Caiçara Água Fria</b><small data-t="fx.q1">QR Code de chegada</small></span></div>
+          <div class="fx-qrl" data-em="4:7.2"><svg class="qr-desenho" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg><span><b>Escola de Surf Juçara do Morro</b><small data-t="fx.q1">QR Code de chegada</small></span></div>
+          <div class="fx-m st ok" data-em="4:7.6" data-t="fx.q2">Pague no lugar, na hora.</div>
+        </div>
+        <div class="fx-tela" data-tela="chat2">
+          <div class="fx-m eu" data-em="6:0.4" data-t="fx.d1">Dá para trocar o vinho do jantar por um espumante?</div>
+          <div class="fx-m dig" data-em="6:1.3" data-ate="6:2.4"><i></i><i></i><i></i></div>
+          <div class="fx-m ele" data-em="6:2.4" data-t="fx.d2">Está feito. A Cozinha Caiçara Água Fria já trocou pelo espumante.</div>
+          <div class="fx-m eu" data-em="6:4.0" data-t="fx.d3">Muda a aula de surf para as 9h?</div>
+          <div class="fx-m dig" data-em="6:4.9" data-ate="6:6.0"><i></i><i></i><i></i></div>
+          <div class="fx-m ele" data-em="6:6.0" data-t="fx.d4">Remarcado para as 9h ✓</div>
+          <div class="fx-m eu" data-em="6:7.6" data-t="fx.d5">Vai mais uma pessoa no jantar.</div>
+          <div class="fx-m dig" data-em="6:8.5" data-ate="6:9.6"><i></i><i></i><i></i></div>
+          <div class="fx-m ele" data-em="6:9.6" data-t="fx.d6">Mesa para 5 confirmada ✓</div>
+        </div>
+      </div></div>
+      <div class="fx-viagem">
+        <span class="fx-foto" style="background-image:url(/assets/fotos/pousada.webp)"></span>
+        <span class="fx-foto" style="background-image:url(/assets/fotos/demo-caicara-1.webp)"></span>
+        <span class="fx-foto" style="background-image:url(/assets/fotos/aula-surf.webp)"></span>
+        <div class="fx-chips">
+          <span class="fx-ch" data-em="5:0.8" data-t="fx.v1">Nada é pago antes</span>
+          <span class="fx-ch" data-em="5:1.6" data-t="fx.v2">Você paga no lugar, na hora</span>
+          <span class="fx-ch" data-em="5:2.4" data-t="fx.v3">Sem dinheiro preso</span>
+          <span class="fx-ch" data-em="5:3.2" data-t="fx.v4">QR Code na chegada</span>
+        </div>
+      </div>
+    </div>
+    <span hidden><span data-t="fx.cq">Vaga? Valor?</span><span data-t="fx.cl">livre</span><span data-t="fx.cs">sem vaga</span><span data-t="fx.cr">reservado ✓</span><span data-t="fx.ch">Concierge</span><span data-t="fx.rh">responde na hora</span></span>
+    <small class="fx-nota" data-t="fx.nota">Demonstração com lugares fictícios.</small>
     </div>
     <div class="selo-gratis sobe"><span><svg class="ic p"><use href="#i-v"/></svg></span><span data-t="como.selo">Grátis para o viajante. Nada é pago antes.</span></div>
   </div>
@@ -582,7 +611,7 @@
         <h3 data-t="neg.pagarT">Você só paga quando o cliente chega e você lê o QR Code.</h3>
         <p data-t="neg.pagarD">Não veio? Nada é cobrado. O cliente paga a conta direto a você: o Boraí nunca segura o dinheiro de ninguém.</p>
         <div class="pagar-acoes">
-          <a class="btn btn-branco" href="https://tisunami.com/botai" rel="noopener"><span data-t="neg.btn">Colocar meu negócio no Boraí</span><svg class="ic seta"><use href="#i-enviar"/></svg></a>
+          <a class="btn btn-branco" href="/parceiro"><span data-t="neg.btn">Colocar meu negócio no Boraí</span><svg class="ic seta"><use href="#i-enviar"/></svg></a>
           <a class="link-claro" href="https://tisunami.com/botai" rel="noopener"><span data-t="neg.planos">Ver os planos do BotAí</span><svg class="ic p" aria-hidden="true"><use href="#i-enviar"/></svg></a>
           <p class="apoio" data-t="neg.apoio">Todo plano BotAí já inclui o Boraí.</p>
         </div>
@@ -666,90 +695,6 @@
       </div>
       <div class="pk-monte sobe"><a class="btn btn-mare" href="https://tisunami.com/botai" rel="noopener"><span data-t="pk.monte">Monte o seu pacote</span><svg class="ic seta"><use href="#i-enviar"/></svg></a></div>
     </div>
-  </div>
-</section>
-
-<!-- ================= COMO FUNCIONA: a cena viva (o concierge fala com todos os lugares) ================= -->
-<section class="fluxo" id="como-funciona">
-  <div class="caixa">
-    <div class="secao-cab centro">
-      <span class="rotulo sobe"><i></i><span data-t="fx.rotulo">Como funciona o Boraí</span></span>
-      <h2 class="sobe" style="--i:1" data-t-html="fx.titulo">Você pede uma vez. <em class="grifo" style="--g:0">Ele fala com todos os lugares.</em></h2>
-      <p class="sobe" style="--i:2" data-t="fx.texto">Em segundos, o concierge faz o que levaria dias de ligações: para você e para quem recebe você.</p>
-    </div>
-    <div class="fx-atos" role="tablist">
-      <button type="button" class="fx-ato on" role="tab" aria-selected="true"><b>1</b><span data-t="fx.a1">Você pede</span><i></i></button>
-      <button type="button" class="fx-ato" role="tab" aria-selected="false"><b>2</b><span data-t="fx.a2">Ele pergunta a todos</span><i></i></button>
-      <button type="button" class="fx-ato" role="tab" aria-selected="false"><b>3</b><span data-t="fx.a3">Monta o panorama</span><i></i></button>
-      <button type="button" class="fx-ato" role="tab" aria-selected="false"><b>4</b><span data-t="fx.a4">Você escolhe, ele reserva</span><i></i></button>
-      <button type="button" class="fx-ato" role="tab" aria-selected="false"><b>5</b><span data-t="fx.a5">Viaje sem dinheiro preso</span><i></i></button>
-      <button type="button" class="fx-ato" role="tab" aria-selected="false"><b>6</b><span data-t="fx.a6">Ele segue com você</span><i></i></button>
-    </div>
-    <div class="fx-legendas" aria-live="polite">
-      <div class="fx-leg on"><h3 data-t="fx.l1t">Tudo começa com uma frase.</h3><p data-t="fx.l1">Você diz o que quer, do seu jeito. O concierge entende e entra em ação.</p></div>
-      <div class="fx-leg"><h3 data-t="fx.l2t">Ele pergunta a dezenas de lugares ao mesmo tempo.</h3><p data-t="fx.l2">Vaga, valor, horário: dispara para todos os lugares que podem servir e recebe as respostas em segundos. Para uma pessoa, seriam dias ao telefone. Para cada lugar, seria parar o trabalho para responder.</p></div>
-      <div class="fx-leg"><h3 data-t="fx.l3t">E monta o panorama para você.</h3><p data-t="fx.l3">Só o que tem vaga, com foto, nota e preço a partir de. Tudo numa tela.</p></div>
-      <div class="fx-leg"><h3 data-t="fx.l4t">Você escolhe. Ele reserva só o que você escolheu.</h3><p data-t="fx.l4">O concierge volta só aos lugares escolhidos, confirma cada reserva e gera os QR Codes: um no seu celular, outro no de quem recebe você.</p></div>
-      <div class="fx-leg"><h3 data-t="fx.l5t">Agora é só viajar.</h3><p data-t="fx.l5">Nada é pago antes. Você paga no lugar, na hora, sem dinheiro preso. O QR Code faz a chegada.</p></div>
-      <div class="fx-leg"><h3 data-t="fx.l6t">E ele continua com você.</h3><p data-t="fx.l6">Trocar o vinho, mudar um horário, incluir mais uma pessoa: é só pedir. Ele conversa com o lugar e resolve na hora.</p></div>
-    </div>
-    <div class="fx-palco" id="fx-palco" aria-hidden="true">
-      <canvas class="fx-rede"></canvas>
-      <div class="fx-hud"><div><b id="fx-n1">0</b><span data-t="fx.h1">lugares consultados</span></div><div><b id="fx-n2">0</b><span data-t="fx.h2">perguntas enviadas</span></div><div><b id="fx-n3">0</b><span data-t="fx.h3">respostas recebidas</span></div></div>
-      <div class="fx-parceiros">
-        <div class="fx-pc" data-so data-em="4:5.4"><span class="fx-pc-ok"><svg class="ic p"><use href="#i-v"/></svg></span><span><small data-t="fx.pc0">No app, lado do negócio</small><b>Pousada Pinheirinho Bravo</b><span data-t="fx.pc">Rafael · 4 pessoas · QR Code pronto</span></span></div>
-        <div class="fx-pc" data-so data-em="4:5.7"><span class="fx-pc-ok"><svg class="ic p"><use href="#i-v"/></svg></span><span><small data-t="fx.pc0">No app, lado do negócio</small><b>Cozinha Caiçara Água Fria</b><span data-t="fx.pc">Rafael · 4 pessoas · QR Code pronto</span></span></div>
-        <div class="fx-pc" data-so data-em="4:6.0"><span class="fx-pc-ok"><svg class="ic p"><use href="#i-v"/></svg></span><span><small data-t="fx.pc0">No app, lado do negócio</small><b>Escola de Surf Juçara do Morro</b><span data-t="fx.pc">Rafael · 4 pessoas · QR Code pronto</span></span></div>
-      </div>
-      <div class="fx-cel"><div class="fx-cel-dentro">
-        <div class="fx-cel-topo"><span class="fx-av"><svg class="ic p"><use href="#i-conc"/></svg></span><span><b data-t="fx.cel">Concierge Boraí</b><small data-t="fx.online">disponível agora</small></span></div>
-        <div class="fx-tela" data-tela="chat">
-          <div class="fx-m eu" data-em="1:0.4" data-t="fx.c1">Quero reservar o fim de semana em Ubatuba. Somos 4, com duas crianças: pousada, um jantar caiçara e aula de surf.</div>
-          <div class="fx-m dig" data-em="1:1.5" data-ate="1:2.7"><i></i><i></i><i></i></div>
-          <div class="fx-m ele" data-em="1:2.7" data-t="fx.c2">Pois não. Consulto agora todos os lugares que podem servir e já lhe trago o panorama.</div>
-          <div class="fx-m st" data-em="2:0.2" data-t="fx.c3">Consultando os lugares…</div>
-          <div class="fx-m st ok" data-em="2:6.2" data-t="fx.c4">Respostas recebidas ✓</div>
-        </div>
-        <div class="fx-tela pano" data-tela="pano">
-          <h4 data-em="3:1.5" data-t="fx.p0">Seu panorama</h4>
-          <small class="fx-gr" data-em="3:1.85" data-t="fx.g1">Pousada · sexta a domingo</small><div class="fx-op" data-em="3:2.00" data-esc="4:0.8"><span class="f" style="background-image:url(/assets/fotos/pousada.webp)"></span><span class="tx"><b>Pousada Pinheirinho Bravo</b><small>Ubatuba · ★ 4,3</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 570</b></span></div><div class="fx-op" data-em="3:2.15"><span class="f" style="background-image:url(/assets/fotos/hero-praia.webp)"></span><span class="tx"><b>Pousada Tiê-Sangue</b><small>Caraguatatuba · ★ 4,6</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 490</b></span></div>
-            <small class="fx-gr" data-em="3:2.30" data-t="fx.g2">Jantar caiçara · sábado</small><div class="fx-op" data-em="3:2.45" data-esc="4:1.6"><span class="f" style="background-image:url(/assets/fotos/demo-caicara-1.webp)"></span><span class="tx"><b>Cozinha Caiçara Água Fria</b><small>Ubatuba · ★ 4,5</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 125</b></span></div><div class="fx-op" data-em="3:2.60"><span class="f" style="background-image:url(/assets/fotos/demo-caicara-3.webp)"></span><span class="tx"><b>Quiosque Brisa de Março</b><small>Caraguatatuba · ★ 4,6</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 140</b></span></div>
-            <small class="fx-gr" data-em="3:2.90" data-t="fx.g3">Surf e mar · domingo</small><div class="fx-op" data-em="3:3.05" data-esc="4:2.4"><span class="f" style="background-image:url(/assets/fotos/aula-surf.webp)"></span><span class="tx"><b>Escola de Surf Juçara do Morro</b><small>Ubatuba · ★ 4,4</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 150</b></span></div><div class="fx-op" data-em="3:3.20"><span class="f" style="background-image:url(/assets/fotos/viajantes-felizes.webp)"></span><span class="tx"><b>Escola de Surf Araucária Torta</b><small>Ubatuba · ★ 4,6</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 165</b></span></div><div class="fx-op" data-em="3:3.35"><span class="f" style="background-image:url(/assets/fotos/vista-mar.webp)"></span><span class="tx"><b>Remada Maré de Lua</b><small>Caraguatatuba · ★ 4,4</small></span><span class="pr"><small data-t="fx.desde">a partir de</small><b>R$ 95</b></span></div>
-          <div class="fx-m st" data-em="4:3.0" data-t="fx.p1">Reservando só os escolhidos…</div>
-        </div>
-        <div class="fx-tela qrs" data-tela="qr">
-          <h4 data-em="4:6.4" data-t="fx.q0">Tudo reservado ✓</h4>
-          <div class="fx-qrl" data-em="4:6.6"><svg class="qr-desenho" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg><span><b>Pousada Pinheirinho Bravo</b><small data-t="fx.q1">QR Code de chegada</small></span></div>
-          <div class="fx-qrl" data-em="4:6.9"><svg class="qr-desenho" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg><span><b>Cozinha Caiçara Água Fria</b><small data-t="fx.q1">QR Code de chegada</small></span></div>
-          <div class="fx-qrl" data-em="4:7.2"><svg class="qr-desenho" viewBox="0 0 29 29" shape-rendering="crispEdges"></svg><span><b>Escola de Surf Juçara do Morro</b><small data-t="fx.q1">QR Code de chegada</small></span></div>
-          <div class="fx-m st ok" data-em="4:7.6" data-t="fx.q2">Pague no lugar, na hora.</div>
-        </div>
-        <div class="fx-tela" data-tela="chat2">
-          <div class="fx-m eu" data-em="6:0.4" data-t="fx.d1">Dá para trocar o vinho do jantar por um espumante?</div>
-          <div class="fx-m dig" data-em="6:1.3" data-ate="6:2.4"><i></i><i></i><i></i></div>
-          <div class="fx-m ele" data-em="6:2.4" data-t="fx.d2">Está feito. A Cozinha Caiçara Água Fria já trocou pelo espumante.</div>
-          <div class="fx-m eu" data-em="6:4.0" data-t="fx.d3">Muda a aula de surf para as 9h?</div>
-          <div class="fx-m dig" data-em="6:4.9" data-ate="6:6.0"><i></i><i></i><i></i></div>
-          <div class="fx-m ele" data-em="6:6.0" data-t="fx.d4">Remarcado para as 9h ✓</div>
-          <div class="fx-m eu" data-em="6:7.6" data-t="fx.d5">Vai mais uma pessoa no jantar.</div>
-          <div class="fx-m dig" data-em="6:8.5" data-ate="6:9.6"><i></i><i></i><i></i></div>
-          <div class="fx-m ele" data-em="6:9.6" data-t="fx.d6">Mesa para 5 confirmada ✓</div>
-        </div>
-      </div></div>
-      <div class="fx-viagem">
-        <span class="fx-foto" style="background-image:url(/assets/fotos/pousada.webp)"></span>
-        <span class="fx-foto" style="background-image:url(/assets/fotos/demo-caicara-1.webp)"></span>
-        <span class="fx-foto" style="background-image:url(/assets/fotos/aula-surf.webp)"></span>
-        <div class="fx-chips">
-          <span class="fx-ch" data-em="5:0.8" data-t="fx.v1">Nada é pago antes</span>
-          <span class="fx-ch" data-em="5:1.6" data-t="fx.v2">Você paga no lugar, na hora</span>
-          <span class="fx-ch" data-em="5:2.4" data-t="fx.v3">Sem dinheiro preso</span>
-          <span class="fx-ch" data-em="5:3.2" data-t="fx.v4">QR Code na chegada</span>
-        </div>
-      </div>
-    </div>
-    <span hidden><span data-t="fx.cq">Vaga? Valor?</span><span data-t="fx.cl">livre</span><span data-t="fx.cs">sem vaga</span><span data-t="fx.cr">reservado ✓</span><span data-t="fx.ch">Concierge</span><span data-t="fx.rh">responde na hora</span></span>
-    <small class="fx-nota" data-t="fx.nota">Demonstração com lugares fictícios.</small>
   </div>
 </section>
 
@@ -860,6 +805,7 @@
       <h4 data-t="rod.fale">Fale com a gente</h4>
       <ul>
         <li><a href="mailto:privacidade@apptagged.com" data-t="rod.contato">Contato</a></li>
+        <li><a href="/parceiro" data-t="pa.nav">Torne-se parceiro</a></li>
         <li><a href="https://tisunami.com/botai" rel="noopener" data-t="rod.neg">Para negócios: BotAí</a></li>
         <li><a href="https://tisunami.com" rel="noopener" data-t="rod.tis">Um produto T.I.Sunami</a></li>
       </ul>
@@ -868,8 +814,8 @@
   </div>
 </footer>
 
-<script src="/js/textos/en.js?v=26"></script>
-<script src="/js/textos/es.js?v=26"></script>
-<script src="/js/borai.js?v=26"></script>
+<script src="/js/textos/en.js?v=30"></script>
+<script src="/js/textos/es.js?v=30"></script>
+<script src="/js/borai.js?v=30"></script>
 </body>
 </html>

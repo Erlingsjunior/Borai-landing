@@ -36,6 +36,21 @@
       "source": "/negocios",
       "destination": "https://tisunami.com/botai",
       "permanent": false
+    },
+    {
+      "source": "/partner",
+      "destination": "/parceiro/en",
+      "permanent": false
+    },
+    {
+      "source": "/socio",
+      "destination": "/parceiro/es",
+      "permanent": false
+    },
+    {
+      "source": "/parceiros",
+      "destination": "/parceiro",
+      "permanent": false
     }
   ],
   "headers": [
@@ -86,6 +101,12 @@
           "value": "public, max-age=0, must-revalidate"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/parceiro/:idioma(en|es)",
+      "destination": "/parceiro"
     }
   ]
 }
