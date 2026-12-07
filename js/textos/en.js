@@ -6,7 +6,7 @@ window.BORAI_TEXTOS.en = {
   'nav.como': 'How it works', 'nav.reservar': 'What to book', 'nav.negocios': 'For businesses', 'nav.perguntas': 'Questions', 'nav.baixar': 'Get the app',
 
   'hero.selo': 'Boraí, your personal concierge',
-  'hero.titulo': 'Have you decided what to <em><span class="gira" data-verbos="discover|live|taste|explore|visit|feel|enjoy|book">discover</span> today?</em>',
+  'hero.titulo': 'Have you decided<br>what to <em><span class="gira" data-verbos="discover|live|taste|explore|visit|feel|enjoy|book">discover</span> today?</em>',
   'hero.texto': 'Ask your way. The Boraí concierge finds the place, books with the people who will welcome you and gets everything ready on your phone: dinner with a view, a surf class, a boat trip, the right guesthouse.',
   'hero.btnViajante': 'I’m travelling', 'hero.btnViajanteSub': 'Get the app',
   'hero.btnNegocio': 'I run a business', 'hero.btnNegocioSub': 'Join Boraí',

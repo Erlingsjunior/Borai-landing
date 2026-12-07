@@ -106,15 +106,17 @@ svg.ic.pp{width:15px;height:15px}
 .hero-texto{max-width:600px}
 .hero h1{font-size:clamp(40px,5.2vw,70px);letter-spacing:-.035em;line-height:1.04;margin:22px 0 22px}
 .hero h1 em{font-style:normal;color:var(--mare);position:relative;white-space:nowrap;isolation:isolate}
-.hero h1 em:has(.gira){display:table} /* "[palavra] hoje?" sempre numa linha própria: a palavra que gira pode avançar à esquerda sem encostar no "vai" */
+.hero h1 em:has(.gira){display:table} /* "[palavra] hoje?" sempre numa linha própria */
+@media (min-width:641px){html[data-idioma="en"] .hero h1{font-size:clamp(38px,4.6vw,62px)}} /* "Have you decided" é mais longo: cabe numa linha só */
 .gira{display:inline-block;position:relative}
-.gira-pilha .gw{justify-self:end;white-space:nowrap} /* o fim da palavra fica sempre colado no "hoje?"; ela cresce para a esquerda */
-.gira-pilha{display:inline-grid;grid-template-columns:minmax(0,1fr);vertical-align:baseline}
+.gira-pilha .gw{justify-self:start;white-space:nowrap}
+.gira-pilha{display:inline-grid;grid-template-columns:minmax(0,1fr);vertical-align:baseline;overflow-x:clip;overflow-y:visible;transition:width .3s var(--suave)}
+html.calmo .gira-pilha{transition:none}
 .gira-pilha .gw{grid-area:1/1;opacity:0;transform:translateY(.42em);transition:opacity .3s var(--suave),transform .3s var(--suave)}
 .gira-pilha .gw.on{opacity:1;transform:none}
 .gira-pilha .gw.sai{opacity:0;transform:translateY(-.42em)}
 .gira-pilha .gw.volta{transition:none}
-.hero h1 em:after{content:"";position:absolute;z-index:-1;left:var(--vao,0px);transition:left .3s var(--suave);right:0;bottom:.04em;height:.16em;background:var(--sol);opacity:.35;border-radius:4px;transform-origin:left;animation:sublinha 1.4s .6s var(--suave) both}
+.hero h1 em:after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:.04em;height:.16em;background:var(--sol);opacity:.35;border-radius:4px;transform-origin:left;animation:sublinha 1.4s .6s var(--suave) both}
 @keyframes sublinha{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* grifo: mesmo destaque do topo, atrás das letras, desenhado da esquerda para a direita ao aparecer */
 .grifo{font-style:normal;color:var(--mare);position:relative;white-space:nowrap;isolation:isolate}

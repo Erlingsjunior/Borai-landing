@@ -6,7 +6,7 @@ window.BORAI_TEXTOS.es = {
   'nav.como': 'Cómo funciona', 'nav.reservar': 'Qué reservar', 'nav.negocios': 'Para negocios', 'nav.perguntas': 'Preguntas', 'nav.baixar': 'Descargar la app',
 
   'hero.selo': 'Boraí, tu conserje personal',
-  'hero.titulo': '¿Ya decidiste qué vas a <em><span class="gira" data-verbos="conocer|vivir|probar|descubrir|visitar|sentir|disfrutar|reservar">conocer</span> hoy?</em>',
+  'hero.titulo': '¿Ya decidiste<br>qué vas a <em><span class="gira" data-verbos="conocer|vivir|probar|descubrir|visitar|sentir|disfrutar|reservar">conocer</span> hoy?</em>',
   'hero.texto': 'Pide a tu manera. El conserje de Boraí encuentra el lugar, reserva con quien te recibe y deja todo listo en tu celular: la cena con vista, la clase de surf, el paseo en barco, la posada ideal.',
   'hero.btnViajante': 'Estoy de viaje', 'hero.btnViajanteSub': 'Descargar la app',
   'hero.btnNegocio': 'Tengo un negocio', 'hero.btnNegocioSub': 'Estar en Boraí',

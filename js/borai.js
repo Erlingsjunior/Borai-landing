@@ -98,7 +98,7 @@
   quebrarFrases();
 
   /* ---------------- título do topo: o verbo que se troca ---------------- */
-  // As palavras ficam empilhadas no mesmo lugar (a caixa tem a largura da maior, nada pula).
+  // As palavras ficam empilhadas no mesmo lugar; a caixa acompanha a largura da palavra da vez.
   // O leitor de tela ouve só a primeira; quem pede menos movimento vê só a primeira, parada.
   var relogioGira = null;
   function montarGira() {
@@ -112,20 +112,9 @@
     var sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = verbos[0]; el.appendChild(sr);
     var pilha = document.createElement('span'); pilha.className = 'gira-pilha'; pilha.setAttribute('aria-hidden', 'true'); el.appendChild(pilha);
     var ps = verbos.map(function (v, i) { var s = document.createElement('span'); s.className = 'gw' + (i ? '' : ' on'); s.textContent = v; pilha.appendChild(s); return s; });
-    // o grifo amarelo começa onde a palavra começa (o vão fica à esquerda, sem grifo)
-    var em = el.parentElement;
-    // Largura da caixa: no meio entre a menor e a maior palavra. As curtas ficam perto do "hoje?",
-    // as grandes avançam um pouco para a esquerda (sem passar da borda da tela). A altura do título nunca muda.
+    // A caixa tem a largura da palavra da vez e muda junto com ela (0,3 s): o "hoje?" desliza e fica sempre colado.
     var atual = 0;
-    function medir() {
-      var ls = ps.map(function (p) { return p.offsetWidth; });
-      var maior = Math.max.apply(null, ls), menor = Math.min.apply(null, ls);
-      var folga = Math.max(0, el.getBoundingClientRect().left - 8);           // quanto dá para avançar à esquerda
-      var w = Math.max(Math.round((maior + menor) / 2), maior - folga);
-      pilha.style.width = w + 'px';
-      vao(ps[atual]);
-    }
-    function vao(p) { em.style.setProperty('--vao', (pilha.offsetWidth - p.offsetWidth) + 'px'); }
+    function medir() { pilha.style.width = ps[atual].offsetWidth + 'px'; }
     medir();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
     window.addEventListener('resize', medir);
@@ -135,7 +124,7 @@
       if (!document.hidden) {
         var velho = ps[atual]; atual = (atual + 1) % ps.length; var novo = ps[atual];
         velho.classList.remove('on'); velho.classList.add('sai');
-        novo.classList.add('on'); vao(novo);
+        novo.classList.add('on'); medir();
         setTimeout(function () { velho.classList.add('volta'); velho.classList.remove('sai'); void velho.offsetWidth; velho.classList.remove('volta'); }, 340);
       }
       relogioGira = setTimeout(trocar, 1900);
