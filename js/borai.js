@@ -267,16 +267,28 @@
   if (avisos && palco) {
     var foto = palco.querySelector('.palco-foto');
     var fotoBase = foto.querySelector('img');
+    // pedidos e reservas em cidades diferentes, um atrás do outro: parece muita gente usando ao mesmo tempo.
+    // Lugares e cidades do catálogo de demonstração do app.
     var LISTA = [
-      { i: 'folha', f: 'aula-yoga', pt: ['Yoga na praia', 'amanhã 7h · reservado'], en: ['Beach yoga', 'tomorrow 7am · booked'], es: ['Yoga en la playa', 'mañana 7h · reservado'] },
-      { i: 'onda', f: 'aula-surf', pt: ['Aula de surfe', 'sábado 8h · prancha inclusa'], en: ['Surf lesson', 'Saturday 8am · board included'], es: ['Clase de surf', 'sábado 8h · tabla incluida'] },
-      { i: 'taca', f: 'jantar-a-dois', pt: ['Mesa para dois', 'hoje 20h · varanda'], en: ['Table for two', 'tonight 8pm · terrace'], es: ['Mesa para dos', 'hoy 20h · terraza'] },
-      { i: 'estrela', sol: true, pt: ['Só quem foi avalia', 'visita comprovada · ★ 5'], en: ['Only real guests review', 'verified visit · ★ 5'], es: ['Solo quien fue opina', 'visita comprobada · ★ 5'] },
-      { i: 'barco', f: 'vista-mar', pt: ['Passeio de veleiro', 'domingo 10h · 4 pessoas'], en: ['Sailing trip', 'Sunday 10am · 4 people'], es: ['Paseo en velero', 'domingo 10h · 4 personas'] },
-      { i: 'pasta', f: 'viagem-negocios', pt: ['Pub para reunião de negócios', 'quinta 19h · mesa reservada'], en: ['Pub for a business meeting', 'Thursday 7pm · table booked'], es: ['Pub para reunión de negocios', 'jueves 19h · mesa reservada'] },
-      { i: 'cama', f: 'hero-praia', pt: ['Pousada', 'sexta a domingo · vista pro mar'], en: ['Guesthouse', 'Friday to Sunday · sea view'], es: ['Posada', 'viernes a domingo · vista al mar'] },
-      { i: 'bussola', f: 'vista-montanha', pt: ['Trilha ao nascer do sol', 'confirmada'], en: ['Sunrise trail', 'confirmed'], es: ['Sendero al amanecer', 'confirmado'] },
-      { i: 'garfo', f: 'viagem-negocios', pt: ['Café perto do hotel', 'amanhã 8h'], en: ['Coffee near the hotel', 'tomorrow 8am'], es: ['Café cerca del hotel', 'mañana 8h'] }
+      { fala: true, pt: ['Mesa para dois hoje à noite?', 'Viajante · Ubatuba'], en: ['Table for two tonight?', 'Traveler · Ubatuba'], es: ['¿Mesa para dos esta noche?', 'Viajero · Ubatuba'] },
+      { i: 'taca', f: 'jantar-a-dois', pt: ['Cozinha Caiçara Água Fria', 'Ubatuba · hoje 19h30'], en: ['Cozinha Caiçara Água Fria', 'Ubatuba · tonight 7:30pm'], es: ['Cozinha Caiçara Água Fria', 'Ubatuba · hoy 19:30'] },
+      { fala: true, pt: ['Aula de surfe amanhã cedo, somos três', 'Viajante · Cananéia'], en: ['Surf lesson early tomorrow, three of us', 'Traveler · Cananéia'], es: ['Clase de surf mañana temprano, somos tres', 'Viajero · Cananéia'] },
+      { i: 'onda', f: 'aula-surf', pt: ['Surf Clube Cambuci Dourado', 'Cananéia · amanhã 7h · 3 pessoas'], en: ['Surf Clube Cambuci Dourado', 'Cananéia · tomorrow 7am · 3 people'], es: ['Surf Clube Cambuci Dourado', 'Cananéia · mañana 7h · 3 personas'] },
+      { i: 'barco', pt: ['Saveiro Jacatirão', 'Iguape · domingo 10h · 4 pessoas'], en: ['Saveiro Jacatirão', 'Iguape · Sunday 10am · 4 people'], es: ['Saveiro Jacatirão', 'Iguape · domingo 10h · 4 personas'] },
+      { fala: true, pt: ['Uma pousada com vista para o fim de semana', 'Viajante · Caraguatatuba'], en: ['A guesthouse with a view for the weekend', 'Traveler · Caraguatatuba'], es: ['Una posada con vista para el fin de semana', 'Viajero · Caraguatatuba'] },
+      { i: 'cama', f: 'pousada', pt: ['Pousada Tiê-Sangue', 'Caraguatatuba · sexta a domingo'], en: ['Pousada Tiê-Sangue', 'Caraguatatuba · Friday to Sunday'], es: ['Pousada Tiê-Sangue', 'Caraguatatuba · viernes a domingo'] },
+      { i: 'estrela', sol: true, pt: ['Termas Serra Azulada', 'Socorro · visita comprovada · ★ 5'], en: ['Termas Serra Azulada', 'Socorro · verified visit · ★ 5'], es: ['Termas Serra Azulada', 'Socorro · visita comprobada · ★ 5'] },
+      { fala: true, pt: ['Um spa para relaxar no sábado?', 'Viajante · Serra Negra'], en: ['A spa to unwind on Saturday?', 'Traveler · Serra Negra'], es: ['¿Un spa para relajarse el sábado?', 'Viajero · Serra Negra'] },
+      { i: 'folha', pt: ['Refúgio Saracura Mansa', 'Serra Negra · sábado 15h · 2 pessoas'], en: ['Refúgio Saracura Mansa', 'Serra Negra · Saturday 3pm · 2 people'], es: ['Refúgio Saracura Mansa', 'Serra Negra · sábado 15h · 2 personas'] },
+      { i: 'folha', f: 'aula-yoga', pt: ['Ioga Peroba Rosa', 'Bertioga · amanhã 7h'], en: ['Ioga Peroba Rosa', 'Bertioga · tomorrow 7am'], es: ['Ioga Peroba Rosa', 'Bertioga · mañana 7h'] },
+      { fala: true, pt: ['Trilha ao nascer do sol, dá tempo?', 'Viajante · Campos do Jordão'], en: ['Sunrise trail, can we make it?', 'Traveler · Campos do Jordão'], es: ['Sendero al amanecer, ¿llegamos?', 'Viajero · Campos do Jordão'] },
+      { i: 'bussola', f: 'vista-montanha', pt: ['Trilha Pinha Seca', 'Campos do Jordão · sábado 5h30'], en: ['Trilha Pinha Seca', 'Campos do Jordão · Saturday 5:30am'], es: ['Trilha Pinha Seca', 'Campos do Jordão · sábado 5:30'] },
+      { i: 'garfo', pt: ['Café Remanso Claro', 'São Bento do Sapucaí · amanhã 8h'], en: ['Café Remanso Claro', 'São Bento do Sapucaí · tomorrow 8am'], es: ['Café Remanso Claro', 'São Bento do Sapucaí · mañana 8h'] },
+      { fala: true, pt: ['Bar com música hoje, perto do cais', 'Viajante · Holambra'], en: ['A bar with live music tonight, near the pier', 'Traveler · Holambra'], es: ['Bar con música hoy, cerca del muelle', 'Viajero · Holambra'] },
+      { i: 'taca', f: 'drink-por-do-sol', pt: ['Bar Neon do Cais', 'Holambra · hoje 21h · 6 pessoas'], en: ['Bar Neon do Cais', 'Holambra · tonight 9pm · 6 people'], es: ['Bar Neon do Cais', 'Holambra · hoy 21h · 6 personas'] },
+      { i: 'barco', f: 'vista-mar', pt: ['Lancha Taioba Verde', 'São Sebastião · domingo 9h'], en: ['Lancha Taioba Verde', 'São Sebastião · Sunday 9am'], es: ['Lancha Taioba Verde', 'São Sebastião · domingo 9h'] },
+      { fala: true, pt: ['Uma massagem depois da trilha?', 'Viajante · Cunha'], en: ['A massage after the hike?', 'Traveler · Cunha'], es: ['¿Un masaje después del sendero?', 'Viajero · Cunha'] },
+      { i: 'folha', pt: ['Mãos de Vento Nordeste', 'Cunha · hoje 17h'], en: ['Mãos de Vento Nordeste', 'Cunha · today 5pm'], es: ['Mãos de Vento Nordeste', 'Cunha · hoy 17h'] }
     ];
     // fotos de cada tema, carregadas só depois que a página abriu
     var fotosTema = {}, fotoAtiva = null;
@@ -298,43 +310,54 @@
       fotoAtiva = alvoF;
     }
     var estreito = window.matchMedia('(max-width: 640px)');
-    var vagasLargas = [0.16, 0.5, 0.33, 0.68];   // altura (fração do palco), alternando para não encostar
-    var vagasEstreitas = [[0.04, 'd'], [0.42, 'e'], [0.2, 'd'], [0.6, 'e'], [0.3, 'd'], [0.08, 'e']]; // celular: por cima do celular e da foto
-    var k = 0, vaga = 0, vivos = [], rodando = false, relogioAv = null, visivelAv = true;
+    var vagasLargas = [0.1, 0.52, 0.3, 0.74, 0.2, 0.62, 0.4, 0.86];   // altura (fração do palco), alternando para não encostar
+    var vagasEstreitas = [[0.03, 'd'], [0.4, 'e'], [0.74, 'd'], [0.2, 'e'], [0.56, 'd'], [0.88, 'e'], [0.3, 'd'], [0.64, 'e'], [0.1, 'e'], [0.46, 'd']]; // celular: por cima do celular e da foto
+    var ultimaFoto = 0, k = 0, vaga = 0, vivos = [], rodando = false, relogioAv = null, visivelAv = true;
     function criar() {
       var a = LISTA[k % LISTA.length]; k++;
       var idi = doc.getAttribute('data-idioma') || 'pt';
       var t = a[idi] || a.pt;
-      var el = document.createElement('div'); el.className = 'aviso-r';
-      el.innerHTML = '<span class="bola' + (a.sol ? ' sol' : '') + '"><svg class="ic p"' + (a.sol ? ' style="fill:currentColor"' : '') + '><use href="#i-' + a.i + '"/></svg></span>' +
+      var el = document.createElement('div'); el.className = 'aviso-r' + (a.fala ? ' fala' : '');
+      if (a.fala) { el.innerHTML = '<small></small><span></span>'; el.querySelector('small').textContent = t[1]; el.querySelector('span').textContent = t[0]; }
+      else el.innerHTML = '<span class="bola' + (a.sol ? ' sol' : '') + '"><svg class="ic p"' + (a.sol ? ' style="fill:currentColor"' : '') + '><use href="#i-' + a.i + '"/></svg></span>' +
         '<span><span></span><small></small></span>' + (a.sol ? '' : '<span class="ok"><svg class="ic"><use href="#i-v"/></svg></span>');
-      el.querySelector('span > span').textContent = t[0]; el.querySelector('small').textContent = t[1];
+      if (!a.fala) { el.querySelector('span > span').textContent = t[0]; el.querySelector('small').textContent = t[1]; }
       avisos.appendChild(el);
       var W = palco.clientWidth, H = palco.clientHeight;
       var moldura = palco.querySelector('.celular-moldura');
       var limite = moldura ? moldura.offsetLeft + moldura.offsetWidth + 12 : 0; // não cobre o celular
-      var w = el.offsetWidth, h = el.offsetHeight, x, y;
-      if (estreito.matches) {
-        var v = vagasEstreitas[vaga % vagasEstreitas.length]; vaga++;
-        x = v[1] === 'd' ? Math.max(0, W - w - 4) : 4;
-        y = Math.round((H - 70) * v[0]);
+      var w = el.offsetWidth, h = el.offsetHeight, x, y, achou = false;
+      // procura uma vaga que não encoste em nenhum aviso que ainda está na tela
+      function livre(px, py) {
+        return vivos.every(function (o) {
+          if (o.classList.contains('sai')) return true;
+          var ox = o.offsetLeft, oy = o.offsetTop;
+          return px + w + 8 <= ox || ox + o.offsetWidth + 8 <= px || py + h + 8 <= oy || oy + o.offsetHeight + 8 <= py;
+        });
       }
-      else {
-        var folga = Math.max(0, W - limite - w + 18);
-        x = W - w + 18 - Math.random() * Math.min(folga, 70);
-        x = Math.max(limite, x);
-        y = Math.max(80, Math.round(H * vagasLargas[vaga % vagasLargas.length])); vaga++;
+      for (var tent = 0; tent < 8 && !achou; tent++) {
+        if (estreito.matches) {
+          var v = vagasEstreitas[vaga % vagasEstreitas.length]; vaga++;
+          x = v[1] === 'd' ? Math.max(0, W - w - 4) : 4;
+          y = Math.round((H - h - 20) * v[0]);
+        } else {
+          var folga = Math.max(0, W - limite - w + 18);
+          x = Math.max(limite, W - w + 18 - Math.random() * Math.min(folga, 70));
+          y = Math.max(84, Math.round((H - h) * vagasLargas[vaga % vagasLargas.length])); vaga++;
+        }
+        achou = livre(x, y);
       }
+      if (!achou) { el.remove(); k--; return; }   // tudo ocupado: espera a próxima batida
       el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
       requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('on'); }); });
-      if (a.f) trocarFoto(a.f);
+      if (a.f && Date.now() - ultimaFoto > 4000) { trocarFoto(a.f); ultimaFoto = Date.now(); }
       vivos.push(el);
-      setTimeout(function () { el.classList.add('sai'); setTimeout(function () { el.remove(); vivos.splice(vivos.indexOf(el), 1); }, 800); }, calmo ? 3200 : (estreito.matches ? 3800 : 3600));
+      setTimeout(function () { el.classList.add('sai'); setTimeout(function () { el.remove(); vivos.splice(vivos.indexOf(el), 1); }, 800); }, calmo ? 3200 : (estreito.matches ? 3600 : 4000));
     }
     function passo() { if (visivelAv && !document.hidden) criar(); }
     function comecar() {
       if (rodando) return; rodando = true; palco.classList.add('vivo');
-      passo(); relogioAv = setInterval(passo, calmo ? 4000 : (estreito.matches ? 2400 : 2200));
+      passo(); relogioAv = setInterval(passo, calmo ? 4000 : (estreito.matches ? 1300 : 1100));
     }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { visivelAv = es[0].isIntersecting; }, { threshold: 0.15 }).observe(palco);
