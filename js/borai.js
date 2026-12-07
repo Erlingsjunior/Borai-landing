@@ -371,6 +371,28 @@
      1 você pede · 2 ele pergunta a todos os lugares · 3 monta o panorama · 4 você escolhe, ele reserva (QR dos dois lados)
      5 viagem sem dinheiro preso · 6 ele continua com você. Tudo é calculado a partir de (ato, tempo): no modo calmo
      cada ato aparece pronto e parado. Lugares do catálogo de demonstração do app. */
+  /* ---------------- Parceiro: números que sobem contando (preços dos pacotes e os passos 01 a 04) ---------------- */
+  if (document.body.classList.contains('negativo')) (function () {
+    var alvos = [].slice.call(document.querySelectorAll('.pk-preco b:not(.pk-consulta), .pa-passo .n'));
+    function contar(el) {
+      if (el._contou) return; el._contou = true;
+      var fim = el.textContent, m = /(d+)/.exec(fim); if (!m) return;
+      var alvo = +m[1], zeros = m[1].length, ini = performance.now(), dur = alvo > 9 ? 1100 : 700;
+      if (calmo || !alvo) return;
+      function fmt(v) { var s = String(v); while (s.length < zeros) s = '0' + s; return fim.replace(m[1], s); }
+      el.textContent = fmt(0);
+      (function passo(agora) {
+        var p = Math.min(1, (agora - ini) / dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = p < 1 ? fmt(Math.round(alvo * e)) : fim;
+        if (p < 1) requestAnimationFrame(passo);
+      })(ini);
+    }
+    if ('IntersectionObserver' in window) {
+      var io2 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { contar(e.target); io2.unobserve(e.target); } }); }, { threshold: 0.6 });
+      alvos.forEach(function (el) { io2.observe(el); });
+    }
+  })();
+
   /* ---------------- Parceiro: o celular do lado do negócio (pedido → aceite → agenda → caixa → resumo) ---------------- */
   var paDemo = document.getElementById('pa-demo');
   if (paDemo) (function () {

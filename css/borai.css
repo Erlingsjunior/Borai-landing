@@ -979,7 +979,8 @@ body.negativo{background:linear-gradient(180deg,#0A6E8C 0%,#08566E 38%,#074B60 1
 }
 @media (max-width:640px){
   .pa-hero{padding:112px 0 64px}
-  .pa-hero h1{font-size:clamp(34px,9.6vw,44px)}
+  .pa-hero h1{font-size:clamp(28px,8.4vw,44px)}
+  .negativo .secao-cab h2{font-size:clamp(26px,7.6vw,34px)}
   .pa-lead{font-size:17px}
   .pa-botoes{flex-direction:column}
   .pa-botoes .btn{width:100%;justify-content:space-between}
@@ -989,6 +990,40 @@ body.negativo{background:linear-gradient(180deg,#0A6E8C 0%,#08566E 38%,#074B60 1
   .pa-fim-cartao{padding:44px 22px}
   .pa-rh.grande{position:static;display:inline-block;margin-bottom:14px}
 }
+/* Parceiro com vida: água que se move, parallax, grifos que se desenham, cartões e chips */
+.pa-agua{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.pa-agua i{position:absolute;border-radius:50%;filter:blur(60px);will-change:transform}
+.pa-agua .l1{width:70vmax;height:70vmax;left:-25vmax;top:-30vmax;background:radial-gradient(circle,rgba(130,215,240,.22),rgba(130,215,240,0) 65%);animation:pa-luz1 26s ease-in-out infinite alternate}
+.pa-agua .l2{width:60vmax;height:60vmax;right:-25vmax;bottom:-30vmax;background:radial-gradient(circle,rgba(233,162,59,.12),rgba(233,162,59,0) 65%);animation:pa-luz2 31s ease-in-out infinite alternate}
+.pa-agua .l3{width:50vmax;height:50vmax;left:30%;top:35%;background:radial-gradient(circle,rgba(255,255,255,.07),rgba(255,255,255,0) 65%);animation:pa-luz3 23s ease-in-out infinite alternate}
+.pa-agua .onda{position:absolute;left:0;bottom:6vh;width:200%;height:120px;fill:none;stroke:rgba(255,255,255,.07);stroke-width:1.5;animation:pa-onda 30s linear infinite}
+@keyframes pa-luz1{to{transform:translate(18vmax,14vmax) scale(1.12)}}
+@keyframes pa-luz2{to{transform:translate(-16vmax,-12vmax) scale(1.1)}}
+@keyframes pa-luz3{to{transform:translate(-14vmax,10vmax) scale(.9)}}
+@keyframes pa-onda{to{transform:translateX(-50%)}}
+.pa-px{translate:0 var(--py,0px)}
+.negativo .grifo:after{height:.2em;opacity:.9;bottom:.02em}
+.js .negativo .sobe.visivel .grifo:after{transition:transform 1.4s cubic-bezier(.65,0,.25,1) calc(.45s + var(--g,0) * .5s)}
+.negativo .rotulo{position:relative;overflow:hidden}
+.negativo .rotulo:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:50%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.38),rgba(255,255,255,0));transform:skewX(-18deg);opacity:0}
+.js .negativo .rotulo.sobe.visivel{animation:pa-chip 1.8s ease .35s 1 both}
+.js .negativo .rotulo.sobe.visivel:after{animation:pa-brilho 1.3s ease .5s 1 both}
+@keyframes pa-chip{0%{box-shadow:0 0 0 0 rgba(233,162,59,0)}40%{box-shadow:0 0 0 5px rgba(233,162,59,.16),0 0 24px rgba(233,162,59,.35)}100%{box-shadow:0 0 0 0 rgba(233,162,59,0)}}
+@keyframes pa-brilho{0%{left:-60%;opacity:1}100%{left:120%;opacity:1}}
+.js .pa-cartao.sobe,.js .pa-passo.sobe{transition:opacity .9s var(--suave),transform .9s var(--suave),translate .45s var(--suave),background .45s,border-color .45s,box-shadow .45s;transition-delay:calc(var(--i,0) * 140ms),calc(var(--i,0) * 140ms),0s,0s,0s,0s}
+.pa-cartao .pa-ic{transition:background .35s,color .35s,box-shadow .35s}
+@media (hover:hover){
+  .pa-cartao:hover{translate:0 -6px;border-color:rgba(255,255,255,.3);box-shadow:0 24px 50px -28px rgba(0,0,0,.55)}
+  .pa-cartao:hover .pa-ic{background:rgba(233,162,59,.18);color:var(--sol);box-shadow:0 0 0 6px rgba(233,162,59,.08),0 0 26px rgba(233,162,59,.4)}
+  .pa-claro:hover{border-color:#fff}
+  .pa-claro:hover .pa-ic{color:var(--sol)}
+}
+.pa-passo.on .n{animation:pa-num .6s var(--suave) 1}
+@keyframes pa-num{0%{transform:translateY(8px);opacity:.3}100%{transform:none;opacity:1}}
+.pa-passo .n{display:inline-block}
+html.calmo .pa-agua i,html.calmo .pa-agua .onda{animation:none}
+html.calmo .pa-px{translate:none}
+@media (max-width:359px){.negativo .grifo{white-space:normal}}
 /* Pacotes Boraí */
 .pacotes{margin-top:88px}
 .pk-cab{text-align:center;max-width:760px;margin:0 auto 36px}
