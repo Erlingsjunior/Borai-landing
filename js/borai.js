@@ -371,6 +371,23 @@
      1 você pede · 2 ele pergunta a todos os lugares · 3 monta o panorama · 4 você escolhe, ele reserva (QR dos dois lados)
      5 viagem sem dinheiro preso · 6 ele continua com você. Tudo é calculado a partir de (ato, tempo): no modo calmo
      cada ato aparece pronto e parado. Lugares do catálogo de demonstração do app. */
+  /* ---------------- Parceiro: "Saiba mais" em cada tipo de parceiro (abre um por vez) ---------------- */
+  original['pa.fechar'] = original['pa.fechar'] || 'Fechar';
+  var tipos = [].slice.call(document.querySelectorAll('.pa-tipo'));
+  function rotuloMais(c) {
+    var s = c.querySelector('.pa-mais [data-t]'); if (!s) return;
+    var k = c.classList.contains('aberto') ? 'pa.fechar' : 'pa.mais';
+    s.setAttribute('data-t', k); s.textContent = texto(k, doc.getAttribute('data-idioma') || 'pt');
+  }
+  tipos.forEach(function (c) {
+    var b = c.querySelector('.pa-mais');
+    b.addEventListener('click', function () {
+      var abrir = !c.classList.contains('aberto');
+      tipos.forEach(function (o) { if (o !== c && o.classList.contains('aberto')) { o.classList.remove('aberto'); o.querySelector('.pa-mais').setAttribute('aria-expanded', 'false'); rotuloMais(o); } });
+      c.classList.toggle('aberto', abrir); b.setAttribute('aria-expanded', abrir ? 'true' : 'false'); rotuloMais(c);
+    });
+  });
+
   /* ---------------- Parceiro: números que sobem contando (preços dos pacotes e os passos 01 a 04) ---------------- */
   if (document.body.classList.contains('negativo')) (function () {
     var alvos = [].slice.call(document.querySelectorAll('.pk-preco b:not(.pk-consulta), .pa-passo .n'));
@@ -417,6 +434,84 @@
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) vistos.add(e.target); else vistos.delete(e.target); }); if (vistos.size && !document.hidden) ligar(); else parar(); }, { threshold: 0.3 });
       io.observe(paDemo); if (lista) io.observe(lista);
     } else ligar();
+  })();
+
+  /* ---------------- Parceiro: a cena do lado do negócio, em 5 atos ----------------
+     1 o concierge do viajante acha você · 2 reserva no manual (um toque) · 3 no automático a lista cresce
+     4 ele chega e você lê o QR Code · 5 receba com cortesia. Mesmo jeito da cena da página inicial:
+     tudo vem de (ato, tempo); no modo calmo cada passo aparece pronto e parado. */
+  var pcPalco = document.getElementById('pc-palco');
+  if (pcPalco) (function () {
+    var DUR = [7.5, 7, 8.4, 6.6, 7.5], PASSO = [[1], [2, 3], [4], [5]], TELA = ['', 'espera', 'pedido', 'lista', 'leitor', 'leitor'];
+    var quieto = calmo, cena = pcPalco.closest('.pc-cena');
+    var botoes = [].slice.call(cena.querySelectorAll('.fx-passo')), legendas = [].slice.call(cena.querySelectorAll('.fx-leg'));
+    var rede = pcPalco.querySelector('.pc-rede'), fios = pcPalco.querySelector('.pc-fios'), NS = 'http://www.w3.org/2000/svg';
+    var estreito = pcPalco.clientWidth < 600, HUB = estreito ? [50, 66] : [50, 58], VOCE = estreito ? [82, 44] : [80, 34], RY = estreito ? 30 : 36, N = 18;
+    var hubEl = pcPalco.querySelector('.pc-hub'), voceEl = pcPalco.querySelector('.pc-voce');
+    hubEl.style.top = HUB[1] + '%'; voceEl.style.left = VOCE[0] + '%'; voceEl.style.top = VOCE[1] + '%';
+    function linha(x, y, em, cls) {
+      var l = document.createElementNS(NS, 'line');
+      l.setAttribute('x1', HUB[0]); l.setAttribute('y1', HUB[1]); l.setAttribute('x2', x); l.setAttribute('y2', y);
+      l.setAttribute('pathLength', '1'); l.setAttribute('data-em', em); l.setAttribute('data-ate', '3:0');
+      if (cls) l.setAttribute('class', cls); fios.appendChild(l);
+    }
+    function no(x, y, em, cls) {
+      var s = document.createElement('i'); s.className = 'pc-no' + (cls ? ' ' + cls : '');
+      s.style.left = x + '%'; s.style.top = y + '%'; s.setAttribute('data-em', em); s.setAttribute('data-ate', '3:0'); rede.appendChild(s);
+    }
+    for (var i = 0; i < N; i++) {
+      var f = 0.38 + 0.62 * Math.sqrt((i + 0.6) / N), ang = i * 2.39996 + 0.9;
+      var x = HUB[0] + Math.cos(ang) * 44 * f, y = HUB[1] + Math.sin(ang) * RY * f;
+      if (Math.abs(x - VOCE[0]) < 12 && Math.abs(y - VOCE[1]) < 14) continue;
+      var em = '1:' + (0.9 + i * 0.13).toFixed(2);
+      linha(x.toFixed(1), y.toFixed(1), em); no(x.toFixed(1), y.toFixed(1), em);
+    }
+    linha(VOCE[0], VOCE[1], '1:3.4', 'ouro'); no(VOCE[0], VOCE[1], '1:3.4', 'voce');
+    function marca(e) { var a = e.getAttribute('data-em').split(':'), b = (e.getAttribute('data-ate') || '').split(':'); return { e: e, a: +a[0], t: +a[1], so: e.hasAttribute('data-so'), aa: b[0] ? +b[0] : 0, at: +b[1] || 0, on: null }; }
+    var marcados = [].slice.call(pcPalco.querySelectorAll('[data-em]')).map(marca);
+    var telas = [].slice.call(pcPalco.querySelectorAll('.pc-tela')), itens = [].slice.call(pcPalco.querySelectorAll('.pc-item')), contador = document.getElementById('pc-n');
+    var ato = 1, t = 0, rodando = false, ultimo = 0, visivel = false;
+    function chega(a, t0) { return ato > a || (ato === a && t >= t0); }
+    function passoDe(a) { for (var k = 0; k < PASSO.length; k++) if (PASSO[k].indexOf(a) >= 0) return k; return 0; }
+    function aplicar() {
+      var pa = passoDe(ato), feito = t, total = 0;
+      PASSO[pa].forEach(function (a) { total += DUR[a - 1]; if (a < ato) feito += DUR[a - 1]; });
+      botoes.forEach(function (b, i) {
+        var on = i === pa;
+        if (b._on !== on) { b._on = on; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }
+        b.style.setProperty('--p', on ? Math.min(1, feito / total).toFixed(3) : (i < pa ? 1 : 0));
+      });
+      legendas.forEach(function (l, i) { var on = i === ato - 1; if (l._on !== on) { l._on = on; l.classList.toggle('on', on); } });
+      marcados.forEach(function (m) {
+        var on = m.so ? (ato === m.a && t >= m.t) : chega(m.a, m.t);
+        if (on && m.aa && chega(m.aa, m.at)) on = false;
+        if (m.on !== on) { m.on = on; m.e.classList.toggle('on', on); }
+      });
+      telas.forEach(function (e) { e.classList.toggle('on', e.getAttribute('data-tela') === TELA[ato]); });
+      for (var k = 1; k <= 5; k++) pcPalco.classList.toggle('a' + k, k === ato);
+      var n = 4; itens.forEach(function (e) { if (e.classList.contains('on')) n++; });
+      if (contador && contador.textContent !== String(n)) contador.textContent = n;
+    }
+    function quadro(agora) {
+      if (!rodando) return;
+      var dt = ultimo ? Math.min(0.1, (agora - ultimo) / 1000) : 0; ultimo = agora; t += dt;
+      if (t >= DUR[ato - 1]) { ato = ato % 5 + 1; t = 0; }
+      aplicar(); requestAnimationFrame(quadro);
+    }
+    function ligar() { if (rodando || quieto) return; rodando = true; ultimo = 0; requestAnimationFrame(quadro); }
+    function desligar() { rodando = false; }
+    botoes.forEach(function (b, i) {
+      b.addEventListener('click', function () { var p = PASSO[i]; ato = quieto ? p[p.length - 1] : p[0]; t = quieto ? DUR[ato - 1] - 0.01 : 0; aplicar(); });
+    });
+    if (quieto) { ato = 3; t = DUR[2] - 0.01; }
+    // para conferir um quadro parado: ?pquadro=3:5 (ato:segundos)
+    var qd = /[?&]pquadro=(\d):([\d.]+)/.exec(location.search);
+    if (qd) { ato = +qd[1]; t = +qd[2]; quieto = true; }
+    aplicar();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; if (visivel && !document.hidden) ligar(); else desligar(); }, { threshold: 0.2 }).observe(pcPalco);
+    } else ligar();
+    document.addEventListener('visibilitychange', function () { if (document.hidden) desligar(); else if (visivel) ligar(); });
   })();
 
   var fxPalco = document.getElementById('fx-palco');
