@@ -1394,3 +1394,83 @@ html.calmo .momento-marca{position:relative}
   .pc-chips .fx-ch{height:38px;padding:0 14px;font-size:13.5px}
 }
 html.calmo .pc-foto{transform:none}
+/* Parceiro: mural de avaliações que vão chegando (a mais nova entra no topo) */
+.pa-mural{position:relative;height:480px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}
+.pa-mural-lista{display:flex;flex-direction:column}
+.pa-nt{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-16px) scale(.96);transition:grid-template-rows .7s var(--suave),opacity .5s,transform .7s var(--suave)}
+.pa-nt.on{grid-template-rows:1fr;opacity:1;transform:none}
+.pa-nt-in{min-height:0;overflow:hidden}
+.pa-nt-card{position:relative;overflow:hidden;margin:4px 14px 14px;padding:18px 20px;border-radius:22px;background:#fff;color:var(--texto);box-shadow:0 14px 26px -16px rgba(0,0,0,.55)}
+.pa-nt.alta .pa-nt-card{box-shadow:0 14px 26px -16px rgba(0,0,0,.55),inset 0 0 0 2px rgba(233,162,59,.55)}
+.pa-nt.alta.on .pa-nt-card:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(253,243,227,.9),rgba(255,255,255,0));animation:pa-nt-brilho 1.2s .5s ease-out both;pointer-events:none}
+@keyframes pa-nt-brilho{to{left:120%}}
+.pa-nt-topo{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.pa-nt .pa-estrelas{font-size:19px;gap:3px}
+.pa-nt.on .pa-estrelas span{animation:pa-nt-estrela .45s var(--suave) both}
+.pa-nt.on .pa-estrelas span:nth-child(2){animation-delay:.08s}.pa-nt.on .pa-estrelas span:nth-child(3){animation-delay:.16s}.pa-nt.on .pa-estrelas span:nth-child(4){animation-delay:.24s}.pa-nt.on .pa-estrelas span:nth-child(5){animation-delay:.32s}
+@keyframes pa-nt-estrela{from{opacity:0;transform:scale(.3) rotate(-30deg)}to{opacity:1;transform:none}}
+.pa-nt-selo{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px 4px 8px}
+.pa-nt-selo .ic{width:14px;height:14px}
+.pa-nt-selo.cel{background:var(--sol-claro);color:var(--sol-texto)}
+.pa-nt-selo.con{background:var(--mare-clara);color:var(--mare-funda)}
+.pa-nt-card p{margin:10px 0 12px;font-family:var(--titulo);font-weight:500;font-size:16.5px;line-height:1.45}
+.pa-nt-pe{display:flex;align-items:center;gap:10px}
+.pa-nt-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--mare-clara);color:var(--mare);flex:none}
+.pa-nt-ic .ic{width:16px;height:16px}
+.pa-nt-pe b{display:block;font-size:13px;line-height:1.25}
+.pa-nt-pe small{display:block;font-size:11.5px;color:var(--calmo)}
+@media (max-width:640px){
+  .pa-mural{height:520px;margin:0 -6px}
+  .pa-nt-card{margin:4px 6px 12px;padding:16px}
+  .pa-nt-card p{font-size:15.5px}
+}
+/* Parceiro, ato 4: a mão do parceiro lê o QR Code do cliente, e a tela vai se dividindo em vários negócios */
+.pc-multi{position:absolute;z-index:4;inset:0;background:radial-gradient(circle at 50% 30%,#0C7A9B,#074B60 75%);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.pc-palco.a4 .pc-multi{opacity:1;visibility:visible}
+.pc-multi-grade{position:absolute;inset:14px;transition:bottom .7s var(--suave)}
+.pc-multi:has(.pc-indep.on) .pc-multi-grade{bottom:78px}
+.pc-tl{position:absolute;left:calc(var(--x,0) * 1%);top:calc(var(--y,0) * 1%);width:calc(var(--w,100) * 1%);height:calc(var(--h,100) * 1%);padding:5px;opacity:0;transform:scale(.85);transition:left .8s var(--suave),top .8s var(--suave),width .8s var(--suave),height .8s var(--suave),opacity .5s,transform .6s var(--suave)}
+.pc-tl.on{opacity:1;transform:none}
+.pc-tl-in{position:relative;width:100%;height:100%;border-radius:20px;overflow:hidden;container-type:size;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.pc-tl-tipo{position:absolute;z-index:3;left:10px;top:10px;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 8px;border-radius:999px;background:#fff;color:var(--mare-funda);font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
+.pc-tl-tipo .ic{width:14px;height:14px;color:var(--sol-texto)}
+.pc-q{position:absolute;left:50%;top:54%;width:88cqmin;height:88cqmin;transform:translate(-50%,-50%)}
+/* o celular do cliente, com o QR Code, na mão dele */
+.pc-cli{position:absolute;left:10%;top:36%;width:31%;height:56%;transform:rotate(-7deg);color:#E9BC94;--manga:#F1EEE6}
+.pc-cli-tela{position:absolute;inset:0;border-radius:12%/7%;background:#fff;border:2.2cqmin solid #16191C;display:flex;align-items:flex-start;justify-content:center;padding-top:28%}
+.pc-cli-tela svg{width:78%;height:auto}
+.pc-mao{position:absolute;left:-26%;bottom:-36%;width:152%;height:auto;aspect-ratio:100/96;fill:currentColor;overflow:visible;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+/* o celular do parceiro chega por cima e lê */
+.pc-par{position:absolute;left:46%;top:2%;width:36%;height:62%;transform:rotate(9deg);color:#B9774A;--manga:#0A6E8C}
+.pc-par .pc-mao{transform:scaleX(-1)}
+.pc-par-tela{position:absolute;inset:0;border-radius:12%/7%;background:#1C2328;border:2.2cqmin solid #0B0F12;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pc-par-tela>svg{width:70%;height:auto;background:#fff;padding:4%;border-radius:6%;opacity:.9}
+.pc-par-scan{position:absolute;left:10%;right:10%;top:85%;height:1.2cqmin;border-radius:2px;background:var(--sol);box-shadow:0 0 3cqmin 1cqmin rgba(233,162,59,.8);opacity:0}
+.pc-par-tela:after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.pc-par-res{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqmin;padding:6%;background:#fff;color:var(--texto);text-align:center}
+.pc-par-res .ok{width:12cqmin;height:12cqmin;border-radius:50%;background:#1B7340;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:6.5cqmin}
+.pc-par-res small{font-size:3.4cqmin;font-weight:700;color:#1B6B3D;line-height:1.1}
+.pc-par-res b{font-size:5cqmin;line-height:1.1}
+.pc-par-res span:last-child{font-size:3.5cqmin;line-height:1.2;color:var(--calmo)}
+.pc-feixe{position:absolute;left:24%;top:40%;width:30%;height:26%;background:linear-gradient(90deg,rgba(233,162,59,.05),rgba(233,162,59,.55));clip-path:polygon(0 40%,100% 0,100% 100%,0 70%);opacity:0}
+@keyframes pc-par-chega{0%{opacity:0;transform:translate(35%,-70%) rotate(24deg)}30%,100%{opacity:1;transform:rotate(9deg)}}
+@keyframes pc-par-scan{0%,34%{opacity:0;top:12%}38%{opacity:1;top:12%}52%{top:85%}64%{opacity:1;top:12%}68%,100%{opacity:0}}
+@keyframes pc-feixe{0%,34%{opacity:0}40%,62%{opacity:1}70%,100%{opacity:0}}
+@keyframes pc-flash{0%,66%{opacity:0}70%{opacity:.9}80%,100%{opacity:0}}
+@keyframes pc-res{0%,68%{opacity:0;transform:translateY(20%)}80%,100%{opacity:1;transform:none}}
+.pc-tl.on .pc-par{animation:pc-par-chega 2.4s var(--suave) both}
+.pc-tl.on .pc-par-scan{animation:pc-par-scan 2.4s linear both}
+.pc-tl.on .pc-par-tela:after{animation:pc-flash 2.4s both}
+.pc-tl.on .pc-par-res{animation:pc-res 2.4s var(--suave) both}
+.pc-tl.on .pc-feixe{animation:pc-feixe 2.4s both}
+@container (max-width:240px){.pc-par-res small,.pc-par-res span:last-child{display:none}.pc-par-res b{font-size:7cqmin}}
+.pc-indep{position:absolute;left:20px;right:20px;bottom:18px;margin:0;text-align:center;font-family:var(--titulo);font-size:clamp(19px,2.2vw,28px);font-weight:600;line-height:1.2;color:#fff;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .6s var(--suave)}
+.pc-indep.on{opacity:1;transform:none}
+.pc-indep em{font-style:normal;color:var(--sol)}
+@media (max-width:900px){
+  .pc-multi-grade{inset:10px}
+  .pc-multi:has(.pc-indep.on) .pc-multi-grade{bottom:92px}
+  .pc-tl{padding:4px}
+  .pc-tl-tipo{left:7px;top:7px;height:22px;font-size:11px;padding:0 8px 0 6px}
+  .pc-indep{font-size:20px;bottom:16px}
+}

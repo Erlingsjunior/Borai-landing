@@ -388,6 +388,26 @@
     });
   });
 
+  /* ---------------- Parceiro: mural de avaliações (a mais nova entra no topo, a mais antiga sai por baixo) ---------------- */
+  var mural = document.querySelector('.pa-mural-lista');
+  if (mural) (function () {
+    var cartas = [].slice.call(mural.children), VER = 3, prox = VER, relogio = null;
+    cartas.forEach(function (c, i) { if (i < VER) c.classList.add('on'); });
+    if (calmo || cartas.length <= VER) return;
+    function chegar() {
+      var c = cartas[prox]; prox = (prox + 1) % cartas.length;
+      mural.insertBefore(c, mural.firstChild); void c.offsetHeight; c.classList.add('on');
+      var vis = [].slice.call(mural.querySelectorAll('.pa-nt.on')); vis[vis.length - 1].classList.remove('on');
+    }
+    function ligar() { if (!relogio) relogio = setInterval(chegar, 2800); }
+    function parar() { clearInterval(relogio); relogio = null; }
+    if ('IntersectionObserver' in window) {
+      var visto = false;
+      new IntersectionObserver(function (es) { visto = es[0].isIntersecting; if (visto && !document.hidden) ligar(); else parar(); }, { threshold: 0.3 }).observe(mural);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) parar(); else if (visto) ligar(); });
+    } else ligar();
+  })();
+
   /* ---------------- Parceiro: números que sobem contando (preços dos pacotes e os passos 01 a 04) ---------------- */
   if (document.body.classList.contains('negativo')) (function () {
     var alvos = [].slice.call(document.querySelectorAll('.pk-preco b:not(.pk-consulta), .pa-passo .n'));
@@ -442,7 +462,7 @@
      tudo vem de (ato, tempo); no modo calmo cada passo aparece pronto e parado. */
   var pcPalco = document.getElementById('pc-palco');
   if (pcPalco) (function () {
-    var DUR = [7.5, 7, 8.4, 6.6, 7.5], PASSO = [[1], [2, 3], [4], [5]], TELA = ['', 'espera', 'pedido', 'lista', 'leitor', 'leitor'];
+    var DUR = [7.5, 7, 8.4, 10.5, 7.5], PASSO = [[1], [2, 3], [4], [5]], TELA = ['', 'espera', 'pedido', 'lista', 'leitor', 'leitor'];
     var quieto = calmo, cena = pcPalco.closest('.pc-cena');
     var botoes = [].slice.call(cena.querySelectorAll('.fx-passo')), legendas = [].slice.call(cena.querySelectorAll('.fx-leg'));
     var rede = pcPalco.querySelector('.pc-rede'), fios = pcPalco.querySelector('.pc-fios'), NS = 'http://www.w3.org/2000/svg';
@@ -469,6 +489,17 @@
     linha(VOCE[0], VOCE[1], '1:3.4', 'ouro'); no(VOCE[0], VOCE[1], '1:3.4', 'voce');
     function marca(e) { var a = e.getAttribute('data-em').split(':'), b = (e.getAttribute('data-ate') || '').split(':'); return { e: e, a: +a[0], t: +a[1], so: e.hasAttribute('data-so'), aa: b[0] ? +b[0] : 0, at: +b[1] || 0, on: null }; }
     var marcados = [].slice.call(pcPalco.querySelectorAll('[data-em]')).map(marca);
+    // ato 4: a tela se divide 1 → 2 → 4 → 8 (no celular, empilhado)
+    var tls = [].slice.call(pcPalco.querySelectorAll('.pc-tl')), nTl = -1;
+    function grade(c) {
+      var e = pcPalco.clientWidth < 700, cols = c <= 1 ? 1 : e ? (c <= 2 ? 1 : 2) : (c <= 4 ? 2 : 4), lin = Math.ceil(Math.max(c, 1) / cols);
+      if (!e && c === 2) { cols = 2; lin = 1; }
+      tls.forEach(function (el, i) {
+        var k = i < c ? i : i, cc = i < c ? cols : (e ? 2 : 4), ll = i < c ? lin : (e ? 4 : 2);
+        el.style.setProperty('--x', (k % cc) * 100 / cc); el.style.setProperty('--y', Math.floor(k / cc) * 100 / ll);
+        el.style.setProperty('--w', 100 / cc); el.style.setProperty('--h', 100 / ll);
+      });
+    }
     var telas = [].slice.call(pcPalco.querySelectorAll('.pc-tela')), itens = [].slice.call(pcPalco.querySelectorAll('.pc-item')), contador = document.getElementById('pc-n');
     var ato = 1, t = 0, rodando = false, ultimo = 0, visivel = false;
     function chega(a, t0) { return ato > a || (ato === a && t >= t0); }
@@ -489,6 +520,7 @@
       });
       telas.forEach(function (e) { e.classList.toggle('on', e.getAttribute('data-tela') === TELA[ato]); });
       for (var k = 1; k <= 5; k++) pcPalco.classList.toggle('a' + k, k === ato);
+      var c = 0; tls.forEach(function (e) { if (e.classList.contains('on')) c++; }); if (c !== nTl) { nTl = c; grade(c); }
       var n = 4; itens.forEach(function (e) { if (e.classList.contains('on')) n++; });
       if (contador && contador.textContent !== String(n)) contador.textContent = n;
     }
@@ -508,6 +540,7 @@
     var qd = /[?&]pquadro=(\d):([\d.]+)/.exec(location.search);
     if (qd) { ato = +qd[1]; t = +qd[2]; quieto = true; }
     aplicar();
+    window.addEventListener('resize', function () { nTl = -1; aplicar(); });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; if (visivel && !document.hidden) ligar(); else desligar(); }, { threshold: 0.2 }).observe(pcPalco);
     } else ligar();
@@ -618,10 +651,10 @@
       }
       cx.restore();
     }
-    // a resposta voando de volta para o celular
+    // a resposta voando de volta para o concierge (o celular só recebe o panorama já montado, no ato 3)
     function voo(n, t, grande) {
       var v = (t - n.volta - (grande ? 0.75 : 0.15)) / 0.75; if (v <= 0 || v >= 1) return;
-      var e = v * v * (3 - 2 * v), p = alvo(), x0 = n.x, y0 = n.y - (grande ? 30 : 10);
+      var e = v * v * (3 - 2 * v), p = [hubX, hubY], x0 = n.x, y0 = n.y - (grande ? 30 : 10);
       var mx = (x0 + p[0]) / 2, my = Math.min(y0, p[1]) - 60;
       var x = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * mx + e * e * p[0], y = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * my + e * e * p[1];
       var cor = n.cheio ? CINZA : VERDE_F, a = 1 - cl((v - 0.75) / 0.25);
@@ -632,6 +665,15 @@
         cx.globalAlpha = a; cx.fillStyle = cor; caixa(-w / 2, -10, w, 20, 10); cx.fill();
         cx.fillStyle = '#FFFFFF'; cx.fillText(s, 0, 1); cx.restore();
       } else { halo(x, y, 9, cor, a * 0.7); cx.globalAlpha = a; cx.fillStyle = cor; caixa(x - 7, y - 4.5, 14, 9, 4.5); cx.fill(); }
+    }
+    // o concierge manda o panorama montado para o celular (só ida: nada volta do celular)
+    function panorama(t0, t1, t) {
+      var v = (t - t0) / (t1 - t0); if (v <= 0 || v >= 1) return;
+      var e = v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2, p = alvo();
+      var mx = (hubX + p[0]) / 2, my = Math.min(hubY, p[1]) - 50;
+      var x = (1 - e) * (1 - e) * hubX + 2 * (1 - e) * e * mx + e * e * p[0], y = (1 - e) * (1 - e) * hubY + 2 * (1 - e) * e * my + e * e * p[1];
+      var a = 1 - cl((v - 0.8) / 0.2);
+      halo(x, y, 10, VERDE, a * 0.6); cx.globalAlpha = a; cx.fillStyle = VERDE; caixa(x - 8, y - 5, 16, 10, 5); cx.fill();
     }
     function desenhar(ato, t) {
       cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
@@ -654,7 +696,7 @@
         if (!n.rot && t >= n.volta && t < n.volta + 0.25) { cx.globalAlpha = 1 - (t - n.volta) / 0.25; cx.fillStyle = n.cheio ? CINZA : VERDE; caixa(n.x - 7, n.y - 17, 14, 9, 4.5); cx.fill(); }
         voo(n, t, n.rot);
       });
-      if (ato === 3) nos.forEach(function (n, i) { if (!n.cheio) raio(n, 0.1 + i * 0.014, 0.9 + i * 0.014, t, true, VERDE); });
+      if (ato === 3) for (var k = 0; k < 12; k++) panorama(0.15 + k * 0.09, 0.95 + k * 0.09, t);
       if (ato === 4) ESC.forEach(function (x, e) { var n = nos[idxEsc[e]]; raio(n, 3.4 + e * 0.18, 4.1 + e * 0.18, t, false, '#08566E'); raio(n, 4.6 + e * 0.18, 5.3 + e * 0.18, t, true, VERDE); });
       if (ato === 6) TROCAS.forEach(function (q) { var n = nos[idxEsc[q[0]]]; raio(n, q[1], q[1] + 0.6, t, false, '#08566E'); raio(n, q[2] - 0.7, q[2] - 0.1, t, true, VERDE); });
       // o concierge no centro: ondas enquanto pergunta
