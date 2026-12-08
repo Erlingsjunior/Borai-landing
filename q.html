@@ -39,7 +39,7 @@
   /* botões CHEIOS e legíveis (linguagem de abundância do Boraí) */
   .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:54px; margin-top:10px; border-radius:16px; font:600 16px/1.2 Inter, sans-serif; text-decoration:none; border:0; cursor:pointer;
          color:#fff; background:linear-gradient(180deg, #1590B3 0, var(--mare) 55%, var(--mare-funda) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px rgba(8,86,110,.25); }
-  .btn.sol { color:#3D2604; background:linear-gradient(180deg, #F6BF4F 0, var(--sol) 60%, #DC8F22 100%); }
+  .btn.sol { color:var(--mare-funda); background:#fff; box-shadow:inset 0 0 0 1.5px var(--mare), 0 4px 10px rgba(8,86,110,.10); }
   .codigo { text-align:center; color:var(--calmo); font:500 13px/1.4 Inter, sans-serif; margin-top:18px; letter-spacing:.08em; }
   .esperando .dentro > *:not(.carregando) { display:none; }
   .cartao:not(.esperando) .carregando { display:none; }
