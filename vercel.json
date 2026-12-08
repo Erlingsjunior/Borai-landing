@@ -116,6 +116,10 @@
     {
       "source": "/parceiro/:idioma(en|es)",
       "destination": "/parceiro"
+    },
+    {
+      "source": "/q/:codigo",
+      "destination": "/q"
     }
   ]
 }
