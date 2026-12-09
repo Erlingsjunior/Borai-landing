@@ -525,6 +525,9 @@ window.BORAI_TEXTOS.en = {
   'pa.apkDica': 'On Android, if your phone asks, allow installing apps from your browser. Just this once.',
   'bx.pT': 'Have a business? Download Boraí Partner',
   'bx.pS': 'Android app, free: get bookings and reply to your customers.',
+  'rod.tisProd': 'A product by',
+  'rod.novaAba': '(opens in a new tab)',
+  'topo.voltar': 'Back to top',
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
 

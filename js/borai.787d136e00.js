@@ -1018,6 +1018,22 @@
     });
   }
 
+  /* ---------------- voltar ao topo ---------------- */
+  (function () {
+    var flut = document.querySelector('.topo-flut');
+    var marca = document.querySelector('.topo-site .marca');
+    function mostrar() { if (flut) flut.classList.toggle('on', window.scrollY > window.innerHeight * 1.2); }
+    document.querySelectorAll('[data-topo]').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' });
+        if (marca) marca.focus({ preventScroll: true });
+      });
+    });
+    window.addEventListener('scroll', mostrar, { passive: true });
+    mostrar();
+  })();
+
   /* ---------------- começar ---------------- */
   aplicarIdioma(idiomaInicial(), false);
   topoRolou(); rolarParalaxe();

@@ -525,6 +525,9 @@ window.BORAI_TEXTOS.es = {
   'pa.apkDica': 'En Android, si el teléfono lo pide, permite instalar apps desde tu navegador. Solo esta vez.',
   'bx.pT': '¿Tienes un negocio? Descarga Boraí Socios',
   'bx.pS': 'App para Android, gratis: recibe los pedidos y responde a tus clientes.',
+  'rod.tisProd': 'Un producto de',
+  'rod.novaAba': '(se abre en una pestaña nueva)',
+  'topo.voltar': 'Volver arriba',
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
 
