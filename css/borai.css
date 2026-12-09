@@ -1525,3 +1525,98 @@ a.loja-on:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .tis-txt{display:flex;flex-direction:column;line-height:1.25}
 .tis-txt small{font-size:13.5px;font-weight:500;color:var(--calmo)}
 .tis-txt b{font-family:var(--titulo);font-size:18px;font-weight:600;color:var(--texto)}
+/* ================= novidades (início): saída surpresa, cultura, grátis ================= */
+.nov-grade{display:grid;grid-template-columns:7fr 5fr;grid-template-rows:auto auto;gap:20px;margin-top:40px}
+.nov-card{position:relative;background:var(--cartao);border:var(--borda);border-radius:var(--r-2xl);padding:30px 28px;box-shadow:var(--sombra-leve);overflow:hidden}
+.nov-card h3{font-size:23px;margin:16px 0 8px}
+.nov-card>p{margin:0;color:var(--calmo);font-size:15.5px;line-height:1.6}
+.nov-ico{width:48px;height:48px;border-radius:14px;background:var(--mare-clara);color:var(--mare);display:flex;align-items:center;justify-content:center}
+.nov-ico .ic{width:24px;height:24px}
+.nov-breve{position:absolute;top:24px;right:24px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sol-texto);background:var(--sol-claro);border:1px solid rgba(233,162,59,.45);padding:6px 11px;border-radius:999px}
+.nov-surpresa{grid-row:span 2;display:flex;flex-direction:column}
+.nov-rota{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px;position:relative}
+.nov-rota:before{content:"";position:absolute;left:21px;top:24px;bottom:24px;border-left:2px dashed rgba(10,110,140,.35);transform-origin:top;transform:scaleY(0);transition:transform 1.4s var(--suave) .3s}
+.nov-rota li{position:relative;display:flex;align-items:center;gap:14px;background:#fff;border:var(--borda);border-radius:var(--r-lg);padding:12px 16px 12px 12px;opacity:0;transform:translateX(-14px);transition:opacity .6s var(--suave),transform .6s var(--suave);transition-delay:calc(.35s + var(--k) * .45s)}
+.nov-rota .pt{width:44px;height:44px;flex:none;border-radius:50%;background:var(--mare);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 5px var(--mare-clara)}
+.nov-rota .pt .ic{width:20px;height:20px}
+.nov-rota b{display:block;font-size:16px}
+.nov-rota small{display:block;color:var(--calmo);font-size:14px;margin-top:2px}
+.js .nov-surpresa.visivel .nov-rota:before{transform:scaleY(1)}
+.js .nov-surpresa.visivel .nov-rota li{opacity:1;transform:none}
+.nov-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.nov-chips span{font-size:14px;font-weight:600;color:var(--mare-funda);background:var(--mare-nevoa);border:1px solid rgba(10,110,140,.25);padding:8px 14px;border-radius:999px}
+.js .nov-surpresa.visivel .nov-chips span{animation:novChip 8s ease-in-out infinite;animation-delay:calc(1.8s + var(--k) * 2s)}
+@keyframes novChip{0%,22%,100%{background:var(--mare-nevoa);color:var(--mare-funda);border-color:rgba(10,110,140,.25)}6%,16%{background:var(--mare);color:#fff;border-color:var(--mare)}}
+.nov-nota{display:flex;align-items:center;gap:8px;margin:auto 0 0;padding-top:20px;font-size:14.5px;font-weight:600;color:var(--texto)}
+.nov-nota .ic{color:var(--certo)}
+.nov-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.nov-tags span{font-size:14px;font-weight:600;padding:7px 13px;border-radius:999px;background:#fff;border:var(--borda);color:var(--texto);opacity:0;transform:scale(.85);transition:opacity .45s var(--suave),transform .45s var(--suave);transition-delay:calc(.4s + var(--k) * .12s)}
+.js .nov-cultura.visivel .nov-tags span{opacity:1;transform:none}
+.nov-cultura blockquote{margin:18px 0 0;padding:14px 16px;border-left:3px solid var(--sol);background:#fff;border-radius:0 var(--r-md) var(--r-md) 0;font-family:var(--titulo);font-weight:600;font-size:16.5px;line-height:1.4;color:var(--texto)}
+.nov-pe{display:block;margin-top:12px;color:var(--calmo);font-size:13.5px}
+.nov-gratis{background:linear-gradient(160deg,var(--mare) 0,var(--mare-funda) 100%);border-color:transparent;color:#fff}
+.nov-gratis h3{color:#fff;margin-top:6px}
+.nov-gratis>p{color:rgba(255,255,255,.9)}
+.nov-zero{font-family:var(--titulo);font-weight:800;font-size:64px;line-height:1;letter-spacing:-.03em}
+.nov-zero small{font-size:24px;font-weight:600;margin-right:4px;vertical-align:.9em;opacity:.9}
+.js .nov-gratis.visivel .nov-zero{animation:novPulo .9s var(--suave) .5s both}
+@keyframes novPulo{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:none}}
+.nov-lista{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.nov-lista li{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
+.nov-lista .ic{color:#9FE3C2}
+html.calmo .nov-rota li,html.calmo .nov-tags span{opacity:1;transform:none;transition:none}
+html.calmo .nov-rota:before{transform:none;transition:none}
+html.calmo .nov-chips span,html.calmo .nov-zero{animation:none}
+@media (max-width:900px){.nov-grade{grid-template-columns:1fr}.nov-surpresa{grid-row:auto}}
+@media (max-width:520px){.nov-card{padding:24px 20px}.nov-breve{top:20px;right:18px}.nov-zero{font-size:54px}}
+
+/* ================= novidades (parceiro): mais caminhos até a porta ================= */
+.pa-nov-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+.pa-nov-card{position:relative;display:flex;flex-direction:column;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:var(--r-xl);padding:26px 22px;transition:transform .3s var(--suave),background .3s}
+.pa-nov-card:hover{transform:translateY(-4px);background:rgba(255,255,255,.12)}
+.pa-nov-card .nov-ico{background:rgba(255,255,255,.14);color:#fff}
+.pa-nov-card .nov-breve{top:20px;right:18px}
+.pa-nov-card h3{font-size:19px;margin:16px 0 8px;color:#fff}
+.pa-nov-card p{margin:0 0 18px;color:rgba(255,255,255,.86);font-size:15px;line-height:1.6}
+.pa-nov-fluxo{margin-top:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pa-nov-fluxo span{font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}
+.pa-nov-fluxo .voce{background:#fff;color:var(--mare-funda);box-shadow:0 0 0 2px var(--sol)}
+.pa-nov-fluxo i{width:14px;height:2px;background:rgba(255,255,255,.5);border-radius:2px}
+.js .pa-nov-card.visivel .pa-nov-fluxo .voce{animation:paVoce 3s ease-in-out 1s infinite}
+@keyframes paVoce{0%,100%{transform:none}50%{transform:translateY(-3px) scale(1.05)}}
+.pa-nov-tags{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pa-nov-tags span{font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}
+.pa-nov-video{margin-top:auto;position:relative;height:64px;border-radius:12px;overflow:hidden;background:linear-gradient(120deg,#0b7f9f,#06404F 60%,#0b7f9f);background-size:220% 100%;display:flex;align-items:flex-end;padding:8px 10px}
+.pa-nov-video i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--sol);transform-origin:left;transform:scaleX(0)}
+.pa-nov-video span{position:relative;font-size:12.5px;font-weight:600;color:#fff;background:rgba(0,0,0,.28);padding:3px 8px;border-radius:999px}
+.js .pa-nov-card.visivel .pa-nov-video{animation:paVideo 5s linear infinite}
+.js .pa-nov-card.visivel .pa-nov-video i{animation:paBarra 5s linear infinite}
+@keyframes paVideo{to{background-position:220% 0}}
+@keyframes paBarra{to{transform:scaleX(1)}}
+.pa-nov-aviso{margin-top:auto;display:flex;align-items:center;gap:8px;background:#fff;color:var(--texto);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+.pa-nov-aviso .ic{color:var(--mare)}
+.js .pa-nov-card.visivel .pa-nov-aviso{animation:paAviso .7s var(--suave) .9s both}
+@keyframes paAviso{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pa-nov-faixa{display:flex;align-items:center;justify-content:center;gap:10px;margin:28px auto 0;max-width:760px;text-align:center;font-size:16.5px;font-weight:600;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:14px 22px}
+.pa-nov-faixa .ic{color:var(--sol);flex:none}
+html.calmo .pa-nov-fluxo .voce,html.calmo .pa-nov-video,html.calmo .pa-nov-video i,html.calmo .pa-nov-aviso{animation:none}
+html.calmo .pa-nov-video i{transform:none}
+@media (max-width:1100px){.pa-nov-grade{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.pa-nov-grade{grid-template-columns:1fr}.pa-nov-faixa{border-radius:var(--r-xl)}}
+@media (prefers-reduced-motion:reduce){.nov-rota li,.nov-tags span{opacity:1;transform:none;transition:none}.nov-rota:before{transform:none;transition:none}.nov-chips span,.nov-zero,.pa-nov-fluxo .voce,.pa-nov-video,.pa-nov-video i,.pa-nov-aviso{animation:none!important}.pa-nov-video i{transform:none}}
+/* novidades: grátis como faixa larga embaixo, sem vão nos cartões */
+.nov-surpresa{grid-row:auto}
+.nov-card>.nov-nota{margin:auto 0 0;padding-top:20px}
+.nov-cultura{display:flex;flex-direction:column}
+.nov-cultura .nov-pe{margin-top:auto;padding-top:12px}
+.nov-gratis{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:36px;padding:30px 36px}
+.nov-gratis .nov-zero{grid-row:span 2}
+.nov-gratis h3{margin:0 0 6px;grid-column:2}
+.nov-gratis>p{grid-column:2}
+.nov-gratis .nov-lista{grid-column:3;grid-row:1/span 2;margin:0}
+@media (max-width:900px){.nov-gratis{grid-template-columns:auto 1fr;column-gap:22px;padding:26px 24px}.nov-gratis .nov-lista{grid-column:1/-1;grid-row:auto;margin-top:16px}}
+@media (max-width:520px){.nov-gratis{grid-template-columns:1fr}.nov-gratis .nov-zero{grid-row:auto}.nov-gratis h3,.nov-gratis>p{grid-column:1}.nov-gratis h3{margin-top:10px}}
+.nov-cultura{justify-content:space-between}
+.nov-cultura .nov-pe{margin-top:12px;padding-top:0}
+.nov-cultura .nov-tags span{font-size:15px;padding:9px 15px}
+.nov-topo>p{margin:0;color:var(--calmo);font-size:15.5px;line-height:1.6}
