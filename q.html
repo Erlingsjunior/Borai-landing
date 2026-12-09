@@ -136,16 +136,30 @@
     return;
   }
 
-  var motor = (cartao.getAttribute('data-motor') || '').replace(/\/+$/, '');
+  // endereço do motor: vem do /motor.json do site (muda quando o túnel muda);
+  // o data-motor do cartão fica só como reserva
+  var reserva = (cartao.getAttribute('data-motor') || '').replace(/\/+$/, '');
   // prévia no PC: ?motor=http://localhost:3001 (só vale abrindo a página em localhost)
   var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var pedido = (location.search.match(/[?&]motor=([^&]+)/) || [])[1];
-  if (local && pedido && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(decodeURIComponent(pedido))) motor = decodeURIComponent(pedido);
-  if (!/^https:\/\//.test(motor) && !(local && /^http:\/\/(localhost|127\.0\.0\.1)/.test(motor))) { semMotor(); return; }
+  pedido = local && pedido && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(decodeURIComponent(pedido)) ? decodeURIComponent(pedido) : '';
   var controle = 'AbortController' in window ? new AbortController() : null;
+  var sinal = controle ? controle.signal : undefined;
   var prazo = setTimeout(function () { if (controle) controle.abort(); }, 8000);
 
-  fetch(motor + '/q/' + encodeURIComponent(codigo), { headers: { Accept: 'application/json' }, signal: controle ? controle.signal : undefined })
+  function acharMotor() {
+    if (pedido) return Promise.resolve(pedido);
+    return fetch('/motor.json', { cache: 'no-store', signal: sinal })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) { var m = String((j && j.motor) || '').replace(/\/+$/, ''); return /^https:\/\//.test(m) ? m : reserva; })
+      .catch(function () { return reserva; });
+  }
+
+  acharMotor()
+    .then(function (motor) {
+      if (!/^https:\/\//.test(motor) && !(local && /^http:\/\/(localhost|127\.0\.0\.1)/.test(motor))) throw new Error('sem motor');
+      return fetch(motor + '/q/' + encodeURIComponent(codigo), { headers: { Accept: 'application/json' }, signal: sinal });
+    })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (q) {
       clearTimeout(prazo);
