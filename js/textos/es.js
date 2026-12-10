@@ -3,12 +3,12 @@ window.BORAI_TEXTOS = window.BORAI_TEXTOS || {};
 window.BORAI_TEXTOS.es = {
   'meta.titulo': 'Boraí — tu conserje personal de viaje',
   'meta.desc': 'Pide a tu manera y el conserje de Boraí reserva con los lugares al momento: cena, clase de surf, paseo en barco, la posada ideal. Gratis para quien viaja.',
-  'nav.como': 'Cómo funciona', 'nav.reservar': 'Qué reservar', 'nav.negocios': 'Para negocios', 'nav.perguntas': 'Preguntas', 'nav.baixar': 'Descargar la app',
+  'nav.como': 'Cómo funciona', 'nav.reservar': 'Qué reservar', 'nav.negocios': 'Para negocios', 'nav.perguntas': 'Preguntas', 'nav.baixar': 'App muy pronto',
 
   'hero.selo': 'Boraí, tu conserje personal',
   'hero.titulo': '¿Ya decidiste<br>qué vas a <em><span class="gira" data-verbos="conocer|vivir|probar|descubrir|visitar|sentir|disfrutar|reservar">conocer</span> hoy?</em>',
   'hero.texto': 'Pide a tu manera. El conserje de Boraí encuentra el lugar, reserva con quien te recibe y deja todo listo en tu celular: la cena con vista, la clase de surf, el paseo en barco, la posada ideal.',
-  'hero.btnViajante': 'Estoy de viaje', 'hero.btnViajanteSub': 'Descargar la app',
+  'hero.btnViajante': 'Estoy de viaje', 'hero.btnViajanteSub': 'App muy pronto',
   'hero.btnNegocio': 'Tengo un negocio', 'hero.btnNegocioSub': 'Estar en Boraí',
   'hero.nota': 'Gratis para quien viaja. No se paga nada antes.',
   'hero.chip1': 'Reserva confirmada', 'hero.chip1s': 'mesa en la terraza · 20:00',

@@ -3,12 +3,12 @@ window.BORAI_TEXTOS = window.BORAI_TEXTOS || {};
 window.BORAI_TEXTOS.en = {
   'meta.titulo': 'Boraí — your personal travel concierge',
   'meta.desc': 'Ask your way and the Boraí concierge books with the places on the spot: dinner, surf class, boat trip, the right guesthouse. Free for travellers.',
-  'nav.como': 'How it works', 'nav.reservar': 'What to book', 'nav.negocios': 'For businesses', 'nav.perguntas': 'Questions', 'nav.baixar': 'Get the app',
+  'nav.como': 'How it works', 'nav.reservar': 'What to book', 'nav.negocios': 'For businesses', 'nav.perguntas': 'Questions', 'nav.baixar': 'App coming soon',
 
   'hero.selo': 'Boraí, your personal concierge',
   'hero.titulo': 'Have you decided<br>what to <em><span class="gira" data-verbos="discover|live|taste|explore|visit|feel|enjoy|book">discover</span> today?</em>',
   'hero.texto': 'Ask your way. The Boraí concierge finds the place, books with the people who will welcome you and gets everything ready on your phone: dinner with a view, a surf class, a boat trip, the right guesthouse.',
-  'hero.btnViajante': 'I’m travelling', 'hero.btnViajanteSub': 'Get the app',
+  'hero.btnViajante': 'I’m travelling', 'hero.btnViajanteSub': 'App coming soon',
   'hero.btnNegocio': 'I run a business', 'hero.btnNegocioSub': 'Join Boraí',
   'hero.nota': 'Free for travellers. Nothing is paid upfront.',
   'hero.chip1': 'Booking confirmed', 'hero.chip1s': 'terrace table · 8 pm',
