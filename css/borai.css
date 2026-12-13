@@ -1893,3 +1893,76 @@ html.calmo .cel-print .tela{transition:none}
 @keyframes nsAnel{0%,36%{transform:scale(.6);opacity:0}38%{opacity:1}48%{transform:scale(1.8);opacity:0}56%{transform:scale(.6);opacity:0}58%{opacity:1}70%{transform:scale(1.8);opacity:0}100%{opacity:0}}
 html.calmo .ns-dedo2{display:none}
 @media (prefers-reduced-motion:reduce){.ns-dedo2{display:none}}
+
+/* ===== cultura no caminho: máscaras e chips cheios ===== */
+.nov-cultura{background:linear-gradient(170deg,#fff 0%,var(--mare-nevoa) 100%)}
+.cult-topo{display:flex;align-items:center;gap:18px}
+.cult-ico{position:relative;width:84px;height:84px;flex:none;border-radius:24px;display:flex;align-items:center;justify-content:center;color:#fff;background:radial-gradient(90% 90% at 30% 20%,#1488AB 0%,var(--mare) 45%,var(--mare-funda) 100%);box-shadow:0 14px 28px -12px rgba(8,86,110,.6)}
+.cult-ico .ic{width:54px;height:54px;stroke-width:2.2;transform-origin:50% 60%}
+.cult-ico i{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--sol)}
+.cult-ico i:first-of-type{top:10px;right:11px}
+.cult-ico i:last-of-type{bottom:12px;left:10px;width:5px;height:5px}
+.js .nov-cultura.visivel .cult-ico .ic{animation:cultBalanca 5s ease-in-out .6s infinite}
+.js .nov-cultura.visivel .cult-ico i{animation:cultBrilho 2.6s ease-in-out infinite}
+.js .nov-cultura.visivel .cult-ico i:last-of-type{animation-delay:1.3s}
+@keyframes cultBalanca{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes cultBrilho{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.4);opacity:.5}}
+.cult-rot{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mare-funda);margin-bottom:4px}
+.nov-cultura .cult-topo h3{margin:0;font-size:26px}
+.cult-txt{margin:18px 0 0;color:var(--texto);font-size:16px;line-height:1.6}
+.nov-cultura .cult-tags{gap:10px;margin-top:20px}
+.nov-cultura .cult-tags>span{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;padding:10px 16px 10px 12px;border-radius:999px;background:var(--mare);border:0;color:#fff;box-shadow:0 6px 14px -8px rgba(8,86,110,.7)}
+.nov-cultura .cult-tags>span .ic{width:18px;height:18px;flex:none}
+.nov-cultura .cult-tags>span:nth-child(even){background:var(--mare-funda)}
+.nov-cultura blockquote{border-left-color:var(--sol);box-shadow:var(--sombra-leve);color:var(--texto)}
+.nov-cultura .nov-pe{color:var(--calmo);font-size:14px;font-weight:500}
+html.calmo .cult-ico .ic,html.calmo .cult-ico i{animation:none!important}
+@media (prefers-reduced-motion:reduce){.cult-ico .ic,.cult-ico i{animation:none!important}}
+@media (max-width:520px){.cult-ico{width:68px;height:68px;border-radius:20px}.cult-ico .ic{width:44px;height:44px}.nov-cultura .cult-topo h3{font-size:22px}.nov-cultura .cult-tags>span{font-size:14px;padding:9px 13px 9px 10px}}
+
+/* ===== selo grátis (reaparece no topo, em como funciona e nas novidades) ===== */
+.selo-g{display:inline-block;width:132px;height:132px;flex:none;filter:drop-shadow(0 12px 22px rgba(6,40,52,.35))}
+.selo-g svg{width:100%;height:100%;display:block;overflow:visible}
+.selo-g .sg-fundo{fill:var(--mare-funda);stroke:#fff;stroke-width:3}
+.selo-g .sg-miolo{fill:#fff}
+.selo-g text{font-family:var(--titulo);text-anchor:middle}
+.selo-g textPath{font-size:9.6px;font-weight:800;letter-spacing:.18em;fill:#fff}
+.selo-g .sg-cem{font-size:19px;font-weight:800;fill:var(--mare-funda);letter-spacing:-.02em}
+.selo-g .sg-gr{font-size:10.5px;font-weight:800;fill:var(--sol-texto);letter-spacing:.12em}
+.selo-g .sg-anel{transform-origin:60px 60px;animation:seloGira 26s linear infinite}
+@keyframes seloGira{to{transform:rotate(360deg)}}
+.nov-gratis .selo-g{grid-row:span 2;width:150px;height:150px}
+.nov-gratis .selo-g .sg-fundo{fill:#fff;stroke:rgba(255,255,255,.4)}
+.nov-gratis .selo-g textPath{fill:var(--mare-funda)}
+.nov-gratis .selo-g .sg-miolo{fill:var(--mare)}
+.nov-gratis .selo-g .sg-cem{fill:#fff}
+.nov-gratis .selo-g .sg-gr{fill:#FFD38A}
+.js .nov-gratis.visivel .selo-g{animation:novPulo .9s var(--suave) .4s both}
+.selo-gratis{padding:10px 26px 10px 10px;gap:16px;text-align:left}
+.selo-g.sg-p{width:74px;height:74px;filter:none}
+.selo-g.sg-p textPath{font-size:10.5px}
+.selo-g.sg-mini{width:44px;height:44px;filter:none;margin-right:2px;vertical-align:middle}
+.selo-g.sg-mini textPath{font-size:11px;letter-spacing:.1em}
+.hero-gratis{display:inline-flex;align-items:center;gap:10px}
+html.calmo .selo-g .sg-anel,html.calmo .nov-gratis .selo-g{animation:none!important}
+@media (prefers-reduced-motion:reduce){.selo-g .sg-anel,.nov-gratis .selo-g{animation:none!important}}
+@media (max-width:520px){.nov-gratis .selo-g{width:120px;height:120px}.selo-gratis{border-radius:28px;width:auto}}
+
+/* ===== faixa de trabalho: a foto sobe do rosto ao notebook ===== */
+.trabalho>img[data-subir]{top:0;height:170%;object-position:72% 0;transform:translate3d(0,var(--sobe,0px),0)}
+.trabalho .chips span{background:#fff;border:0;color:var(--mare-funda);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 8px 18px -10px rgba(0,0,0,.5);font-weight:700}
+.trabalho .chips span .ic{color:var(--mare)}
+.trabalho .chips span:hover{background:#fff}
+
+/* ===== QR grande e no meio do cartão de pagar ===== */
+.pagar{align-items:center;text-align:center}
+.pagar .qr-anim{width:min(210px,64%);height:auto;aspect-ratio:1;padding:16px;border-radius:26px;margin:6px auto 4px;box-shadow:0 0 0 8px rgba(255,255,255,.1),0 0 42px 6px rgba(120,205,230,.35)}
+.pagar .qr-anim:after{left:12px;right:12px;height:3px}
+.pagar .qr-anim:before{content:"";position:absolute;inset:-1px;border-radius:26px;z-index:2;pointer-events:none;background:linear-gradient(var(--sol),var(--sol)) 0 0/26px 4px,linear-gradient(var(--sol),var(--sol)) 0 0/4px 26px,linear-gradient(var(--sol),var(--sol)) 100% 0/26px 4px,linear-gradient(var(--sol),var(--sol)) 100% 0/4px 26px,linear-gradient(var(--sol),var(--sol)) 0 100%/26px 4px,linear-gradient(var(--sol),var(--sol)) 0 100%/4px 26px,linear-gradient(var(--sol),var(--sol)) 100% 100%/26px 4px,linear-gradient(var(--sol),var(--sol)) 100% 100%/4px 26px;background-repeat:no-repeat}
+.pagar h3{font-size:26px}
+html.calmo .pagar .qr-anim:after{animation:none;top:50%}
+@media (prefers-reduced-motion:reduce){.pagar .qr-anim:after{animation:none;top:50%}}
+.selo-g textPath,.selo-g.sg-p textPath,.selo-g.sg-mini textPath{font-size:9.4px;letter-spacing:.02em}
+.nov-cultura .cult-tags>span>span{all:unset}
+.nov-cultura .cult-tags>span{transition-delay:calc(.25s + var(--k) * .08s)}
+.selo-g .sg-anel text{text-anchor:start}

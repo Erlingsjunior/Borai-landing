@@ -693,6 +693,9 @@ window.BORAI_TEXTOS.en = {
   'vj.av': "Now you can review",
   'vj.maisOp': "More options",
   'vj.amanha': "TOMORROW",
+  'nov.cR': "Culture",
+  'selo.anel': "FREE FOR EVERYONE WHO USES IT • BORAÍ •",
+  'selo.gr': "FREE",
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
 

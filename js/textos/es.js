@@ -693,6 +693,9 @@ window.BORAI_TEXTOS.es = {
   'vj.av': "Ahora puedes opinar",
   'vj.maisOp': "Más opciones",
   'vj.amanha': "MAÑANA",
+  'nov.cR': "Cultura",
+  'selo.anel': "GRATIS PARA TODOS QUIENES LO USAN • BORAÍ •",
+  'selo.gr': "GRATIS",
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
 

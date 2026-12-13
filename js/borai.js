@@ -161,10 +161,23 @@
       img.style.setProperty('--py', (-centro * f).toFixed(1) + 'px');
     });
   }
+  /* faixa de trabalho: a foto sobe do rosto ao celular e ao notebook */
+  var subir = Array.prototype.slice.call(document.querySelectorAll('[data-subir]'));
+  function rolarSubir(fixo) {
+    var h = window.innerHeight;
+    subir.forEach(function (img) {
+      var caixa = img.parentElement.getBoundingClientRect();
+      if (!fixo && (caixa.bottom < -100 || caixa.top > h + 100)) return;
+      var p = fixo ? 0.4 : Math.min(1, Math.max(0, (h - caixa.top) / (h + caixa.height)));
+      var sobra = img.offsetHeight - caixa.height;
+      img.style.setProperty('--sobe', (-p * sobra).toFixed(1) + 'px');
+    });
+  }
+  if (calmo) rolarSubir(true);
   var pedido = false;
   function aoRolar() {
     if (pedido) return; pedido = true;
-    requestAnimationFrame(function () { pedido = false; topoRolou(); if (!calmo) rolarParalaxe(); });
+    requestAnimationFrame(function () { pedido = false; topoRolou(); if (!calmo) { rolarParalaxe(); rolarSubir(); } });
   }
   window.addEventListener('scroll', aoRolar, { passive: true });
   window.addEventListener('resize', function () { aoRolar(); moverPilulaIdioma(); moverPilulaAbas(); });
