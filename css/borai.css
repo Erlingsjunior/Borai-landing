@@ -1872,3 +1872,24 @@ html.calmo .celular .ns-dedo{display:none}
 .celular .vj-prox b{display:block;font-size:14px}
 .celular .vj-prox span{display:block;font-size:12.5px;color:var(--calmo);margin-top:2px}
 .celular .vj-prox .dia{margin-left:auto;font-size:11px;font-weight:700;color:var(--mare);background:var(--mare-clara);padding:5px 9px;border-radius:999px}
+
+/* celular com print real do app (cópia da versão publicada) */
+.cel-print{position:absolute;inset:0;border-radius:calc(54px * var(--s));background:#0d1418;padding:calc(12px * var(--s));box-shadow:0 30px 60px -20px rgba(9,40,56,.45),0 0 0 1px rgba(255,255,255,.06) inset}
+.cel-print::before{content:"";position:absolute;inset:calc(12px * var(--s));border-radius:calc(42px * var(--s));background:#f5f5f0}
+.cel-print .tela{position:absolute;inset:calc(12px * var(--s));width:calc(100% - 24px * var(--s));height:calc(100% - 24px * var(--s));object-fit:cover;object-position:top;border-radius:calc(42px * var(--s));opacity:0;transition:opacity .6s ease;display:block}
+.cel-print .tela.ativa{opacity:1}
+html.calmo .cel-print .tela{transition:none}
+@media (prefers-reduced-motion:reduce){.cel-print .tela{transition:none}}
+/* dois toques no sino real do app (alto, à direita do logo) */
+.ns-dedo2{position:absolute;left:calc(12px * var(--s) + (100% - 24px * var(--s)) * .908);top:calc(12px * var(--s) + (100% - 24px * var(--s)) * .085);width:0;height:0;pointer-events:none;opacity:0}
+.ns-dedo2 i,.ns-dedo2::before{content:"";position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%}
+.ns-dedo2 i{background:rgba(13,20,24,.28);border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.ns-dedo2::before{border:2px solid #E9A23B}
+.cel-print .tela:first-child.ativa ~ .ns-dedo2{opacity:1;animation:nsDedo2 3.4s ease both}
+.cel-print .tela:first-child.ativa ~ .ns-dedo2 i{animation:nsToque 3.4s ease both}
+.cel-print .tela:first-child.ativa ~ .ns-dedo2::before{animation:nsAnel 3.4s ease-out both}
+@keyframes nsDedo2{0%{opacity:0;transform:translate(-40px,60px)}25%{opacity:1;transform:none}92%{opacity:1}100%{opacity:0}}
+@keyframes nsToque{0%,32%,42%,52%,62%,100%{transform:scale(1)}37%,57%{transform:scale(.7)}}
+@keyframes nsAnel{0%,36%{transform:scale(.6);opacity:0}38%{opacity:1}48%{transform:scale(1.8);opacity:0}56%{transform:scale(.6);opacity:0}58%{opacity:1}70%{transform:scale(1.8);opacity:0}100%{opacity:0}}
+html.calmo .ns-dedo2{display:none}
+@media (prefers-reduced-motion:reduce){.ns-dedo2{display:none}}

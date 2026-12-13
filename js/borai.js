@@ -210,7 +210,7 @@
   /* ---------------- celulares que contam a história: saída surpresa (sininho) e sua viagem (5 passos) ---------------- */
   function palcoCelular(raiz, tempos, telaCalma, aoMudar) {
     if (!raiz) return;
-    var telas = [].slice.call(raiz.querySelectorAll('.celular .tela'));
+    var telas = [].slice.call(raiz.querySelectorAll('.celular .tela, .cel-print .tela'));
     var passos = [].slice.call(raiz.querySelectorAll('[data-passo]'));
     var i = 0, rel = null, visivel = false, comecou = false;
     function marcar() {
