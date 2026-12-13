@@ -207,6 +207,49 @@
     });
   }
 
+  /* ---------------- celulares que contam a história: saída surpresa (sininho) e sua viagem (5 passos) ---------------- */
+  function palcoCelular(raiz, tempos, telaCalma, aoMudar) {
+    if (!raiz) return;
+    var telas = [].slice.call(raiz.querySelectorAll('.celular .tela'));
+    var passos = [].slice.call(raiz.querySelectorAll('[data-passo]'));
+    var i = 0, rel = null, visivel = false, comecou = false;
+    function marcar() {
+      passos.forEach(function (p) { var on = +p.getAttribute('data-passo') === i; p.classList.toggle('on', on); if (p.hasAttribute('aria-selected')) p.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      raiz.style.setProperty('--dur', tempos[i] + 'ms');
+      if (aoMudar) aoMudar(i);
+    }
+    function ir(n, reinicia) {
+      var velha = telas[i];
+      n = (n + telas.length) % telas.length;
+      if (n !== i) { velha.classList.remove('ativa'); velha.classList.add('sai'); setTimeout(function () { velha.classList.remove('sai'); }, 700); }
+      else if (reinicia) { velha.classList.remove('ativa'); void velha.offsetWidth; }
+      i = n; telas[i].classList.add('ativa');
+      passos.forEach(function (p) { var b = p.querySelector('i'); if (b) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; } });
+      marcar(); agenda();
+    }
+    function agenda() { clearTimeout(rel); if (calmo || !visivel || document.hidden) return; rel = setTimeout(function () { ir(i + 1); }, tempos[i]); }
+    passos.forEach(function (p) { p.addEventListener('click', function () { ir(+p.getAttribute('data-passo'), true); }); });
+    if (calmo) { ir(telaCalma, false); return; }
+    marcar();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visivel = es[0].isIntersecting;
+        if (visivel && !comecou) { comecou = true; ir(0, true); } else agenda();
+      }, { threshold: 0.35 }).observe(raiz);
+    } else { visivel = true; ir(0, true); }
+    document.addEventListener('visibilitychange', agenda);
+  }
+  palcoCelular(document.getElementById('ns-cena'), [3400, 2700, 8200], 2);
+  (function () {
+    var cena = document.getElementById('vj-cena');
+    if (!cena) return;
+    var fotos = [].slice.call(cena.querySelectorAll('.vj-fotos i')), avisos = [].slice.call(cena.querySelectorAll('.vj-avisos .aviso-r'));
+    palcoCelular(cena, [5200, 5200, 5200, 5600, 5600], 0, function (n) {
+      fotos.forEach(function (f, k) { f.classList.toggle('on', k === n); });
+      avisos.forEach(function (a, k) { a.classList.toggle('on', k === n); });
+    });
+  })();
+
   /* ---------------- celular passando as telas ---------------- */
   var celular = document.getElementById('celular');
   if (celular) {
