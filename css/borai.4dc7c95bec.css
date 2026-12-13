@@ -1881,14 +1881,14 @@ html.calmo .celular .ns-dedo{display:none}
 html.calmo .cel-print .tela{transition:none}
 @media (prefers-reduced-motion:reduce){.cel-print .tela{transition:none}}
 /* dois toques no sino real do app (alto, à direita do logo) */
-.ns-dedo2{position:absolute;left:calc(12px * var(--s) + (100% - 24px * var(--s)) * .908);top:calc(12px * var(--s) + (100% - 24px * var(--s)) * .085);width:0;height:0;pointer-events:none;opacity:0}
+.ns-dedo2{position:absolute;left:calc(12px * var(--s) + (100% - 24px * var(--s)) * .5);top:calc(12px * var(--s) + (100% - 24px * var(--s)) * .9375);width:0;height:0;pointer-events:none;opacity:0}
 .ns-dedo2 i,.ns-dedo2::before{content:"";position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%}
 .ns-dedo2 i{background:rgba(13,20,24,.28);border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .ns-dedo2::before{border:2px solid #E9A23B}
 .cel-print .tela:first-child.ativa ~ .ns-dedo2{opacity:1;animation:nsDedo2 3.4s ease both}
 .cel-print .tela:first-child.ativa ~ .ns-dedo2 i{animation:nsToque 3.4s ease both}
 .cel-print .tela:first-child.ativa ~ .ns-dedo2::before{animation:nsAnel 3.4s ease-out both}
-@keyframes nsDedo2{0%{opacity:0;transform:translate(-40px,60px)}25%{opacity:1;transform:none}92%{opacity:1}100%{opacity:0}}
+@keyframes nsDedo2{0%{opacity:0;transform:translate(50px,40px)}25%{opacity:1;transform:none}92%{opacity:1}100%{opacity:0}}
 @keyframes nsToque{0%,32%,42%,52%,62%,100%{transform:scale(1)}37%,57%{transform:scale(.7)}}
 @keyframes nsAnel{0%,36%{transform:scale(.6);opacity:0}38%{opacity:1}48%{transform:scale(1.8);opacity:0}56%{transform:scale(.6);opacity:0}58%{opacity:1}70%{transform:scale(1.8);opacity:0}100%{opacity:0}}
 html.calmo .ns-dedo2{display:none}
@@ -1966,3 +1966,7 @@ html.calmo .pagar .qr-anim:after{animation:none;top:50%}
 .nov-cultura .cult-tags>span>span{all:unset}
 .nov-cultura .cult-tags>span{transition-delay:calc(.25s + var(--k) * .08s)}
 .selo-g .sg-anel text{text-anchor:start}
+/* toque no sininho do menu: maior e visível sobre o laranja */
+.ns-dedo2 i,.ns-dedo2::before{left:-22px;top:-22px;width:44px;height:44px}
+.ns-dedo2 i{background:rgba(255,255,255,.35);border:3px solid #fff;box-shadow:0 0 0 3px rgba(8,86,110,.55),0 6px 14px rgba(0,0,0,.3)}
+.ns-dedo2::before{border:3px solid #fff;box-shadow:0 0 0 2px rgba(8,86,110,.4)}

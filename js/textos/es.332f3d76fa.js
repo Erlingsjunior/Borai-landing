@@ -623,7 +623,7 @@ window.BORAI_TEXTOS.es = {
   'neg.pkD': "Paquetes, mensualidad y comisión están en la página para negocios.",
   'neg.pkB': "Ver los paquetes",
   'ns.grande': "Dos toques en la campanita y tu <em>rutina cambia.</em>",
-  'ns.p1': "Toca dos veces la campana de arriba",
+  'ns.p1': "Toca dos veces la campanita del centro del menú",
   'ns.p2': "Recuerda lo que te gustó y busca cerca",
   'ns.p3': "La salida aparece lista: tú eliges y reservas",
   'ns.saud': "Buenas tardes,",

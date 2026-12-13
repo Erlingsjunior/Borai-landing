@@ -623,7 +623,7 @@ window.BORAI_TEXTOS.en = {
   'neg.pkD': "Packages, monthly fees and commission are on the page for businesses.",
   'neg.pkB': "See the packages",
   'ns.grande': "Two taps on the bell and your <em>routine changes.</em>",
-  'ns.p1': "Tap the bell at the top twice",
+  'ns.p1': "Tap the bell in the middle of the menu twice",
   'ns.p2': "It remembers what you liked and looks nearby",
   'ns.p3': "The outing shows up ready: you choose and book",
   'ns.saud': "Good afternoon,",
