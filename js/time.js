@@ -1,0 +1,594 @@
+/* Painel do time Boraí (appborai.com/time).
+ * Lê e escreve só no motor BotAí, em /admin/borai/*. O endereço do motor vem de /motor.json (o mesmo do app);
+ * no PC dá para apontar para uma cópia de teste com ?motor=http://localhost:PORTA (só vale em localhost).
+ * O passe fica só nesta aba (sessionStorage) e vale 12 horas. */
+(function () {
+  "use strict";
+
+  var app = document.getElementById("app");
+  var CHAVE = "borai-time-passe";
+  var estado = { motor: null, passe: sessionStorage.getItem(CHAVE), eu: null, resumo: null, filtro: { tipo: "", cidade: "", situacao: "", q: "", ordem: "atencao" }, pagina: 1 };
+
+  var TIPOS = [
+    ["", "Todos"], ["bar", "Bares"], ["pub", "Pubs"], ["restaurante", "Restaurantes"], ["hotel", "Hotéis"], ["pousada", "Pousadas"],
+    ["casa", "Casas"], ["servico", "Serviços"], ["passeio", "Passeios"], ["transporte", "Transporte"], ["loja", "Lojas"],
+  ];
+  var NOME_TIPO = { bar: "Bar", pub: "Pub", restaurante: "Restaurante", hotel: "Hotel", pousada: "Pousada", casa: "Casa", servico: "Serviço", passeio: "Passeio", transporte: "Transporte", loja: "Loja", outro: "Outro" };
+  var FALTA = {
+    nome: "Nome", fotos: "3 fotos", descricao: "Descrição", atendimento: "Como atende", areaAtende: "Área atendida", endereco: "Endereço",
+    pontoNoMapa: "Ponto no mapa", preco: "Preço", checkinCheckout: "Check-in e check-out", quartos: "Quartos", duracao: "Duração", horario: "Horário",
+  };
+  var SELO = {
+    respondeRapido: { nome: "Responde rápido", ic: "i-raio", desc: "Automático: responde os pedidos em até 15 minutos (mediana dos últimos 30 dias, com 5 respondidos e 80% de resposta)." },
+    achadinho: { nome: "Achadinho do Boraí", ic: "i-joia", desc: "Coisa legal e divertida que só se acha no Boraí. Dado à mão pelo time." },
+    indicacao: { nome: "Indicação do time Boraí", ic: "i-selo", desc: "A escolha do time, depois da visita da curadoria. Vale 12 meses." },
+  };
+  var PAPEL = { dono: "Fundador e CEO", time: "Time Boraí", curador: "Curadoria" };
+  var ACAO = {
+    selo_dado: "deu o selo", selo_tirado: "tirou o selo", convite_aberto: "abriu o convite da Indicação para", convite_agendado: "agendou a visita em",
+    convite_visitado: "registrou a visita em", convite_recusado: "recusou a Indicação de", convite_cancelado: "cancelou o convite de",
+    selecoes_entrou: "colocou nas Seleções", selecoes_saiu: "tirou das Seleções", time_entrou: "colocou no time", time_saiu: "tirou do time", time_papel: "mudou o papel de",
+  };
+
+  // ── utilidades ─────────────────────────────────────────────────────
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function ic(id, cls) { return '<svg class="ic ' + (cls || "") + '"><use href="#' + id + '"/></svg>'; }
+  function num(n) { return n == null ? "—" : String(n).replace(".", ","); }
+  function data(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(".", "");
+  }
+  function dataHora(iso) {
+    var d = new Date(iso);
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "") + ", " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+  function inicial(nome) { return esc((String(nome || "?").trim()[0] || "?").toUpperCase()); }
+  function primeiro(nome, email) { var n = String(nome || "").trim().split(/\s+/)[0] || String(email || "").split("@")[0].split(/[._-]/)[0]; return n ? n[0].toUpperCase() + n.slice(1) : ""; }
+
+  var avisoT;
+  function avisar(texto, ruim) {
+    var el = document.getElementById("aviso");
+    el.textContent = texto;
+    el.className = "vis" + (ruim ? " ruim" : "");
+    clearTimeout(avisoT);
+    avisoT = setTimeout(function () { el.className = ""; }, 3200);
+  }
+
+  // ── motor ──────────────────────────────────────────────────────────
+  function acharMotor() {
+    var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    var pedido = new URLSearchParams(location.search).get("motor");
+    if (local && pedido && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(pedido)) return Promise.resolve(pedido);
+    return fetch("/motor.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { return String(j.motor || "").replace(/\/$/, ""); });
+  }
+
+  function api(metodo, caminho, corpo) {
+    var op = { method: metodo, headers: {} };
+    if (estado.passe) op.headers.authorization = "Bearer " + estado.passe;
+    if (corpo !== undefined) { op.headers["content-type"] = "application/json"; op.body = JSON.stringify(corpo); }
+    return fetch(estado.motor + caminho, op).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401 && caminho !== "/admin/borai/entrar") { sair(true); throw new Error(j.erro || "Entre de novo no painel."); }
+        if (!r.ok) throw new Error(j.erro || j.error || "Algo deu errado (" + r.status + ").");
+        return j;
+      });
+    }, function () { throw new Error("O motor não respondeu. Ele está ligado no PC?"); });
+  }
+
+  function sair(silencio) {
+    estado.passe = null; estado.eu = null;
+    sessionStorage.removeItem(CHAVE);
+    if (!silencio) location.hash = "";
+    telaEntrar(silencio ? "Sua sessão no painel acabou. Entre de novo." : "");
+  }
+
+  // ── entrar ─────────────────────────────────────────────────────────
+  function telaEntrar(msg) {
+    document.title = "Painel do time · Boraí";
+    app.innerHTML =
+      '<main class="entrar"><form class="entrar-caixa" id="f-entrar" autocomplete="on">' +
+      '<img class="logo" src="/assets/marca/borai-logo.svg?v=2" alt="Boraí">' +
+      '<span class="selo-time">' + ic("i-coroa") + " Painel do time</span>" +
+      "<h1>Que bom te ver por aqui</h1>" +
+      "<p>Entre com a mesma conta do app Boraí. Só quem faz parte do time entra.</p>" +
+      (msg ? '<div class="erro" role="alert">' + esc(msg) + "</div>" : "") +
+      '<label class="campo"><span>E-mail da conta</span><input type="email" name="email" required autocomplete="username" placeholder="voce@exemplo.com"></label>' +
+      '<label class="campo"><span>Senha</span><input type="password" name="senha" required autocomplete="current-password" placeholder="A senha do app"></label>' +
+      '<button class="bt largo" type="submit">Entrar</button>' +
+      '<div class="entrar-pe">A senha vai direto para a conferência da conta e não fica guardada.</div>' +
+      "</form></main>";
+    var f = document.getElementById("f-entrar");
+    f.email.focus();
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var bt = f.querySelector("button");
+      bt.disabled = true; bt.textContent = "Conferindo…";
+      api("POST", "/admin/borai/entrar", { email: f.email.value, senha: f.senha.value }).then(function (r) {
+        estado.passe = r.passe; estado.eu = r.eu;
+        sessionStorage.setItem(CHAVE, r.passe);
+        abrir();
+      }).catch(function (err) { telaEntrar(err.message); });
+    };
+  }
+
+  // ── casca ──────────────────────────────────────────────────────────
+  var NAV = [
+    ["inicio", "Início", "i-casa"], ["parceiros", "Parceiros", "i-lugar"], ["selos", "Selos", "i-joia"], ["indicacao", "Indicação do time", "i-selo", "convitesAbertos"],
+    ["selecoes", "Boraí Seleções", "i-guia", "candidatosSelecoes"], ["especiais", "Especiais", "i-coroa"], ["time", "Time", "i-gente"], ["historico", "Histórico", "i-livro"],
+  ];
+  function casca(rota, html) {
+    var r = estado.resumo || {};
+    var eu = estado.eu;
+    var nav = NAV.map(function (n) {
+      var c = n[3] && r[n[3]] ? '<span class="conta">' + r[n[3]] + "</span>" : "";
+      return '<a href="#' + n[0] + '" class="' + (rota === n[0] ? "ativo" : "") + '">' + ic(n[2]) + esc(n[1]) + c + "</a>";
+    }).join("");
+    app.innerHTML =
+      '<div class="topo-cel"><button type="button" id="b-menu" aria-label="Menu">' + ic("i-menu") + '</button><img src="/assets/marca/borai-logo.svg?v=2" alt="Boraí"></div>' +
+      '<div class="casca"><aside class="lado" id="lado">' +
+      '<img class="logo" src="/assets/marca/borai-logo.svg?v=2" alt="Boraí"><div class="sub">Painel do time</div>' +
+      '<nav class="nav">' + nav + "</nav>" +
+      '<div class="eu"><span class="av ' + (eu.papel === "dono" ? "dono" : "") + '">' + inicial(primeiro(eu.nome, eu.email)) + '</span><span class="quem"><b>' + esc(primeiro(eu.nome, eu.email)) + "</b><small>" + esc(PAPEL[eu.papel] || eu.papel) + "</small></span>" +
+      '<button type="button" id="b-sair" title="Sair">' + ic("i-sair") + "</button></div>" +
+      '</aside><main class="conteudo" id="conteudo">' + html + "</main></div>";
+    document.getElementById("b-sair").onclick = function () { sair(false); };
+    document.getElementById("b-menu").onclick = function () { document.getElementById("lado").classList.toggle("aberto"); };
+    window.scrollTo(0, 0);
+  }
+  function carregando(rota) { casca(rota, '<div class="carregando"><div><div class="onda"></div>Carregando…</div></div>'); }
+  function falhou(rota, err) { casca(rota, '<div class="vazio"><b>Não deu para carregar</b>' + esc(err.message) + '<div style="margin-top:16px"><button class="bt" onclick="location.reload()">Tentar de novo</button></div></div>'); }
+
+  function atualizarResumo() {
+    return api("GET", "/admin/borai/resumo").then(function (r) { estado.resumo = r; return r; });
+  }
+
+  // ── cartão de lugar ────────────────────────────────────────────────
+  function estrelas(l) {
+    if (l.nota == null) return '<span class="estrelas"><small>Novo</small></span>';
+    return '<span class="estrelas ' + (l.notaBaixa ? "baixa" : "") + '">' + ic("i-estrela") + num(l.nota) + (l.nAvaliacoes ? " <small>(" + l.nAvaliacoes + ")</small>" : "") + "</span>";
+  }
+  function selosMini(l) {
+    var s = (l.selos || []).filter(function (x) { return !x.vencido; }).map(function (x) { return '<span class="s-' + x.selo + '" title="' + esc(x.nome) + '">' + ic(SELO[x.selo].ic) + "</span>"; });
+    if (l.selecao) s.push('<span class="s-selecao" title="Boraí Seleções">' + ic("i-guia") + "</span>");
+    return s.length ? '<div class="selos-mini">' + s.join("") + "</div>" : "";
+  }
+  function situacao(l) {
+    var t = [];
+    if (l.fake) return '<span class="tag mare">Exemplo do app</span>';
+    t.push(l.visivel ? '<span class="tag ok">' + ic("i-check") + " Visível</span>" : '<span class="tag pausa">Standby' + (l.pausadoAte ? " até " + esc(data(l.pausadoAte)) : "") + "</span>");
+    t.push(l.completo ? '<span class="tag ok">Completo</span>' : '<span class="tag ruim">' + ic("i-alerta") + " Faltam " + l.faltando.length + "</span>");
+    if (l.notaBaixa) t.push('<span class="tag ruim">Nota abaixo de 4</span>');
+    if (l.especial) t.push('<span class="tag selo">' + ic("i-coroa") + " Especial</span>");
+    return t.join("");
+  }
+  function cartaoLugar(l) {
+    var foto = l.foto ? ' style="background-image:url(&quot;' + esc(l.foto) + '&quot;)"' : "";
+    return '<a class="lugar" href="#lugar/' + encodeURIComponent(l.id) + '">' +
+      '<div class="foto ' + (l.foto ? "" : "sem") + '"' + foto + ">" + (l.foto ? "" : inicial(l.nome)) +
+      (l.fake ? '<span class="tag fake">FAKE</span>' : "") + '<div class="canto">' + selosMini(l) + "</div></div>" +
+      '<div class="corpo"><h3>' + esc(l.nome) + '</h3><div class="linha"><span>' + esc(NOME_TIPO[l.tipo] || l.tipo) + (l.cidade ? " · " + esc(l.cidade) : "") + "</span>" + estrelas(l) + "</div>" +
+      '<div class="tags">' + situacao(l) + "</div>" +
+      (l.fake ? "" : '<div class="linha"><span>' + l.reservas.pedidos + " pedido" + (l.reservas.pedidos === 1 ? "" : "s") + " · " + l.reservas.idas + " ida" + (l.reservas.idas === 1 ? "" : "s") + "</span><span>" + (l.respostaMedianaMin == null ? "" : "responde em " + l.respostaMedianaMin + " min") + "</span></div>") +
+      "</div></a>";
+  }
+
+  // ── Início ─────────────────────────────────────────────────────────
+  function telaInicio() {
+    carregando("inicio");
+    atualizarResumo().then(function (r) {
+      var pc = function (a, b) { var t = a + b || 1; return '<div class="barra-dupla"><i class="a" style="width:' + (a / t) * 100 + '%"></i><i class="b" style="width:' + (b / t) * 100 + '%"></i></div>'; };
+      var tipos = Object.keys(r.porTipo).map(function (t) { return '<a class="chip" href="#parceiros" data-tipo="' + t + '">' + esc(NOME_TIPO[t] || t) + " <b>" + r.porTipo[t] + "</b></a>"; }).join("");
+      var atencao = r.atencao.length ? r.atencao.map(function (a) {
+        return '<li><span class="ponto tirado"></span><div><div class="o-que"><a href="#lugar/' + encodeURIComponent(a.id) + '"><b>' + esc(a.nome) + "</b></a> · " + esc(a.cidade) + "</div><div class=\"quando\">" + (a.notaBaixa ? "nota " + num(a.nota) + " (abaixo de 4)" : "") + (a.notaBaixa && !a.completo ? " · " : "") + (!a.completo ? "recebe pedidos com a página incompleta" : "") + "</div></div></li>";
+      }).join("") : '<li><span class="ponto"></span><div class="o-que">Tudo em ordem: nenhum parceiro com nota baixa ou página pela metade recebendo pedidos.</div></li>';
+      casca("inicio",
+        '<div class="cabeca"><div><h1>Olá, ' + esc(primeiro(estado.eu.nome, estado.eu.email)) + " 👋</h1><p>O Boraí agora, de uma olhada só.</p></div>" +
+        '<a class="bt" href="#parceiros">' + ic("i-lupa") + " Ver os parceiros</a></div>" +
+        '<div class="grade g4">' +
+        '<a class="cartao numero mare" href="#parceiros">' + ic("i-lugar") + '<span class="rotulo">Parceiros</span><span class="valor">' + r.reais + '</span><span class="det">' + r.apareceNoBorai + " aparecem no app · " + r.fakes + " fakes de exemplo</span></a>" +
+        '<a class="cartao numero" href="#parceiros" data-situacao="incompleto">' + ic("i-check") + '<span class="rotulo">Página completa</span><span class="valor">' + r.completos + '</span><span class="det">' + r.incompletos + " com itens faltando</span>" + pc(r.completos, r.incompletos) + "</a>" +
+        '<a class="cartao numero" href="#parceiros" data-situacao="standby">' + ic("i-casa") + '<span class="rotulo">Visíveis</span><span class="valor">' + r.visiveis + '</span><span class="det">' + r.standby + " em standby</span>" + pc(r.visiveis, r.standby) + "</a>" +
+        '<a class="cartao numero ' + (r.notaBaixa ? "alerta" : "") + '" href="#parceiros" data-situacao="notaBaixa">' + ic("i-alerta") + '<span class="rotulo">Nota abaixo de 4</span><span class="valor">' + r.notaBaixa + '</span><span class="det">aparecem menos para o viajante</span></a>' +
+        "</div>" +
+        '<div class="grade g4" style="margin-top:16px">' +
+        '<div class="cartao numero">' + ic("i-guia") + '<span class="rotulo">Reservas na semana</span><span class="valor">' + r.semana.reservas + '</span><span class="det">+ ' + r.semana.borai + " Boraí! sem reserva</span></div>" +
+        '<div class="cartao numero">' + ic("i-check") + '<span class="rotulo">Idas na semana</span><span class="valor">' + r.semana.idas + '</span><span class="det">chegadas com o QR lido</span></div>' +
+        '<a class="cartao numero ouro" href="#selos">' + ic("i-joia") + '<span class="rotulo">Selos</span><span class="valor">' + (r.selos.achadinho + r.selos.indicacao + r.selos.respondeRapido) + '</span><span class="det">' + r.selos.achadinho + " Achadinho · " + r.selos.indicacao + " Indicação · " + r.selos.respondeRapido + " Responde rápido</span></a>" +
+        '<a class="cartao numero ouro" href="#selecoes">' + ic("i-coroa") + '<span class="rotulo">Seleções e Especiais</span><span class="valor">' + r.selecoes + '</span><span class="det">' + r.especiais + " especiais · " + r.candidatosSelecoes + " candidatos esperando · " + r.convitesAbertos + " convites abertos</span></a>" +
+        "</div>" +
+        '<div class="secao"><h2>Por tipo</h2><div class="chips">' + tipos + "</div></div>" +
+        '<div class="grade g2 secao"><div class="cartao"><h2 style="margin-bottom:6px">Precisam de atenção</h2><ul class="livro">' + atencao + "</ul></div>" +
+        '<div class="cartao"><h2 style="margin-bottom:6px">Últimas ações do time</h2>' + livro(r.ultimas, "Nenhuma ação ainda. O primeiro selo dado aparece aqui.") + "</div></div>");
+      app.querySelectorAll("[data-tipo]").forEach(function (a) { a.onclick = function () { estado.filtro = { tipo: a.dataset.tipo, cidade: "", situacao: "", q: "", ordem: "atencao" }; }; });
+      app.querySelectorAll("[data-situacao]").forEach(function (a) { a.onclick = function () { estado.filtro = { tipo: "", cidade: "", situacao: a.dataset.situacao, q: "", ordem: "atencao" }; }; });
+      boasVindas();
+    }).catch(function (e) { falhou("inicio", e); });
+  }
+
+  function livro(itens, vazio) {
+    if (!itens || !itens.length) return '<ul class="livro"><li><span class="ponto"></span><div class="o-que calmo">' + esc(vazio) + "</div></li></ul>";
+    return '<ul class="livro">' + itens.map(function (x) {
+      var alvo = x.lugarNome ? (x.lugarId ? '<a href="#lugar/' + encodeURIComponent(x.lugarId) + '">' + esc(x.lugarNome) + "</a>" : esc(x.lugarNome)) : esc(x.alvo || "");
+      var selo = x.selo ? " <b>" + esc((SELO[x.selo] || {}).nome || x.selo) + "</b> " + (x.acao === "selo_dado" ? "a" : "de") + " " : " ";
+      var cls = /dado|entrou/.test(x.acao) ? "dado" : /tirado|saiu|recusado/.test(x.acao) ? "tirado" : "";
+      return '<li><span class="ponto ' + cls + '"></span><div><div class="o-que"><b>' + esc(x.por === "sistema" ? "Sistema" : x.por) + "</b> " + esc(ACAO[x.acao] || x.acao) + selo + alvo + (x.papel ? " (" + esc(PAPEL[x.papel] || x.papel) + ")" : "") + "</div>" +
+        '<div class="quando">' + esc(dataHora(x.em)) + (x.motivo ? " · “" + esc(x.motivo) + "”" : "") + "</div></div></li>";
+    }).join("") + "</ul>";
+  }
+
+  // ── Parceiros ──────────────────────────────────────────────────────
+  function consulta() {
+    var f = estado.filtro, p = new URLSearchParams();
+    if (f.tipo) p.set("tipo", f.tipo);
+    if (f.cidade) p.set("cidade", f.cidade);
+    if (f.q) p.set("q", f.q);
+    p.set("ordem", f.ordem || "atencao");
+    var s = f.situacao;
+    if (s === "completo") p.set("completo", "true");
+    if (s === "incompleto") p.set("completo", "false");
+    if (s === "visivel") p.set("visivel", "true");
+    if (s === "standby") p.set("visivel", "false");
+    if (s === "notaBaixa") p.set("notaBaixa", "true");
+    if (s === "fake") p.set("fake", "true");
+    if (s === "real") p.set("fake", "false");
+    if (s === "selo") p.set("selo", "qualquer");
+    if (s === "especial") p.set("especial", "true");
+    p.set("pagina", estado.pagina);
+    p.set("tamanho", 48);
+    return p.toString();
+  }
+
+  function telaParceiros(manter) {
+    if (!manter) carregando("parceiros");
+    api("GET", "/admin/borai/lugares?" + consulta()).then(function (r) {
+      var f = estado.filtro;
+      var chips = TIPOS.map(function (t) { return '<button type="button" class="chip ' + (f.tipo === t[0] ? "ativo" : "") + '" data-t="' + t[0] + '">' + t[1] + "</button>"; }).join("");
+      var opt = function (v, t, atual) { return '<option value="' + v + '"' + (v === atual ? " selected" : "") + ">" + t + "</option>"; };
+      var cidades = opt("", "Todas as cidades", f.cidade) + r.cidades.map(function (c) { return opt(c, esc(c), f.cidade); }).join("");
+      var sit = [["", "Toda situação"], ["completo", "Página completa"], ["incompleto", "Com itens faltando"], ["visivel", "Visíveis"], ["standby", "Em standby"], ["notaBaixa", "Nota abaixo de 4"], ["selo", "Com selo"], ["especial", "Especiais"], ["real", "Só parceiros reais"], ["fake", "Só fakes"]].map(function (s) { return opt(s[0], s[1], f.situacao); }).join("");
+      var ord = [["atencao", "Quem precisa de atenção"], ["nome", "Nome"], ["nota", "Nota"], ["resposta", "Mais rápidos"], ["recentes", "Mais novos"]].map(function (s) { return opt(s[0], s[1], f.ordem); }).join("");
+      var fim = estado.pagina * 48 < r.total;
+      casca("parceiros",
+        '<div class="cabeca"><div><h1>Parceiros</h1><p>' + r.total + " lugar" + (r.total === 1 ? "" : "es") + " · bares, restaurantes, hotéis, pousadas, pubs e serviços</p></div></div>" +
+        '<div class="chips">' + chips + "</div>" +
+        '<div class="filtros"><label class="busca">' + ic("i-lupa") + '<input id="q" type="search" placeholder="Buscar pelo nome ou cidade" value="' + esc(f.q) + '"></label>' +
+        '<select id="cidade" aria-label="Cidade">' + cidades + '</select><select id="sit" aria-label="Situação">' + sit + '</select><select id="ord" aria-label="Ordem">' + ord + "</select></div>" +
+        (r.itens.length ? '<div class="lugares">' + r.itens.map(cartaoLugar).join("") + "</div>" : '<div class="vazio cartao"><b>Nenhum lugar com esses filtros</b>Tente outro tipo ou limpe a busca.</div>') +
+        (fim ? '<div class="mais"><button class="bt claro" id="mais">Ver mais ' + Math.min(48, r.total - estado.pagina * 48) + "</button></div>" : ""));
+      var muda = function () { estado.pagina = 1; telaParceiros(true); };
+      app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { f.tipo = b.dataset.t; muda(); }; });
+      document.getElementById("cidade").onchange = function (e) { f.cidade = e.target.value; muda(); };
+      document.getElementById("sit").onchange = function (e) { f.situacao = e.target.value; muda(); };
+      document.getElementById("ord").onchange = function (e) { f.ordem = e.target.value; muda(); };
+      var q = document.getElementById("q"), qt;
+      q.oninput = function () { clearTimeout(qt); qt = setTimeout(function () { f.q = q.value; muda(); }, 300); };
+      if (manter && f.q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+      var m = document.getElementById("mais");
+      if (m) m.onclick = function () { estado.pagina++; telaParceiros(true); };
+    }).catch(function (e) { falhou("parceiros", e); });
+  }
+
+  // ── Ficha ──────────────────────────────────────────────────────────
+  function telaLugar(id) {
+    carregando("parceiros");
+    api("GET", "/admin/borai/lugares/" + encodeURIComponent(id)).then(function (l) {
+      var podeSelos = estado.eu.pode.selos;
+      var foto = l.foto ? ' style="background-image:url(&quot;' + esc(l.foto) + '&quot;)"' : "";
+      var totalNotas = l.distribuicao.reduce(function (s, d) { return s + d.total; }, 0) || 1;
+      var dist = l.distribuicao.map(function (d) { return '<div class="medidor"><span>' + d.estrelas + "★</span><span class=\"trilho\"><i style=\"width:" + (d.total / totalNotas) * 100 + '%"></i></span><span>' + d.total + "</span></div>"; }).join("");
+      var meses = l.porMes.length ? '<table class="tab"><tr><th>Mês</th><th>Pedidos</th><th>Chegou</th><th>Faltou</th><th>Idas (QR)</th></tr>' + l.porMes.map(function (m) { return "<tr><td>" + esc(m.mes.split("-").reverse().join("/")) + "</td><td>" + m.pedidos + "</td><td>" + m.chegou + "</td><td>" + m.faltou + "</td><td>" + m.idas + "</td></tr>"; }).join("") + "</table>" : '<p class="calmo pequeno">Ainda sem pedidos.</p>';
+
+      var tem = {};
+      l.selos.forEach(function (s) { tem[s.selo] = s; });
+      var rr = l.respondeRapidoConta;
+      var cartaoSelo = function (k) {
+        var s = tem[k], d = SELO[k], acao = "", corpo;
+        if (k === "respondeRapido") {
+          corpo = s ? "Ganhou sozinho: responde em " + rr.medianaMin + " min (mediana)." : rr ? "Ainda não: " + (rr.respondidos < 5 ? rr.respondidos + " de 5 pedidos respondidos" : "mediana de " + num(rr.medianaMin) + " min, " + Math.round(rr.taxa * 100) + "% respondidos") + ". Automático, não se dá à mão." : "Lugar de exemplo: sem pedidos.";
+        } else if (s) {
+          corpo = "Dado por <b>" + esc(s.por) + "</b> em " + esc(data(s.em)) + (s.validoAte ? " · vale até " + esc(data(s.validoAte)) : "") + "<br>“" + esc(s.motivo) + "”";
+          if (podeSelos) acao = '<button class="bt perigo mini" data-tirar="' + k + '">Tirar</button>';
+        } else {
+          var req = l.requisitos[k];
+          corpo = esc(d.desc) + (req && req.falta.length && k === "achadinho" ? '<ul class="falta-lista"><li>' + req.falta.map(esc).join("</li><li>") + "</li></ul>" : "");
+          if (k === "indicacao") {
+            var aberto = l.convites.filter(function (c) { return ["convidado", "agendado", "visitado"].indexOf(c.estado) >= 0; })[0];
+            if (aberto && aberto.estado === "visitado") { corpo += "<br>Visita feita: média " + num(aberto.visita.media) + "."; if (podeSelos) acao = '<button class="bt ouro mini" data-dar="indicacao">Dar o selo</button>'; }
+            else if (aberto) { corpo += "<br>Convite " + esc(aberto.estado) + (aberto.agendadoPara ? " para " + esc(data(aberto.agendadoPara)) : "") + "."; acao = '<a class="bt claro mini" href="#indicacao">Ver convite</a>'; }
+            else if (podeSelos) acao = '<button class="bt claro mini" id="b-convite">Abrir convite</button>';
+            if (req && req.falta.length && !aberto) corpo += '<ul class="falta-lista"><li>' + req.falta.map(esc).join("</li><li>") + "</li></ul>";
+          } else if (podeSelos && req.ok) acao = '<button class="bt ouro mini" data-dar="achadinho">Dar o selo</button>';
+        }
+        return '<div class="selo-cartao ' + (s ? "tem" : "") + '"><span class="bola s-' + k + '">' + ic(d.ic) + '</span><div class="txt"><b>' + d.nome + (s ? " ✓" : "") + "</b><p>" + corpo + "</p></div>" + (acao ? '<div class="acao">' + acao + "</div>" : "") + "</div>";
+      };
+      var sel = l.selecao
+        ? '<div class="selo-cartao tem"><span class="bola s-selecao">' + ic("i-guia") + '</span><div class="txt"><b>' + esc(l.selecao.edicao) + " ✓</b><p>“" + esc(l.selecao.frase) + "” · " + esc(l.selecao.por) + ", " + esc(data(l.selecao.em)) + '</p></div><div class="acao">' + (podeSelos ? '<button class="bt perigo mini" id="b-sel-sai">Tirar</button>' : "") + "</div></div>"
+        : '<div class="selo-cartao"><span class="bola s-selecao">' + ic("i-guia") + '</span><div class="txt"><b>Boraí Seleções</b><p>' + (l.requisitos.selecoes.ok ? "Já pode entrar no guia." : "Ainda não entra:") + (l.requisitos.selecoes.falta.length ? '<ul class="falta-lista"><li>' + l.requisitos.selecoes.falta.map(esc).join("</li><li>") + "</li></ul>" : "") + '</p></div><div class="acao">' + (podeSelos && l.requisitos.selecoes.ok ? '<button class="bt ouro mini" id="b-sel-entra">Colocar no guia</button>' : "") + "</div></div>";
+
+      casca("parceiros",
+        '<a class="voltar" href="#parceiros">' + ic("i-voltar") + " Parceiros</a>" +
+        '<div class="ficha-topo"><div class="foto"' + foto + ">" + (l.foto ? "" : inicial(l.nome)) + '</div><div class="info">' +
+        '<div class="tags">' + (l.fake ? '<span class="tag fake">FAKE</span>' : "") + '<span class="tag mare">' + esc(NOME_TIPO[l.tipo] || l.tipo) + (l.subtipo ? " · " + esc(l.subtipo) : "") + "</span>" + (l.verificado ? '<span class="tag ok">' + ic("i-check") + " Verificado</span>" : "") + "</div>" +
+        "<h1>" + esc(l.nome) + "</h1><div class=\"calmo\">" + esc([l.cidade, l.regiao].filter(Boolean).join(" · ")) + "</div>" +
+        '<div class="tags">' + situacao(l) + "</div>" + estrelas(l) + "</div></div>" +
+        '<div class="grade g2"><div class="cartao"><h2>Página no app</h2>' +
+        (l.fake ? '<p class="calmo">Lugar de exemplo do catálogo de teste. Aparece no app marcado como exemplo e sai no lançamento.</p>'
+          : (l.completo ? '<p style="margin:8px 0 0">Completa: tem tudo o que o viajante precisa.</p>' : '<p style="margin:8px 0 0">Não aparece ao viajante até completar:</p><div class="lista-falta">' + l.faltando.map(function (f) { return '<span class="tag ruim">' + esc(FALTA[f] || f) + "</span>"; }).join("") + "</div>") +
+            '<p class="pequeno calmo" style="margin-top:12px">' + (l.visivel ? "Chave ligada: visível." : "Em standby" + (l.pausadoAte ? " até " + esc(data(l.pausadoAte)) : " até o dono ligar de novo") + ".") + (l.apareceNoBorai ? " Aparece no Boraí agora." : " Não aparece no Boraí agora.") + "</p>" +
+            (l.recomendados.length ? '<p class="pequeno calmo">Recomendado: ' + l.recomendados.map(function (r) { return esc({ slots: "horários prontos", publico: "público", bairro: "bairro", maisFotos: "6 fotos ou mais" }[r] || r); }).join(", ") + ".</p>" : "")) +
+        '</div><div class="cartao"><h2>Nota</h2><div style="margin:8px 0">' + estrelas(l) + (l.notaBaixa ? ' <span class="tag ruim">Abaixo de 4: aparece menos</span>' : "") + "</div>" + (l.fake ? '<p class="calmo pequeno">Nota de exemplo do catálogo.</p>' : dist) + "</div></div>" +
+        (l.fake ? "" : '<div class="cartao secao"><h2>Reservas e idas</h2><div class="kv"><div><b>' + l.reservas.pedidos + "</b><span>pedidos</span></div><div><b>" + l.reservas.aceitos + "</b><span>aceitos</span></div><div><b>" + l.reservas.idas + "</b><span>idas com QR</span></div><div><b>" + l.reservas.chegou + "</b><span>chegou</span></div><div><b>" + l.reservas.faltou + "</b><span>faltou</span></div><div><b>" + (l.respostaMedianaMin == null ? "—" : l.respostaMedianaMin + " min") + "</b><span>tempo de resposta</span></div></div>" + meses + "</div>") +
+        '<div class="grade g2 secao"><div class="cartao"><h2 style="margin-bottom:12px">Selos</h2>' + cartaoSelo("respondeRapido") + cartaoSelo("achadinho") + cartaoSelo("indicacao") + sel + "</div>" +
+        '<div class="cartao"><h2 style="margin-bottom:6px">Histórico deste lugar</h2>' + livro(l.historico, "Nenhuma ação do time neste lugar ainda.") + "</div></div>");
+
+      app.querySelectorAll("[data-dar]").forEach(function (b) {
+        b.onclick = function () {
+          var k = b.dataset.dar;
+          pedir({ titulo: "Dar o selo " + SELO[k].nome, texto: k === "achadinho" ? "Escreva uma frase curta: ela aparece no cartão do lugar." : "Escreva uma frase curta com o porquê da Indicação.", campo: "Motivo", botao: "Dar o selo", ouro: true }, function (motivo) {
+            return api("POST", "/admin/borai/lugares/" + encodeURIComponent(l.id) + "/selos", { selo: k, motivo: motivo }).then(function () { avisar("Selo dado: " + SELO[k].nome); telaLugar(l.id); });
+          });
+        };
+      });
+      app.querySelectorAll("[data-tirar]").forEach(function (b) {
+        b.onclick = function () {
+          var k = b.dataset.tirar;
+          pedir({ titulo: "Tirar o selo " + SELO[k].nome, texto: "Fica anotado no histórico, com o seu nome e a hora.", campo: "Motivo", botao: "Tirar o selo", perigo: true }, function (motivo) {
+            return api("DELETE", "/admin/borai/lugares/" + encodeURIComponent(l.id) + "/selos/" + k, { motivo: motivo }).then(function () { avisar("Selo tirado."); telaLugar(l.id); });
+          });
+        };
+      });
+      var bc = document.getElementById("b-convite");
+      if (bc) bc.onclick = function () {
+        pedir({ titulo: "Abrir convite da Indicação", texto: "A curadoria agenda e faz a visita. O selo só sai depois dela.", campo: "Observação (opcional)", opcional: true, botao: "Abrir convite" }, function (obs) {
+          return api("POST", "/admin/borai/convites", { lugarId: l.id, observacao: obs }).then(function () { avisar("Convite aberto."); location.hash = "#indicacao"; });
+        });
+      };
+      var se = document.getElementById("b-sel-entra");
+      if (se) se.onclick = function () {
+        pedir({ titulo: "Colocar no Boraí Seleções", texto: "Uma frase do porquê. Ela aparece no guia.", campo: "Frase", botao: "Colocar no guia", ouro: true }, function (frase) {
+          return api("POST", "/admin/borai/selecoes", { lugarId: l.id, frase: frase }).then(function () { avisar("Agora está no Boraí Seleções."); telaLugar(l.id); });
+        });
+      };
+      var ss = document.getElementById("b-sel-sai");
+      if (ss) ss.onclick = function () {
+        pedir({ titulo: "Tirar do Boraí Seleções", texto: "Fica anotado no histórico.", campo: "Motivo", botao: "Tirar", perigo: true }, function (m) {
+          return api("DELETE", "/admin/borai/selecoes/" + encodeURIComponent(l.id), { motivo: m }).then(function () { avisar("Saiu das Seleções."); telaLugar(l.id); });
+        });
+      };
+    }).catch(function (e) { falhou("parceiros", e); });
+  }
+
+  // ── janela de pergunta ─────────────────────────────────────────────
+  function pedir(o, fazer) {
+    var fundo = document.createElement("div");
+    fundo.className = "fundo-janela";
+    fundo.innerHTML = '<form class="janela"><h2>' + esc(o.titulo) + "</h2><p>" + esc(o.texto || "") + "</p>" +
+      (o.html || '<label class="campo"><span>' + esc(o.campo) + '</span><textarea name="v" maxlength="300" ' + (o.opcional ? "" : "required") + "></textarea></label>") +
+      '<div class="erro" hidden></div><div class="botoes"><button type="button" class="bt claro" data-x>Voltar</button><button class="bt ' + (o.ouro ? "ouro" : o.perigo ? "perigo" : "") + '">' + esc(o.botao) + "</button></div></form>";
+    document.body.appendChild(fundo);
+    var f = fundo.querySelector("form"), er = fundo.querySelector(".erro");
+    var fecha = function () { fundo.remove(); };
+    fundo.querySelector("[data-x]").onclick = fecha;
+    fundo.onclick = function (e) { if (e.target === fundo) fecha(); };
+    var primeiro = f.querySelector("textarea,input,select");
+    if (primeiro) primeiro.focus();
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var bt = f.querySelector("button:not([data-x])");
+      bt.disabled = true;
+      var valor = o.html ? f : (f.v.value || "").trim();
+      Promise.resolve(fazer(valor)).then(fecha).catch(function (err) { er.hidden = false; er.textContent = err.message; bt.disabled = false; });
+    };
+  }
+
+  // ── Selos ──────────────────────────────────────────────────────────
+  function telaSelos() {
+    carregando("selos");
+    Promise.all(["respondeRapido", "achadinho", "indicacao"].map(function (s) { return api("GET", "/admin/borai/lugares?tamanho=200&ordem=nome&selo=" + s); })).then(function (rs) {
+      var bloco = function (k, r) {
+        return '<div class="secao"><h2><span class="s-' + k + '">' + ic(SELO[k].ic) + "</span>" + SELO[k].nome + ' <span class="tag">' + r.total + '</span></h2><p class="calmo" style="margin:-6px 0 12px">' + esc(SELO[k].desc) + "</p>" +
+          (r.itens.length ? '<div class="lugares">' + r.itens.map(cartaoLugar).join("") + "</div>" : '<div class="cartao vazio"><b>Ninguém ainda</b>' + (k === "respondeRapido" ? "O selo aparece sozinho quando um parceiro responde rápido." : "Abra a ficha de um parceiro e toque em “Dar o selo”.") + "</div>") + "</div>";
+      };
+      casca("selos", '<div class="cabeca"><div><h1>Selos</h1><p>Quem tem cada selo. Dar e tirar fica na ficha de cada parceiro, com o seu nome e a hora.</p></div></div>' + bloco("achadinho", rs[1]) + bloco("indicacao", rs[2]) + bloco("respondeRapido", rs[0]));
+    }).catch(function (e) { falhou("selos", e); });
+  }
+
+  // ── Indicação do time (convites) ───────────────────────────────────
+  var ORDEM_CONVITE = ["convidado", "agendado", "visitado", "aprovado"];
+  function telaIndicacao() {
+    carregando("indicacao");
+    Promise.all([api("GET", "/admin/borai/convites"), api("GET", "/admin/borai/time")]).then(function (rs) {
+      var convites = rs[0].itens, time = rs[1].itens;
+      var curadores = time.filter(function (m) { return m.ativo && (m.papel === "curador" || m.papel === "dono"); });
+      var abertos = convites.filter(function (c) { return ["convidado", "agendado", "visitado"].indexOf(c.estado) >= 0; });
+      var fechados = convites.filter(function (c) { return abertos.indexOf(c) < 0; });
+      var cartao = function (c) {
+        var i = ORDEM_CONVITE.indexOf(c.estado);
+        var trilha = '<div class="trilha">' + ORDEM_CONVITE.map(function (_, j) { return '<span class="' + (j <= i ? "feito" : "") + '"></span>'; }).join("") + "</div>";
+        var acoes = [];
+        if (c.estado === "convidado" || c.estado === "agendado") acoes.push('<button class="bt claro mini" data-agendar="' + c.id + '">' + (c.estado === "agendado" ? "Remarcar visita" : "Agendar visita") + "</button>");
+        if ((c.estado === "convidado" || c.estado === "agendado") && estado.eu.pode.visita) acoes.push('<button class="bt mini" data-visita="' + c.id + '">Registrar visita</button>');
+        if (c.estado === "visitado") acoes.push('<button class="bt ouro mini" data-aprovar="' + c.id + '">Aprovar e dar o selo</button>', '<button class="bt perigo mini" data-recusar="' + c.id + '">Recusar</button>');
+        if (c.estado !== "visitado" && abertos.indexOf(c) >= 0) acoes.push('<button class="bt perigo mini" data-cancelar="' + c.id + '">Cancelar</button>');
+        var v = c.visita;
+        return '<div class="cartao convite"><div class="tags">' + (c.fake ? '<span class="tag fake">FAKE</span>' : "") + '<span class="tag ' + (c.estado === "aprovado" ? "ok" : c.estado === "recusado" || c.estado === "cancelado" ? "ruim" : "mare") + '">' + esc(c.estado) + "</span></div>" +
+          '<h3><a href="#lugar/' + encodeURIComponent(c.lugarId) + '">' + esc(c.lugarNome) + '</a></h3><div class="calmo pequeno">' + esc(c.cidade) + " · aberto por " + esc(c.por) + " em " + esc(data(c.criadoEm)) + "</div>" + (abertos.indexOf(c) >= 0 ? trilha : "") +
+          (c.agendadoPara ? '<div class="pequeno">Visita: <b>' + esc(data(c.agendadoPara)) + "</b> com " + esc(c.curador) + "</div>" : "") +
+          (v ? '<div class="pequeno">Notas da visita: estrutura ' + num(v.notas.estrutura) + " · atendimento " + num(v.notas.atendimento) + " · limpeza " + num(v.notas.limpeza) + " · experiência " + num(v.notas.experiencia) + " → <b>média " + num(v.media) + "</b>" + (v.observacao ? "<br>“" + esc(v.observacao) + "”" : "") + "</div>" : "") +
+          (c.decisao ? '<div class="pequeno calmo">Decisão de ' + esc(c.decisao.por) + ": “" + esc(c.decisao.motivo) + "”</div>" : "") +
+          (c.requisitosNaHora && !c.requisitosNaHora.ok && abertos.indexOf(c) >= 0 ? '<div class="pequeno calmo">Na abertura faltava: ' + c.requisitosNaHora.falta.map(esc).join("; ") + "</div>" : "") +
+          (acoes.length ? '<div class="acoes">' + acoes.join("") + "</div>" : "") + "</div>";
+      };
+      casca("indicacao",
+        '<div class="cabeca"><div><h1>Indicação do time Boraí</h1><p>Convidado → agendado → visitado → aprovado. O selo só sai depois da visita da curadoria.</p></div><a class="bt claro" href="#parceiros">Abrir convite pela ficha</a></div>' +
+        '<div class="secao"><h2>Abertos <span class="tag">' + abertos.length + "</span></h2>" + (abertos.length ? '<div class="grade g3">' + abertos.map(cartao).join("") + "</div>" : '<div class="cartao vazio"><b>Nenhum convite aberto</b>Abra pela ficha de um parceiro com notas muito boas.</div>') + "</div>" +
+        (fechados.length ? '<div class="secao"><h2>Já decididos</h2><div class="grade g3">' + fechados.map(cartao).join("") + "</div></div>" : ""));
+      var acha = function (id) { return convites.filter(function (c) { return c.id === id; })[0]; };
+      app.querySelectorAll("[data-agendar]").forEach(function (b) {
+        b.onclick = function () {
+          var ops = curadores.map(function (m) { return '<option value="' + esc(m.email) + '">' + esc((m.nome || m.email) + " · " + (PAPEL[m.papel] || m.papel)) + "</option>"; }).join("");
+          pedir({ titulo: "Agendar a visita", texto: "Quem visita é da curadoria (ou o dono).", botao: "Agendar", html: '<label class="campo"><span>Dia</span><input type="date" name="data" required></label><label class="campo"><span>Quem visita</span><select name="curador">' + ops + "</select></label>" }, function (f) {
+            return api("POST", "/admin/borai/convites/" + b.dataset.agendar + "/agendar", { data: f.data.value, curador: f.curador.value }).then(function () { avisar("Visita agendada."); telaIndicacao(); });
+          });
+        };
+      });
+      app.querySelectorAll("[data-visita]").forEach(function (b) {
+        b.onclick = function () {
+          var n = function (k, t) { return '<label class="campo"><span>' + t + '</span><input type="number" name="' + k + '" min="0" max="5" step="0.5" required></label>'; };
+          pedir({ titulo: "Registrar a visita", texto: "Notas de 0 a 5. A observação para o parceiro vai para ele; a interna fica só com o time.", botao: "Registrar", html: '<div class="notas4">' + n("estrutura", "Estrutura") + n("atendimento", "Atendimento") + n("limpeza", "Limpeza") + n("experiencia", "Experiência") + '</div><label class="campo"><span>Observação interna</span><textarea name="obs" maxlength="1000"></textarea></label><label class="campo"><span>Para o parceiro</span><textarea name="obsP" maxlength="1000"></textarea></label>' }, function (f) {
+            return api("POST", "/admin/borai/convites/" + b.dataset.visita + "/visita", { notas: { estrutura: +f.estrutura.value, atendimento: +f.atendimento.value, limpeza: +f.limpeza.value, experiencia: +f.experiencia.value }, observacao: f.obs.value, observacaoParceiro: f.obsP.value }).then(function () { avisar("Visita registrada."); telaIndicacao(); });
+          });
+        };
+      });
+      var decidir = function (sel, aprovado, titulo, botao, extra) {
+        app.querySelectorAll(sel).forEach(function (b) {
+          var id = b.getAttribute(sel.slice(1, -1));
+          b.onclick = function () {
+            pedir(Object.assign({ titulo: titulo + " · " + acha(id).lugarNome, texto: "Fica anotado no histórico, com o seu nome e a hora.", campo: "Motivo", botao: botao }, extra), function (m) {
+              return api("POST", "/admin/borai/convites/" + id + "/decisao", aprovado === null ? { motivo: m } : { aprovado: aprovado, motivo: m }).then(function () { avisar(aprovado ? "Indicação aprovada: selo dado." : "Feito."); telaIndicacao(); });
+            });
+          };
+        });
+      };
+      decidir("[data-aprovar]", true, "Aprovar a Indicação", "Aprovar e dar o selo", { ouro: true });
+      decidir("[data-recusar]", false, "Recusar a Indicação", "Recusar", { perigo: true });
+      decidir("[data-cancelar]", null, "Cancelar o convite", "Cancelar convite", { perigo: true });
+    }).catch(function (e) { falhou("indicacao", e); });
+  }
+
+  // ── Seleções ───────────────────────────────────────────────────────
+  function telaSelecoes() {
+    carregando("selecoes");
+    Promise.all([api("GET", "/admin/borai/selecoes"), api("GET", "/admin/borai/selecoes/candidatos")]).then(function (rs) {
+      var aprovados = rs[0].itens, c = rs[1];
+      var R = c.regras;
+      var cand = c.candidatos.map(function (l) {
+        return '<div class="cartao"><h3><a href="#lugar/' + encodeURIComponent(l.id) + '">' + esc(l.nome) + '</a></h3><div class="calmo pequeno">' + esc(NOME_TIPO[l.tipo]) + " · " + esc(l.cidade) + "</div><div style=\"margin:8px 0\">" + estrelas(l) + ' <span class="tag ok">' + l.requisitos.total + " avaliações no período</span></div>" +
+          (estado.eu.pode.selos ? '<button class="bt ouro mini" data-entra="' + esc(l.id) + '">Colocar no guia</button>' : "") + "</div>";
+      }).join("");
+      var quase = c.quaseLa.map(function (l) {
+        return '<li><span class="ponto"></span><div><div class="o-que"><a href="#lugar/' + encodeURIComponent(l.id) + '"><b>' + esc(l.nome) + "</b></a> · " + esc(l.cidade) + " · nota " + num(l.requisitos.media) + " com " + l.requisitos.total + '</div><div class="quando">Falta: ' + l.requisitos.falta.map(esc).join("; ") + "</div></div></li>";
+      }).join("");
+      casca("selecoes",
+        '<div class="cabeca"><div><h1>Boraí Seleções</h1><p>O guia dos melhores. O motor encontra os candidatos; o time aprova cada um com uma frase.</p></div></div>' +
+        '<div class="cartao numero ouro">' + ic("i-guia") + '<span class="rotulo">A regra</span><span class="det" style="font-size:15px;color:var(--texto)">Nota <b>' + num(R.notaMin) + " ou mais</b>, com pelo menos <b>" + R.minAvaliacoes + " avaliações com QR</b> nos últimos " + R.janelaMeses + " meses, " + Math.round(R.minBoas * 100) + "% delas com 4 ou 5 estrelas e nenhuma de 1 ou 2. Lugar de exemplo (fake) não entra.</span></div>" +
+        '<div class="secao"><h2>No guia <span class="tag">' + aprovados.length + "</span></h2>" + (aprovados.length ? '<div class="lugares">' + aprovados.map(cartaoLugar).join("") + "</div>" : '<div class="cartao vazio"><b>O guia ainda está em branco</b>Os primeiros entram aqui assim que o time aprovar um candidato.</div>') + "</div>" +
+        '<div class="secao"><h2>Candidatos <span class="tag">' + c.candidatos.length + "</span></h2>" + (cand ? '<div class="grade g3">' + cand + "</div>" : '<div class="cartao vazio"><b>Nenhum candidato agora</b>Ninguém chegou ainda às ' + R.minAvaliacoes + " avaliações com nota " + num(R.notaMin) + ".</div>") + "</div>" +
+        (quase ? '<div class="secao cartao"><h2>Quase lá</h2><ul class="livro">' + quase + "</ul></div>" : ""));
+      app.querySelectorAll("[data-entra]").forEach(function (b) {
+        b.onclick = function () {
+          pedir({ titulo: "Colocar no Boraí Seleções", texto: "Uma frase do porquê. Ela aparece no guia.", campo: "Frase", botao: "Colocar no guia", ouro: true }, function (frase) {
+            return api("POST", "/admin/borai/selecoes", { lugarId: b.dataset.entra, frase: frase }).then(function () { avisar("Agora está no Boraí Seleções."); telaSelecoes(); });
+          });
+        };
+      });
+    }).catch(function (e) { falhou("selecoes", e); });
+  }
+
+  // ── Especiais ──────────────────────────────────────────────────────
+  function telaEspeciais() {
+    carregando("especiais");
+    api("GET", "/admin/borai/especiais").then(function (r) {
+      casca("especiais",
+        '<div class="cabeca"><div><h1>Parceiros especiais</h1><p>Quem tem a Indicação do time válida ou está no Boraí Seleções. A lista se monta sozinha e não se compra.</p></div></div>' +
+        (r.itens.length ? '<div class="lugares">' + r.itens.map(cartaoLugar).join("") + "</div>" : '<div class="cartao vazio"><b>Nenhum especial ainda</b>O primeiro aparece quando um parceiro ganhar a Indicação do time ou entrar no Boraí Seleções.</div>'));
+    }).catch(function (e) { falhou("especiais", e); });
+  }
+
+  // ── Time ───────────────────────────────────────────────────────────
+  function telaTime() {
+    carregando("time");
+    api("GET", "/admin/borai/time").then(function (r) {
+      var dono = estado.eu.pode.equipe;
+      var linhas = r.itens.map(function (m) {
+        var acoes = dono && m.papel !== "dono" && m.ativo ? '<button class="bt claro mini" data-papel="' + esc(m.email) + '" data-atual="' + m.papel + '">' + (m.papel === "time" ? "Tornar curador" : "Tornar só time") + '</button> <button class="bt perigo mini" data-tira="' + esc(m.email) + '">Tirar</button>' : "";
+        return '<div class="selo-cartao ' + (m.papel === "dono" ? "tem" : "") + '" style="' + (m.ativo ? "" : "opacity:.55") + '"><span class="av ' + (m.papel === "dono" ? "dono" : "") + '">' + inicial(primeiro(m.nome, m.email)) + '</span><div class="txt"><b>' + esc(m.nome || m.email) + '</b><p>' + esc(m.email) + " · " + esc(PAPEL[m.papel] || m.papel) + (m.ativo ? "" : " · saiu do time") +
+          "<br>" + (m.desde ? "No time desde " + esc(data(m.desde)) + (m.por && m.por !== "sistema" ? ", por " + esc(m.por) : "") : "Dono do Boraí") + (m.jaEntrou ? " · já entrou no painel" : " · ainda não entrou") + (m.ativo && m.papel !== "dono" ? (m.boasVindasVista ? " · viu os parabéns" : " · parabéns esperando") : "") + "</p></div>" + (acoes ? '<div class="acao">' + acoes + "</div>" : "") + "</div>";
+      }).join("");
+      casca("time",
+        '<div class="cabeca"><div><h1>Time</h1><p>Quem entra no painel. Cada um usa a própria conta do app; conta fora desta lista não entra.</p></div></div>' +
+        '<div class="grade g2"><div class="cartao"><h2 style="margin-bottom:12px">Quem está no time</h2>' + linhas + "</div>" +
+        (dono ? '<form class="cartao" id="f-promover"><h2>Promover uma conta do app</h2><p class="calmo">A pessoa recebe uma mensagem de parabéns no app e no painel, e passa a entrar com a mesma conta.</p>' +
+          '<label class="campo"><span>E-mail da conta do app</span><input type="email" name="email" required placeholder="pessoa@exemplo.com"></label>' +
+          '<label class="campo"><span>Papel</span><select name="papel"><option value="time">Time: vê tudo e dá selos</option><option value="curador">Curadoria: também registra as visitas da Indicação</option></select></label>' +
+          '<div class="erro" hidden></div><button class="bt ouro largo">Promover ao time</button></form>' : '<div class="cartao"><h2>Promover</h2><p class="calmo">Só o dono coloca e tira gente do time.</p></div>') + "</div>");
+      var f = document.getElementById("f-promover");
+      if (f) f.onsubmit = function (e) {
+        e.preventDefault();
+        var er = f.querySelector(".erro");
+        api("POST", "/admin/borai/time", { email: f.email.value, papel: f.papel.value }).then(function () { avisar("Promovido! Os parabéns já estão esperando no app."); telaTime(); }).catch(function (err) { er.hidden = false; er.textContent = err.message; });
+      };
+      app.querySelectorAll("[data-tira]").forEach(function (b) {
+        b.onclick = function () {
+          pedir({ titulo: "Tirar " + b.dataset.tira + " do time", texto: "O acesso ao painel cai na hora. A conta do app continua a mesma.", campo: "Motivo", botao: "Tirar do time", perigo: true }, function (m) {
+            return api("DELETE", "/admin/borai/time/" + encodeURIComponent(b.dataset.tira), { motivo: m }).then(function () { avisar("Saiu do time."); telaTime(); });
+          });
+        };
+      });
+      app.querySelectorAll("[data-papel]").forEach(function (b) {
+        b.onclick = function () {
+          api("POST", "/admin/borai/time", { email: b.dataset.papel, papel: b.dataset.atual === "time" ? "curador" : "time" }).then(function () { avisar("Papel trocado."); telaTime(); }).catch(function (e) { avisar(e.message, true); });
+        };
+      });
+    }).catch(function (e) { falhou("time", e); });
+  }
+
+  // ── Histórico ──────────────────────────────────────────────────────
+  function telaHistorico() {
+    carregando("historico");
+    api("GET", "/admin/borai/historico").then(function (r) {
+      casca("historico", '<div class="cabeca"><div><h1>Histórico</h1><p>Tudo o que o time fez, com quem e quando. Nada se apaga.</p></div></div><div class="cartao">' + livro(r.itens, "Nada ainda. A primeira ação do time aparece aqui.") + "</div>");
+    }).catch(function (e) { falhou("historico", e); });
+  }
+
+  // ── boas-vindas ────────────────────────────────────────────────────
+  function boasVindas() {
+    var b = estado.eu && estado.eu.boasVindas;
+    if (!b || document.querySelector(".parabens")) return;
+    var cores = ["#F6BF4F", "#0A6E8C", "#E9A23B", "#5BB4CF", "#DC8F22"];
+    var confete = "";
+    for (var i = 0; i < 36; i++) confete += '<i style="left:' + Math.random() * 100 + "%;background:" + cores[i % cores.length] + ";animation-delay:" + (Math.random() * 0.9).toFixed(2) + "s;transform:rotate(" + Math.round(Math.random() * 180) + 'deg)"></i>';
+    var fundo = document.createElement("div");
+    fundo.className = "fundo-janela";
+    fundo.innerHTML = '<div class="janela parabens" role="dialog" aria-modal="true"><div class="confete">' + confete + '</div><div class="medalha">' + ic(b.tipo === "dono" ? "i-coroa" : "i-selo") + "</div><h2>" + esc(b.titulo) + '</h2><div class="texto">' + esc(b.texto) + '</div><button class="bt ouro largo" type="button"><span>Bor<b>aí</b>!</span></button></div>';
+    document.body.appendChild(fundo);
+    fundo.querySelector("button").onclick = function () {
+      fundo.remove();
+      estado.eu.boasVindas = null;
+      api("POST", "/admin/borai/boas-vindas/vista").catch(function () {});
+    };
+  }
+
+  // ── rotas ──────────────────────────────────────────────────────────
+  function rotear() {
+    if (!estado.eu) return;
+    var h = location.hash.replace(/^#/, "");
+    var lado = document.getElementById("lado");
+    if (lado) lado.classList.remove("aberto");
+    if (h.indexOf("lugar/") === 0) return telaLugar(decodeURIComponent(h.slice(6)));
+    var t = { parceiros: telaParceiros, selos: telaSelos, indicacao: telaIndicacao, selecoes: telaSelecoes, especiais: telaEspeciais, time: telaTime, historico: telaHistorico }[h];
+    if (h === "parceiros") estado.pagina = 1;
+    if (!estado.resumo && h !== "" && h !== "inicio") atualizarResumo().catch(function () {});
+    (t || telaInicio)();
+  }
+
+  function abrir() {
+    if (!location.hash) location.hash = "#inicio";
+    rotear();
+    boasVindas();
+  }
+
+  window.addEventListener("hashchange", rotear);
+
+  app.innerHTML = '<div class="carregando"><div><div class="onda"></div>Abrindo o painel…</div></div>';
+  acharMotor().then(function (m) {
+    estado.motor = m;
+    if (!estado.passe) return telaEntrar("");
+    return api("GET", "/admin/borai/eu").then(function (eu) { estado.eu = eu; abrir(); }).catch(function () { telaEntrar(""); });
+  }).catch(function () {
+    app.innerHTML = '<main class="entrar"><div class="entrar-caixa"><img class="logo" src="/assets/marca/borai-logo.svg?v=2" alt="Boraí"><h1>Motor fora do ar</h1><p>Não achei o endereço do motor agora. Tente de novo em instantes.</p><button class="bt largo" onclick="location.reload()">Tentar de novo</button></div></main>';
+  });
+})();
