@@ -51,7 +51,7 @@
     selo_dado: "deu o selo", selo_tirado: "tirou o selo", convite_aberto: "abriu o convite da Indicação para", convite_agendado: "agendou a visita em",
     convite_visitado: "registrou a visita em", convite_recusado: "recusou a Indicação de", convite_cancelado: "cancelou o convite de",
     selecoes_entrou: "colocou nas Seleções", selecoes_saiu: "tirou das Seleções", time_entrou: "colocou no time", time_saiu: "tirou do time", time_papel: "mudou o papel de",
-    time_dados: "atualizou os dados de", recado: "mandou um recado para",
+    time_dados: "atualizou os dados de", recado: "mandou um recado para", aviso_geral: "mandou um recado geral para",
   };
 
   // ── utilidades ─────────────────────────────────────────────────────
@@ -140,8 +140,8 @@
 
   // ── casca ──────────────────────────────────────────────────────────
   var NAV = [
-    ["inicio", "Início", "i-casa"], ["parceiros", "Parceiros", "i-lugar"], ["selos", "Selos", "i-joia"], ["indicacao", "Indicação do time", "i-selo", "convitesAbertos"],
-    ["selecoes", "Boraí Seleções", "i-guia", "candidatosSelecoes"], ["especiais", "Especiais", "i-coroa"], ["time", "Time", "i-gente"], ["historico", "Histórico", "i-livro"],
+    ["inicio", "Início", "i-casa"], ["central", "Central Boraí", "i-lupa-casa"], ["parceiros", "Parceiros", "i-lugar"], ["selos", "Selos", "i-joia"], ["indicacao", "Indicação do time", "i-selo", "convitesAbertos"],
+    ["selecoes", "Boraí Seleções", "i-guia", "candidatosSelecoes"], ["especiais", "Especiais", "i-coroa"], ["time", "Time", "i-gente"], ["avisos", "Recado para todos", "i-enviar"], ["historico", "Histórico", "i-livro"],
   ];
   function casca(rota, html) {
     var r = estado.resumo || {};
@@ -689,6 +689,192 @@
     };
   }
 
+  // ── Central Boraí ──────────────────────────────────────────────────
+  var central = { globo: null, timer: null, vistos: null, filtro: "", dados: null };
+  var EVENTO = {
+    reserva: { ic: "i-guia", cor: "mare", rotulo: "Reserva" },
+    borai: { ic: "i-raio", cor: "sol", rotulo: "Boraí!" },
+    chegada: { ic: "i-check", cor: "certo", rotulo: "Chegou" },
+    comentario: { ic: "i-estrela", cor: "sol", rotulo: "Comentário" },
+    desconto: { ic: "i-moeda", cor: "certo", rotulo: "Desconto" },
+    parceiro: { ic: "i-lugar", cor: "mare", rotulo: "Parceiro novo" },
+  };
+  var FILTRO_FEED = [["", "Tudo"], ["reserva", "Reservas"], ["comentario", "Comentários"], ["chegada", "Chegadas"], ["desconto", "Descontos"]];
+  function milhar(n) { return Number(n || 0).toLocaleString("pt-BR"); }
+  function haQuanto(iso) {
+    var s = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (s < 60) return "agora";
+    if (s < 3600) return "há " + Math.floor(s / 60) + " min";
+    if (s < 86400) return "há " + Math.floor(s / 3600) + " h";
+    if (s < 172800) return "ontem";
+    return data(iso);
+  }
+  function fraseDoEvento(e) {
+    var onde = "<b>" + esc(e.lugar) + "</b>" + (e.cidade ? " · " + esc(e.cidade) : "");
+    if (e.tipo === "reserva") return "Nova reserva em " + onde + (e.pessoas ? ' <span class="calmo">para ' + e.pessoas + (e.pessoas > 1 ? " pessoas" : " pessoa") + "</span>" : "");
+    if (e.tipo === "borai") return "Boraí! para " + onde;
+    if (e.tipo === "chegada") return "Chegaram em " + onde + ' <span class="calmo">com o QR lido</span>';
+    if (e.tipo === "comentario") return '<span class="nota-ev">' + ic("i-estrela") + num(e.nota) + "</span> em " + onde + (e.texto ? '<span class="citacao">“' + esc(e.texto) + "”</span>" : "");
+    if (e.tipo === "desconto") return "Desconto usado em " + onde;
+    if (e.tipo === "parceiro") return onde + " entrou no Boraí";
+    return onde;
+  }
+  function chaveDoEvento(e) { return e.tipo + "|" + e.em + "|" + e.lugarId; }
+  function contar(el, alvo, fmt) {
+    if (!el) return;
+    var de = Number(el.dataset.v || 0);
+    el.dataset.v = alvo;
+    if (de === alvo || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt(alvo); return; }
+    var t0 = performance.now(), dur = 900;
+    (function passo(t) {
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(Math.round(de + (alvo - de) * e));
+      if (k < 1) requestAnimationFrame(passo);
+    })(t0);
+  }
+  function feedHtml() {
+    var c = central.dados;
+    var itens = c.aoVivo.filter(function (e) { return !central.filtro || e.tipo === central.filtro; }).slice(0, 14);
+    if (!itens.length) return '<li class="feed-vazio">' + ic("i-balao") + "<div><b>Tudo calmo por enquanto</b>Assim que alguém reservar, chegar ou comentar, aparece aqui na hora.</div></li>";
+    return itens.map(function (e) {
+      var k = chaveDoEvento(e), novo = central.vistos && !central.vistos[k];
+      var t = EVENTO[e.tipo] || EVENTO.parceiro;
+      return '<li class="ev ' + (novo ? "novo" : "") + '"><span class="ev-ic ' + t.cor + '">' + ic(t.ic) + '</span><div class="ev-txt"><div>' + fraseDoEvento(e) + '</div><small>' + esc(t.rotulo) + " · " + haQuanto(e.em) + "</small></div>" +
+        (e.lugarId ? '<a class="ev-ir" href="#lugar/' + encodeURIComponent(e.lugarId) + '" title="Abrir a ficha">' + ic("i-voltar") + "</a>" : "") + "</li>";
+    }).join("");
+  }
+  function pintarCentral() {
+    var c = central.dados, p = c.placar, im = c.impacto, h = c.hoje;
+    contar(document.getElementById("cp-parceiros"), p.parceiros, milhar);
+    contar(document.getElementById("cp-viajantes"), p.viajantes, milhar);
+    contar(document.getElementById("cp-time"), p.time, milhar);
+    contar(document.getElementById("cp-total"), p.total, milhar);
+    contar(document.getElementById("ci-parceiros"), im.parceirosAjudados, milhar);
+    contar(document.getElementById("ci-pessoas"), im.pessoasForaDaRotina, milhar);
+    contar(document.getElementById("ci-momentos"), im.momentos, milhar);
+    document.getElementById("cp-parceiros-det").textContent = p.parceirosNoApp + " aparecem no app";
+    document.getElementById("ci-momentos-det").textContent = milhar(im.estadias) + (im.estadias === 1 ? " estadia" : " estadias") + " · " + milhar(im.avaliacoes) + " avaliações · " + reais(im.movimentoBRL) + " em experiências";
+    document.getElementById("c-legenda").innerHTML = '<span><i class="pt"></i>' + (function (n) { return n + (n === 1 ? " lugar com parceiro" : " lugares com parceiro"); })(c.pontos.filter(function (x) { return x.reais; }).length) + "</span><span><i class=\"pt fraco\"></i>" + c.cidades + " cidades no mapa</span>";
+    document.getElementById("c-hora").textContent = dataHora(c.em);
+    document.getElementById("c-hoje").innerHTML =
+      '<h2>Últimas 24 horas</h2><div class="hoje-grade">' +
+      '<div><b>' + milhar(h.pedidos) + "</b><span>pedidos e reservas</span></div>" +
+      '<div><b>' + milhar(h.idas) + "</b><span>chegadas com QR</span></div>" +
+      '<div><b>' + milhar(h.avaliacoes) + "</b><span>comentários</span></div>" +
+      '<div><b>' + milhar(p.fakes) + "</b><span>lugares de exemplo no app</span></div></div>";
+    document.getElementById("c-feed").innerHTML = feedHtml();
+    central.vistos = {};
+    c.aoVivo.forEach(function (e) { central.vistos[chaveDoEvento(e)] = 1; });
+    if (central.globo) central.globo.pontos(c.pontos);
+  }
+  function telaCentral() {
+    clearInterval(central.timer);
+    central.vistos = null;
+    carregando("central");
+    api("GET", "/admin/borai/central").then(function (c) {
+      central.dados = c;
+      var filtros = FILTRO_FEED.map(function (f) { return '<button type="button" class="chip ' + (central.filtro === f[0] ? "ativo" : "") + '" data-feed="' + f[0] + '">' + f[1] + "</button>"; }).join("");
+      casca("central",
+        '<section class="central-topo">' +
+        '<div class="ct-esq">' +
+        '<div class="ct-cabeca"><span class="ao-vivo"><i></i>Ao vivo</span><h1>Central Boraí</h1><p>O Boraí no mundo, agora. <span id="c-hora"></span></p></div>' +
+        '<div class="placar">' +
+        '<div class="pl"><span class="pl-rot">' + ic("i-lugar") + 'Parceiros</span><b id="cp-parceiros">0</b><small id="cp-parceiros-det"></small></div>' +
+        '<div class="pl"><span class="pl-rot">' + ic("i-gente") + 'Viajantes</span><b id="cp-viajantes">0</b><small>já usaram o Boraí</small></div>' +
+        '<div class="pl"><span class="pl-rot">' + ic("i-coroa") + 'Time</span><b id="cp-time">0</b><small>no painel</small></div>' +
+        '<div class="pl total"><span class="pl-rot">' + ic("i-check") + 'Total de usuários</span><b id="cp-total">0</b><small>parceiros + viajantes</small></div>' +
+        "</div>" +
+        '<div class="impacto">' +
+        '<div class="imp"><b id="ci-parceiros">0</b><span>parceiros que já ajudamos</span><small>receberam clientes pelo Boraí</small></div>' +
+        '<div class="imp"><b id="ci-pessoas">0</b><span>pessoas que saíram da rotina</span><small>foram a algum lugar com o Boraí</small></div>' +
+        '<div class="imp"><b id="ci-momentos">0</b><span>férias e momentos de vida incríveis</span><small id="ci-momentos-det"></small></div>' +
+        "</div></div>" +
+        '<div class="ct-globo"><canvas id="c-globo" aria-label="Globo com os lugares do Boraí"></canvas><div class="globo-dica" id="c-dica" hidden></div>' +
+        '<div class="globo-pe"><div class="globo-legenda" id="c-legenda"></div><button type="button" class="bt mini vidro" id="c-brasil">' + ic("i-lugar") + "Ver o Brasil</button></div></div>" +
+        "</section>" +
+        '<div class="central-baixo">' +
+        '<div class="cartao feed"><div class="feed-topo"><div><h2>Agora no Boraí</h2><p class="calmo pequeno">Pedidos, reservas, chegadas e comentários, na hora em que acontecem. Sem o nome de quem viaja.</p></div><div class="chips">' + filtros + "</div></div><ul id=\"c-feed\" class=\"feed-lista\"></ul></div>" +
+        '<div class="central-lado"><div class="cartao hoje" id="c-hoje"></div>' +
+        '<a class="cartao recado-todos" href="#avisos"><span class="rt-ic">' + ic("i-enviar") + '</span><div><b>Mandar um recado para todos</b><small>Para os parceiros, os viajantes ou todo mundo de uma vez.</small></div></a></div>' +
+        "</div>");
+      var cv = document.getElementById("c-globo"), dica = document.getElementById("c-dica");
+      central.globo = window.BoraiGlobo ? window.BoraiGlobo(cv, function (p, x, y) {
+        if (!p) { dica.hidden = true; return; }
+        dica.hidden = false;
+        dica.style.left = x + "px";
+        dica.style.top = y + "px";
+        dica.innerHTML = "<b>" + esc(p.cidade || "Boraí") + "</b>" + (p.reais ? p.reais + (p.reais > 1 ? " parceiros" : " parceiro") : "") + (p.reais && p.fakes ? " · " : "") + (p.fakes ? p.fakes + " de exemplo" : "");
+      }) : null;
+      document.getElementById("c-brasil").onclick = function () { if (central.globo) central.globo.brasil(); };
+      app.querySelectorAll("[data-feed]").forEach(function (b) {
+        b.onclick = function () {
+          central.filtro = b.dataset.feed;
+          app.querySelectorAll("[data-feed]").forEach(function (x) { x.classList.toggle("ativo", x === b); });
+          document.getElementById("c-feed").innerHTML = feedHtml();
+        };
+      });
+      pintarCentral();
+      central.timer = setInterval(function () {
+        if (location.hash !== "#central") { clearInterval(central.timer); return; }
+        if (document.hidden) return;
+        api("GET", "/admin/borai/central").then(function (n) { central.dados = n; pintarCentral(); }).catch(function () {});
+      }, 15000);
+    }).catch(function (e) { falhou("central", e); });
+  }
+
+  // ── Recado para todos ──────────────────────────────────────────────
+  var PUBLICO = {
+    parceiros: { ic: "i-lugar", nome: "Todos os parceiros", onde: "no app parceiro" },
+    viajantes: { ic: "i-gente", nome: "Todos os viajantes", onde: "no app Boraí" },
+    todos: { ic: "i-coroa", nome: "Todo mundo", onde: "nos dois apps" },
+  };
+  function telaAvisos() {
+    carregando("avisos");
+    api("GET", "/admin/borai/avisos").then(function (a) {
+      var dono = estado.eu.papel === "dono";
+      var al = a.alcance || {};
+      var opcoes = ["parceiros", "viajantes", "todos"].map(function (k, i) {
+        var p = PUBLICO[k];
+        return '<label class="publico"><input type="radio" name="para" value="' + k + '"' + (i === 0 ? " checked" : "") + '><span class="pub-caixa">' + ic(p.ic) + "<b>" + p.nome + "</b><small>" + milhar(al[k]) + " conhecidos hoje · " + p.onde + "</small></span></label>";
+      }).join("");
+      var enviados = a.itens.length ? a.itens.map(function (x) {
+        return '<li class="aviso-item"><div class="ai-topo"><span class="tag mare">' + esc(x.paraNome) + "</span><small>" + esc(x.autor) + " · " + dataHora(x.em) + "</small></div><b>" + esc(x.titulo) + "</b><p>" + esc(x.texto) + "</p></li>";
+      }).join("") : '<li class="vazio"><b>Nenhum recado geral ainda</b>O primeiro que você mandar aparece aqui, com quem mandou e a hora.</li>';
+      var form = dono
+        ? '<form class="cartao aviso-form" id="f-aviso"><h2>Escrever o recado</h2><div class="publicos">' + opcoes + "</div>" +
+          '<label class="campo"><span>Título</span><input name="titulo" maxlength="80" required placeholder="Ex.: Feliz Natal do time Boraí!"></label>' +
+          '<label class="campo"><span>Recado <em class="contador" id="a-conta">0 / 1500</em></span><textarea name="texto" maxlength="1500" required rows="6" placeholder="Escreva como você falaria com cada um."></textarea></label>' +
+          '<div class="erro" hidden></div><button class="bt ouro largo" id="a-mandar">' + ic("i-enviar") + "Mandar para todos os parceiros</button></form>"
+        : '<div class="cartao aviso-form"><h2>Só o fundador manda o recado geral</h2><p class="calmo">Você vê aqui tudo o que já foi mandado para todos.</p></div>';
+      casca("avisos",
+        '<div class="cabeca"><div><h1>Recado para todos</h1><p>Uma mensagem de uma vez para todos os parceiros, todos os viajantes ou todo mundo. Fica anotado no histórico.</p></div></div>' +
+        '<div class="aviso-grade">' + form +
+        '<div class="aviso-previa"><div class="tel"><div class="tel-topo"><img src="/assets/marca/borai-logo.svg?v=2" alt=""><span>agora</span></div><div class="tel-balao"><small>Time Boraí</small><b id="pv-titulo">Título do recado</b><p id="pv-texto">O texto aparece assim no app.</p></div></div><small class="calmo">Como aparece no app</small></div>' +
+        "</div>" +
+        '<div class="secao"><h2>Recados já mandados</h2><ul class="avisos-lista">' + enviados + "</ul></div>");
+      if (!dono) return;
+      var f = document.getElementById("f-aviso"), bt = document.getElementById("a-mandar"), er = f.querySelector(".erro");
+      var atualizar = function () {
+        var k = f.para.value;
+        bt.innerHTML = ic("i-enviar") + (k === "todos" ? "Mandar para todo mundo" : "Mandar para " + PUBLICO[k].nome.toLowerCase());
+        document.getElementById("pv-titulo").textContent = f.titulo.value.trim() || "Título do recado";
+        document.getElementById("pv-texto").textContent = f.texto.value.trim() || "O texto aparece assim no app.";
+        document.getElementById("a-conta").textContent = f.texto.value.length + " / 1500";
+      };
+      f.oninput = atualizar;
+      f.onchange = atualizar;
+      f.onsubmit = function (e) {
+        e.preventDefault();
+        er.hidden = true;
+        var k = f.para.value, corpo = { para: k, titulo: f.titulo.value, texto: f.texto.value };
+        pedir({ titulo: "Mandar para " + PUBLICO[k].nome.toLowerCase() + "?", texto: "“" + corpo.titulo.trim() + "” aparece " + PUBLICO[k].onde + ". Depois de mandado, não dá para desfazer.", botao: "Mandar agora", ouro: true, html: "<span></span>" }, function () {
+          return api("POST", "/admin/borai/avisos", corpo).then(function () { avisar("Recado mandado para " + PUBLICO[k].nome.toLowerCase() + "."); telaAvisos(); });
+        });
+      };
+      atualizar();
+    }).catch(function (e) { falhou("avisos", e); });
+  }
+
   // ── rotas ──────────────────────────────────────────────────────────
   function rotear() {
     if (!estado.eu) return;
@@ -696,7 +882,7 @@
     var lado = document.getElementById("lado");
     if (lado) lado.classList.remove("aberto");
     if (h.indexOf("lugar/") === 0) return telaLugar(decodeURIComponent(h.slice(6)));
-    var t = { parceiros: telaParceiros, selos: telaSelos, indicacao: telaIndicacao, selecoes: telaSelecoes, especiais: telaEspeciais, time: telaTime, historico: telaHistorico }[h];
+    var t = { central: telaCentral, avisos: telaAvisos, parceiros: telaParceiros, selos: telaSelos, indicacao: telaIndicacao, selecoes: telaSelecoes, especiais: telaEspeciais, time: telaTime, historico: telaHistorico }[h];
     if (h === "parceiros") estado.pagina = 1;
     if (!estado.resumo && h !== "" && h !== "inicio") atualizarResumo().catch(function () {});
     (t || telaInicio)();
