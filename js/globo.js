@@ -11,7 +11,7 @@
 
   function carregarTerra() {
     if (terraCache) return terraCache;
-    terraCache = fetch("/assets/painel/terra-pontos.json", { cache: "force-cache" })
+    terraCache = fetch("/assets/painel/terra-pontos.json?v=1")
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
     return terraCache;
