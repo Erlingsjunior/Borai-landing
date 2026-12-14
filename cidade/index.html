@@ -201,9 +201,9 @@
       historia: 'Um pouco de história', sabia: 'Você sabia?',
       prefeitura: 'Você é da prefeitura de {c}?', prefeituraTexto: 'A prefeitura pode assumir esta página: editar os textos, as fotos e a agenda da cidade, com o selo de página oficial. Fale com a gente.',
       prefeituraBtn: 'Quero a página oficial', assunto: 'Página oficial de ', fontes: 'Fontes', ibge: 'IBGE — população', conferido: 'Textos conferidos em {d}. Fotos: Wikimedia Commons, só com licença livre.',
-      paraOnde: 'Para onde ir', paraOndeSub: 'Cidades com parceiros do Boraí. Escolha uma e veja o que fazer, a agenda, onde ficar e onde comer.',
+      paraOnde: 'Para onde ir', paraOndeSub: 'Cidades do estado de São Paulo para conhecer com o Boraí. Escolha uma e veja o que fazer, a agenda, onde ficar e onde comer.',
       semCidade: 'Ainda não temos a página desta cidade.', semMotor: 'Não consegui abrir a cidade agora. Tente de novo daqui a pouco.', conhecer: 'Conhecer o Boraí', oficial: 'Página oficial da Prefeitura', passeio: 'passeio',
-      tipos: { natureza: 'natureza', historia: 'história', cultura: 'cultura', lazer: 'lazer' } },
+      tipos: { natureza: 'natureza', historia: 'história', cultura: 'cultura', lazer: 'lazer', praia: 'praia', vila: 'vila', mirante: 'mirante' } },
     es: { abrindo: 'Abriendo la ciudad…', lema: 'Boraí — las mejores experiencias de vida, en cualquier lugar.', todas: 'Todas las ciudades', privacidade: 'Privacidad', termos: 'Términos',
       mFazer: 'Qué hacer', mAgenda: 'Agenda', mParceiros: 'Dónde dormir y comer', mFotos: 'Fotos', mHistoria: 'Historia',
       foto: 'Foto', moradores: 'habitantes', censo: 'Censo', fundacao: 'año de fundación', quemNasce: 'quien nace allí', noBorai: 'socios en Boraí',
@@ -222,9 +222,9 @@
       historia: 'Un poco de historia', sabia: '¿Sabías que…?',
       prefeitura: '¿Eres del ayuntamiento de {c}?', prefeituraTexto: 'El ayuntamiento puede asumir esta página: editar los textos, las fotos y la agenda de la ciudad, con el sello de página oficial. Habla con nosotros.',
       prefeituraBtn: 'Quiero la página oficial', assunto: 'Página oficial de ', fontes: 'Fuentes', ibge: 'IBGE — población', conferido: 'Textos revisados el {d}. Fotos: Wikimedia Commons, solo con licencia libre.',
-      paraOnde: 'A dónde ir', paraOndeSub: 'Ciudades con socios de Boraí. Elige una y mira qué hacer, la agenda, dónde dormir y dónde comer.',
+      paraOnde: 'A dónde ir', paraOndeSub: 'Ciudades del estado de São Paulo para conocer con Boraí. Elige una y mira qué hacer, la agenda, dónde dormir y dónde comer.',
       semCidade: 'Todavía no tenemos la página de esta ciudad.', semMotor: 'No pude abrir la ciudad ahora. Inténtalo de nuevo en un rato.', conhecer: 'Conocer Boraí', oficial: 'Página oficial del Ayuntamiento', passeio: 'paseo',
-      tipos: { natureza: 'naturaleza', historia: 'historia', cultura: 'cultura', lazer: 'ocio' } },
+      tipos: { natureza: 'naturaleza', historia: 'historia', cultura: 'cultura', lazer: 'ocio', praia: 'playa', vila: 'pueblo', mirante: 'mirador' } },
     en: { abrindo: 'Opening the city…', lema: 'Boraí — the best life experiences, anywhere.', todas: 'All cities', privacidade: 'Privacy', termos: 'Terms',
       mFazer: 'Things to do', mAgenda: 'Events', mParceiros: 'Stay and eat', mFotos: 'Photos', mHistoria: 'History',
       foto: 'Photo', moradores: 'residents', censo: 'Census', fundacao: 'year founded', quemNasce: 'people from here', noBorai: 'partners on Boraí',
@@ -243,9 +243,9 @@
       historia: 'A bit of history', sabia: 'Did you know?',
       prefeitura: 'Are you from {c} City Hall?', prefeituraTexto: 'City Hall can take over this page: edit the texts, photos and events of the town, with the official page seal. Talk to us.',
       prefeituraBtn: 'I want the official page', assunto: 'Official page of ', fontes: 'Sources', ibge: 'IBGE — population', conferido: 'Texts checked on {d}. Photos: Wikimedia Commons, freely licensed only.',
-      paraOnde: 'Where to go', paraOndeSub: 'Towns with Boraí partners. Pick one and see things to do, events, where to stay and where to eat.',
+      paraOnde: 'Where to go', paraOndeSub: 'Towns in São Paulo state to discover with Boraí. Pick one and see things to do, events, where to stay and where to eat.',
       semCidade: 'We do not have a page for this town yet.', semMotor: 'Could not open the town right now. Please try again shortly.', conhecer: 'Discover Boraí', oficial: 'Official City Hall page', passeio: 'outing',
-      tipos: { natureza: 'nature', historia: 'history', cultura: 'culture', lazer: 'leisure' } }
+      tipos: { natureza: 'nature', historia: 'history', cultura: 'culture', lazer: 'leisure', praia: 'beach', vila: 'village', mirante: 'viewpoint' } }
   };
   var LOCAL = { pt: 'pt-BR', es: 'es', en: 'en' };
   function idiomaInicial() {
@@ -264,6 +264,40 @@
   function reais(n) { return 'R$ ' + Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 0 }); }
   function anoDe(d) { return String(d || '').slice(0, 4); }
   function com(s, o) { return s.replace(/\{(\w)\}/g, function (_, k) { return o[k]; }); }
+  // tipo do lugar (subtipo do motor) -> [pt, es, en]; tipo novo sem tradução vira palavras soltas
+  var SUBTIPOS = {
+    vinhos: ['Vinhos', 'Vinos', 'Wine'], spa: ['Spa', 'Spa', 'Spa'], casa: ['Casa', 'Casa', 'House'], massagem: ['Massagem', 'Masajes', 'Massage'],
+    ceramica: ['Cerâmica', 'Cerámica', 'Pottery'], culinaria: ['Culinária', 'Cocina', 'Cooking'], passeio: ['Passeio', 'Paseo', 'Tour'], balada: ['Balada', 'Discoteca', 'Nightclub'],
+    barDrinques: ['Drinques', 'Cócteles', 'Cocktails'], japones: ['Japonês', 'Japonés', 'Japanese'], barDj: ['Bar com DJ', 'Bar con DJ', 'DJ bar'], barbearia: ['Barbearia', 'Barbería', 'Barber'],
+    barco: ['Barco', 'Barco', 'Boat'], barPraia: ['Bar de praia', 'Bar de playa', 'Beach bar'], bistro: ['Bistrô', 'Bistró', 'Bistro'], churrascaria: ['Churrascaria', 'Parrilla', 'Steakhouse'],
+    cervejaria: ['Cervejaria', 'Cervecería', 'Brewery'], cafe: ['Café', 'Café', 'Café'], centroHistorico: ['Centro histórico', 'Centro histórico', 'Historic centre'], trilha: ['Trilha', 'Sendero', 'Trail'],
+    italiano: ['Italiano', 'Italiano', 'Italian'], restauranteNegocios: ['Restaurante', 'Restaurante', 'Restaurant'], museu: ['Museu', 'Museo', 'Museum'], rooftop: ['Rooftop', 'Terraza', 'Rooftop'],
+    hamburgueria: ['Hamburgueria', 'Hamburguesería', 'Burgers'], rafting: ['Rafting', 'Rafting', 'Rafting'], coworking: ['Coworking', 'Coworking', 'Coworking'], caicara: ['Caiçara', 'Caiçara', 'Caiçara food'],
+    caipira: ['Comida caipira', 'Comida caipira', 'Country food'], escalada: ['Escalada', 'Escalada', 'Climbing'], surf: ['Surfe', 'Surf', 'Surf'], ioga: ['Ioga', 'Yoga', 'Yoga'],
+    feira: ['Feira', 'Feria', 'Market'], hotel: ['Hotel', 'Hotel', 'Hotel'], pizzaria: ['Pizzaria', 'Pizzería', 'Pizza'], hotelFazenda: ['Hotel fazenda', 'Hotel de campo', 'Farm hotel'],
+    motorista: ['Motorista', 'Chofer', 'Driver'], padaria: ['Padaria', 'Panadería', 'Bakery'], parque: ['Parque', 'Parque', 'Park'], barJazz: ['Bar de jazz', 'Bar de jazz', 'Jazz bar'],
+    pousada: ['Pousada', 'Posada', 'Guesthouse'], pub: ['Pub', 'Pub', 'Pub'], sup: ['Stand up paddle', 'Stand up paddle', 'Stand up paddle'], aluguelCarro: ['Aluguel de carro', 'Alquiler de auto', 'Car rental'],
+    cachoeira: ['Cachoeira', 'Cascada', 'Waterfall'], salaReuniao: ['Sala de reunião', 'Sala de reuniones', 'Meeting room'], termas: ['Águas termais', 'Termas', 'Hot springs'],
+    translado: ['Traslado', 'Traslado', 'Transfer'], van: ['Van', 'Furgoneta', 'Van']
+  };
+  function nomeDoTipo(k) {
+    if (!k) return 'Boraí';
+    var x = SUBTIPOS[k];
+    if (x) return x[{ pt: 0, es: 1, en: 2 }[idioma]];
+    var solto = String(k).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+    return solto.charAt(0).toUpperCase() + solto.slice(1);
+  }
+  // nome de exemplo: a palavra "escola" não aparece no site (os nomes de exemplo vêm do motor)
+  function nomeDoLugar(l) {
+    if (!l.demo) return l.nome;
+    var nome = String(l.nome || '');
+    if (idioma === 'en') nome = nome.replace(/\bEscola de (\S+)/g, '$1 lessons');
+    var aula = idioma === 'es' ? ['Clase de', 'clase'] : ['Aula de', 'aula'];
+    return nome.replace(/\bEscola de\b/g, aula[0]).replace(/\bescola\b/gi, aula[1]);
+  }
+  // Fontes (IBGE, Wikipédia) escondidas: a regra do site é não mostrar fontes. O Erling decide; true mostra.
+  // Os créditos das fotos continuam sempre (a licença pede).
+  var MOSTRAR_FONTES = false;
   var ORDEM_CATEGORIA = ['hospedagem', 'comer', 'beber', 'passeios', 'compras', 'servicos', 'outros'];
 
   // ---------- endereço do motor (igual ao /q): /motor.json; prévia no PC: ?motor=http://localhost:3011
@@ -341,7 +375,7 @@
         '<div>' + (e.agora ? '<span class="etiqueta verde">' + t.acontecendo + '</span> ' : '') + '<h3>' + esc(e.titulo) + '</h3>' +
         (e.quando ? '<p><b>' + esc(e.quando) + '</b>' + (e.local ? ' · ' + esc(e.local) : '') + '</p>' : '') +
         (e.descricao ? '<p>' + esc(e.descricao) + '</p>' : '') +
-        (e.fonte ? '<p class="fonte">' + t.fonte + ': ' + (e.link ? '<a href="' + link(e.link) + '" target="_blank" rel="noopener">' + esc(e.fonte) + '</a>' : esc(e.fonte)) + '</p>' : '') + '</div></article>';
+        (MOSTRAR_FONTES && e.fonte ? '<p class="fonte">' + t.fonte + ': ' + (e.link ? '<a href="' + link(e.link) + '" target="_blank" rel="noopener">' + esc(e.fonte) + '</a>' : esc(e.fonte)) + '</p>' : (e.link ? '<p class="fonte"><a href="' + link(e.link) + '" target="_blank" rel="noopener">' + t.maisInfo + '</a></p>' : '')) + '</div></article>';
     });
     var cult = ((c.cultura && c.cultura.eventos) || []).map(function (e) {
       return '<article class="evento surge">' + caixaDia(e.inicio, null) + '<div><span class="etiqueta">' + t.culturaPublica + '</span><h3>' + esc(e.nome) + '</h3>' +
@@ -359,8 +393,8 @@
     // lugar de exemplo não mostra preço nem nota (seriam números inventados)
     var est = !l.demo && l.estrelas && l.estrelas.media ? '<span class="estrela">★ ' + Number(l.estrelas.media).toLocaleString(LOCAL[idioma]) + '</span>' : '';
     var preco = reais_(l) ? '<span>' + t.aPartir + ' <b>' + reais(l.precoAPartirDeBRL) + '</b></span>' : '';
-    return '<article class="cartao surge"><div class="foto' + (foto ? '' : ' sem') + '">' + (foto ? '<img loading="lazy" src="' + esc(foto) + '" alt="' + esc(l.nome) + '">' : '<span class="icone">' + esc(l.subtipo || l.categoria || 'Boraí') + '</span>') + '</div>' +
-      '<div class="corpo">' + etq + '<h3>' + esc(l.nome) + '</h3>' + (l.agora && !l.demo ? '<p>' + esc(l.agora) + '</p>' : '') + (preco || est ? '<div class="linha-preco">' + (preco || '<span></span>') + est + '</div>' : '') + '</div></article>';
+    return '<article class="cartao surge"><div class="foto' + (foto ? '' : ' sem') + '">' + (foto ? '<img loading="lazy" src="' + esc(foto) + '" alt="' + esc(nomeDoLugar(l)) + '">' : '<span class="icone">' + esc(nomeDoTipo(l.subtipo || l.categoria)) + '</span>') + '</div>' +
+      '<div class="corpo">' + etq + '<h3>' + esc(nomeDoLugar(l)) + '</h3>' + (l.agora && !l.demo ? '<p>' + esc(l.agora) + '</p>' : '') + (preco || est ? '<div class="linha-preco">' + (preco || '<span></span>') + est + '</div>' : '') + '</div></article>';
   }
 
   function parceiros(c, motor) {
@@ -408,9 +442,9 @@
     var fontes = (c.fontes || []).map(function (f) { return '<li><a href="' + link(f.link) + '" target="_blank" rel="noopener">' + esc(f.nome) + '</a></li>'; }).join('');
     return '<div class="prefeitura surge"><h2>' + esc(com(t.prefeitura, { c: c.nome })) + '</h2><p>' + t.prefeituraTexto + '</p>' +
       '<div class="acoes"><a class="btn" href="mailto:contato@appborai.com?subject=' + encodeURIComponent(t.assunto + c.nome) + '">' + t.prefeituraBtn + '</a></div></div>' +
-      '<section class="fontes"><h2>' + t.fontes + '</h2><ul>' + fontes +
+      (!MOSTRAR_FONTES ? '' : '<section class="fontes"><h2>' + t.fontes + '</h2><ul>' + fontes +
       (c.populacao && c.populacao.link ? '<li><a href="' + link(c.populacao.link) + '" target="_blank" rel="noopener">' + t.ibge + '</a></li>' : '') + '</ul>' +
-      (c.conferidoEm ? '<p>' + esc(com(t.conferido, { d: c.conferidoEm.split('-').reverse().join('/') })) + '</p>' : '') + '</section>';
+      (c.conferidoEm ? '<p>' + esc(com(t.conferido, { d: c.conferidoEm.split('-').reverse().join('/') })) + '</p>' : '') + '</section>');
   }
 
   function mostrarCidade(c, motor) {

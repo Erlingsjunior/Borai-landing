@@ -140,7 +140,7 @@
     },
     {
       "source": "/cidade/:slug",
-      "destination": "/cidade/index.html"
+      "destination": "/cidade"
     }
   ]
 }
