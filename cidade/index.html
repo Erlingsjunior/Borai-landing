@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boraí — Cidades</title>
+<meta name="description" content="Para onde ir: cidades com fotos, o que fazer, agenda e os parceiros do Boraí.">
+<meta name="theme-color" content="#08566E">
+<link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/marca/borai-icone.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;800&display=swap" rel="stylesheet">
+<!--
+  Páginas de cidade do Boraí: appborai.com/cidade/<slug> (uma cidade) e appborai.com/cidade (todas).
+  Todo o conteúdo vem do motor (GET <motor>/cidades e <motor>/cidades/<slug>), que lê um arquivo por
+  cidade (src/services/paginas-de-cidade/<slug>.json no motor). Nada de texto de cidade neste arquivo:
+  quando a prefeitura assumir a página, ela edita os dados e esta página continua igual.
+  Regras: só parceiros do Boraí (exceção: cultura pública); foto só com licença livre e crédito.
+  Endereço do motor: /motor.json do site (como no /q). Prévia no PC: ?motor=http://localhost:3011
+-->
+<style>
+  :root { --mare:#0A6E8C; --mare-funda:#08566E; --mare-clara:#E3EEF1; --sol:#E9A23B; --sol-claro:#FDF3E3; --sol-texto:#8A5A10; --fundo:#EFEDE6; --cartao:#FAF8F3; --linha:#E2DED4; --texto:#16191C; --calmo:#4F555B; --verde:#2E7D4F; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  html { scroll-behavior:smooth; }
+  body { font-family:Inter, system-ui, sans-serif; color:var(--texto); background:var(--fundo); line-height:1.55; }
+  a { color:var(--mare); }
+  img { max-width:100%; }
+  [hidden] { display:none !important; }
+
+  /* topo fixo, vidro claro */
+  .barra { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 18px; background:rgba(8,86,110,.92); backdrop-filter:blur(8px); }
+  .barra img { height:28px; display:block; }
+  .barra nav { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+  .barra nav a { color:#fff; text-decoration:none; font:600 13px/1 Inter, sans-serif; padding:8px 12px; border-radius:999px; white-space:nowrap; background:rgba(255,255,255,.12); }
+  .barra nav a:hover { background:rgba(255,255,255,.24); }
+
+  .idiomas { display:flex; gap:4px; flex:0 0 auto; }
+  .idiomas button { font:600 12px/1 Inter, sans-serif; color:#fff; background:rgba(255,255,255,.12); border:0; border-radius:999px; padding:8px 10px; cursor:pointer; }
+  .idiomas button[aria-pressed="true"] { background:#fff; color:var(--mare-funda); }
+  .grupo { font:600 19px/1.3 Poppins, sans-serif; margin:22px 0 12px; }
+  .aviso { font:600 20px/1.3 Poppins, sans-serif; color:var(--texto); text-align:center; padding:0 20px; }
+  .grade.lista { margin-top:-34px; }
+  .fontes h2 { font-size:20px; }
+  .barra nav { flex:1; justify-content:center; }
+
+  /* capa com parallax */
+  .capa { position:relative; height:min(78vh, 620px); min-height:420px; overflow:hidden; color:#fff; background:var(--mare-funda); }
+  .capa .fundo { position:absolute; inset:-8% 0; background-size:cover; background-position:center; will-change:transform; transform:scale(1.08); transition:opacity .8s; }
+  .capa .fundo.vem { opacity:0; }
+  .capa::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(8,86,110,.15) 0, rgba(8,40,52,.25) 45%, rgba(8,30,40,.82) 100%); }
+  .capa .dentro { position:absolute; left:0; right:0; bottom:0; z-index:2; max-width:1080px; margin:0 auto; padding:0 20px 34px; }
+  .selo { display:inline-flex; align-items:center; gap:6px; font:600 12px/1 Inter, sans-serif; letter-spacing:.06em; text-transform:uppercase; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,.18); backdrop-filter:blur(6px); }
+  .selo.oficial { background:var(--sol); color:#3b2603; }
+  .capa h1 { font:800 clamp(40px, 8vw, 76px)/1.02 Poppins, sans-serif; margin:14px 0 8px; letter-spacing:-.01em; text-shadow:0 4px 24px rgba(0,0,0,.25); }
+  .capa .frase { font:500 clamp(17px, 2.4vw, 22px)/1.4 Inter, sans-serif; max-width:720px; margin:0; opacity:.95; }
+  .capa .credito { position:absolute; right:12px; bottom:8px; z-index:3; font-size:11px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.8); text-decoration:none; max-width:60%; text-align:right; }
+
+  /* números da cidade: chips que entram em onda */
+  .numeros { max-width:1080px; margin:-26px auto 0; padding:0 20px; position:relative; z-index:5; display:flex; flex-wrap:wrap; gap:10px; }
+  .chip { background:#fff; border-radius:16px; padding:12px 16px; box-shadow:0 10px 24px rgba(8,86,110,.14); min-width:150px; }
+  .chip b { display:block; font:700 20px/1.2 Poppins, sans-serif; color:var(--mare-funda); }
+  .chip small { color:var(--calmo); font-size:12.5px; }
+
+  main { max-width:1080px; margin:0 auto; padding:10px 20px 40px; }
+  section { padding:34px 0 8px; scroll-margin-top:60px; }
+  h2 { font:700 clamp(24px, 3.4vw, 32px)/1.2 Poppins, sans-serif; margin:0 0 6px; }
+  .sub { color:var(--calmo); margin:0 0 18px; }
+  .texto { font-size:17px; max-width:760px; }
+  .convite { margin:22px 0 0; padding:22px 24px; border-radius:22px; background:linear-gradient(135deg, var(--sol-claro), #fff); border:1.5px solid #F3DDB6; font:500 18px/1.55 Inter, sans-serif; color:#4a3512; max-width:820px; }
+
+  /* grade de cartões */
+  .grade { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:16px; align-items:start; }
+  .cartao { background:var(--cartao); border-radius:20px; overflow:hidden; box-shadow:0 10px 26px rgba(8,86,110,.10); display:flex; flex-direction:column; transition:transform .25s, box-shadow .25s; }
+  .cartao:hover { transform:translateY(-4px); box-shadow:0 18px 34px rgba(8,86,110,.18); }
+  .cartao .foto { position:relative; aspect-ratio:16/10; background:linear-gradient(135deg, #1590B3, var(--mare-funda)); overflow:hidden; }
+  .cartao .foto img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 6s ease; }
+  .cartao:hover .foto img { transform:scale(1.06); }
+  .cartao .foto.sem { aspect-ratio:auto; height:64px; }
+  .cartao .foto .icone { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 15px/1 Poppins, sans-serif; color:rgba(255,255,255,.92); letter-spacing:.08em; text-transform:uppercase; }
+  .cartao .foto .cred { position:absolute; left:0; right:0; bottom:0; padding:14px 10px 5px; font-size:10.5px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.8); background:linear-gradient(transparent, rgba(0,0,0,.7)); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cartao .corpo { padding:14px 16px 16px; flex:1; display:flex; flex-direction:column; gap:6px; }
+  .cartao h3 { font:600 17px/1.3 Poppins, sans-serif; margin:0; }
+  .cartao p { margin:0; color:var(--calmo); font-size:14.5px; }
+  .etiqueta { align-self:flex-start; font:600 11px/1 Inter, sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--mare); background:var(--mare-clara); padding:6px 9px; border-radius:999px; }
+  .etiqueta.sol { color:var(--sol-texto); background:var(--sol-claro); }
+  .etiqueta.verde { color:#fff; background:var(--verde); }
+  .linha-preco { display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:6px; font-size:14px; }
+  .estrela { color:var(--sol-texto); font-weight:600; }
+
+  /* agenda */
+  .agenda { display:grid; gap:12px; }
+  .evento { display:grid; grid-template-columns:86px 1fr; gap:16px; background:var(--cartao); border-radius:18px; padding:14px; box-shadow:0 8px 20px rgba(8,86,110,.08); }
+  .dia { border-radius:14px; background:linear-gradient(180deg, #1590B3, var(--mare-funda)); color:#fff; text-align:center; padding:10px 4px; display:flex; flex-direction:column; justify-content:center; }
+  .dia b { font:800 26px/1 Poppins, sans-serif; }
+  .dia small { font:600 12px/1.3 Inter, sans-serif; text-transform:uppercase; letter-spacing:.05em; }
+  .dia.sempre b { font-size:15px; line-height:1.15; }
+  .evento h3 { margin:0 0 2px; font:600 17px/1.3 Poppins, sans-serif; }
+  .evento p { margin:2px 0; color:var(--calmo); font-size:14.5px; }
+  .evento .fonte { font-size:12px; }
+
+  /* galeria em faixa que corre sozinha */
+  .faixa { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 14px; scrollbar-width:thin; }
+  .faixa figure { flex:0 0 min(78vw, 420px); margin:0; scroll-snap-align:start; border-radius:18px; overflow:hidden; background:var(--mare-clara); position:relative; }
+  .faixa img { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; }
+  .faixa figcaption { padding:10px 12px; font-size:13px; color:var(--calmo); background:var(--cartao); }
+  .faixa figcaption b { display:block; color:var(--texto); font-weight:600; font-size:14px; }
+  .faixa figcaption a { color:var(--calmo); }
+
+  .curiosidades { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; padding:0; list-style:none; }
+  .curiosidades li { background:#fff; border-left:4px solid var(--sol); border-radius:12px; padding:14px 16px; font-size:15px; }
+
+  /* botões CHEIOS de água (padrão do Boraí) */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:52px; padding:0 24px; border-radius:16px; font:600 16px/1.2 Inter, sans-serif; text-decoration:none; border:0; cursor:pointer; color:#fff;
+         background:linear-gradient(180deg, #1590B3 0, var(--mare) 55%, var(--mare-funda) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px rgba(8,86,110,.25); }
+  .btn.claro { color:var(--mare-funda); background:#fff; box-shadow:inset 0 0 0 1.5px var(--mare), 0 4px 10px rgba(8,86,110,.10); }
+  .acoes { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+
+  .prefeitura { margin:40px 0 0; border-radius:24px; padding:28px; color:#fff; background:linear-gradient(135deg, var(--mare-funda), #1590B3); position:relative; overflow:hidden; }
+  .prefeitura h2 { color:#fff; }
+  .prefeitura p { max-width:640px; opacity:.95; }
+  .prefeitura .btn { background:#fff; color:var(--mare-funda); }
+
+  .fontes { font-size:13px; color:var(--calmo); }
+  .fontes li { margin:3px 0; }
+  footer { text-align:center; padding:28px 20px 40px; color:var(--calmo); font-size:13px; }
+
+  /* lista de cidades */
+  .cidades .cartao .foto { aspect-ratio:4/3; }
+  .cidades a.cartao { text-decoration:none; color:inherit; }
+  .topo-lista { background:linear-gradient(180deg, var(--mare-funda), var(--mare)); color:#fff; padding:46px 20px 60px; text-align:center; }
+  .topo-lista h1 { font:800 clamp(34px, 6vw, 56px)/1.05 Poppins, sans-serif; margin:0 0 10px; }
+  .topo-lista p { margin:0 auto; max-width:620px; opacity:.95; font-size:17px; }
+
+  /* entrada suave ao rolar */
+  .surge { opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease; }
+  .surge.visto { opacity:1; transform:none; }
+  .carregando { min-height:70vh; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; color:var(--calmo); }
+  .onda { display:inline-block; width:42px; height:10px; background:radial-gradient(circle, var(--mare) 4px, transparent 5px) 0 50%/14px 10px repeat-x; animation:onda 1s linear infinite; }
+  @keyframes onda { to { background-position:14px 50%; } }
+  @media (max-width:560px) {
+    .barra nav { display:none; }
+    .chip { min-width:calc(50% - 5px); flex:1; padding:10px 12px; }
+    .chip b { font-size:17px; }
+    .capa { height:64vh; min-height:400px; }
+    .capa .credito { top:10px; bottom:auto; max-width:70%; }
+    .evento { grid-template-columns:70px 1fr; gap:12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .onda { animation:none; } .surge { opacity:1; transform:none; transition:none; }
+    .cartao, .cartao .foto img { transition:none; }
+  }
+</style>
+</head>
+<body>
+<header class="barra">
+  <a href="/" aria-label="Boraí"><img src="/assets/marca/borai-logo-negativo.svg" alt="Boraí" width="84" height="28"></a>
+  <nav id="menu" hidden>
+    <a href="#o-que-fazer" data-t="mFazer"></a>
+    <a href="#agenda" data-t="mAgenda"></a>
+    <a href="#parceiros" data-t="mParceiros"></a>
+    <a href="#fotos" data-t="mFotos"></a>
+    <a href="#historia" data-t="mHistoria"></a>
+  </nav>
+  <div class="idiomas" role="group" aria-label="Idioma / Language">
+    <button type="button" data-idioma="pt">PT</button><button type="button" data-idioma="es">ES</button><button type="button" data-idioma="en">EN</button>
+  </div>
+</header>
+
+<div class="carregando" id="carregando"><span class="onda" aria-hidden="true"></span><span data-t="abrindo"></span></div>
+<div id="pagina" hidden></div>
+
+<footer>
+  <p><span data-t="lema"></span> · <a href="/cidade" data-t="todas"></a> · <a href="/privacidade" data-t="privacidade"></a> · <a href="/termos" data-t="termos"></a></p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var reduzir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- textos da página nos 3 idiomas (os textos da cidade vêm do motor no idioma pedido)
+  var T = {
+    pt: { abrindo: 'Abrindo a cidade…', lema: 'Boraí — as melhores experiências de vida, em qualquer lugar.', todas: 'Todas as cidades', privacidade: 'Privacidade', termos: 'Termos',
+      mFazer: 'O que fazer', mAgenda: 'Agenda', mParceiros: 'Onde ficar e comer', mFotos: 'Fotos', mHistoria: 'História',
+      foto: 'Foto', moradores: 'moradores', censo: 'Censo', fundacao: 'ano de fundação', quemNasce: 'quem nasce lá', noBorai: 'parceiros no Boraí',
+      porQue: 'Por que ir', fazerEm: 'O que fazer em ', fazerSub: 'Os lugares que fazem a cidade valer a viagem.',
+      agenda: 'Agenda', agendaSub: 'Festas, festivais e datas da cidade. Confira a data antes de ir: a programação pode mudar.',
+      agora: 'Agora', acontecendo: 'Acontecendo agora', todaSemana: 'Toda semana', todoAno: 'Todo ano', fonte: 'Fonte', culturaPublica: 'Cultura pública', gratis: 'grátis', maisInfo: 'Mais informações',
+      meses: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+      ondeFicar: 'Onde ficar, comer e passear', chegando: 'Ainda estamos chegando em {c}. Tem um negócio aqui? Seja um dos primeiros parceiros do Boraí.',
+      soParceiros: 'Só parceiros do Boraí: lugares que atendem pelo concierge e recebem você com QR.', avisoExemplo: ' Os marcados como <b>Exemplo</b> mostram como a página vai ficar enquanto os parceiros entram.',
+      exemplo: 'Exemplo', verificado: 'Parceiro verificado', parceiro: 'Parceiro Boraí', aPartir: 'a partir de',
+      categorias: { hospedagem: 'Onde ficar', comer: 'Onde comer', beber: 'Onde beber', passeios: 'Passeios e experiências', compras: 'Compras', servicos: 'Serviços', outros: 'Mais lugares' },
+      planejar: 'Planejar com o concierge do Boraí', souNegocio: 'Tenho um negócio aqui', querParceiro: 'Quero ser parceiro',
+      culturaSub: 'Museus e espaços culturais públicos na cidade e perto dela. Confira o horário antes de ir.', siteHorarios: 'Site e horários',
+      tiposCultura: { museu: 'Museu', pinacoteca: 'Pinacoteca', teatro: 'Teatro', biblioteca: 'Biblioteca', centro_cultural: 'Centro cultural', casa_de_cultura: 'Casa de cultura', parque: 'Parque' }, cultura: 'Cultura',
+      fotosDe: 'Fotos de ', fotosSub: 'Fotos com licença livre, cada uma com o nome de quem fotografou.',
+      historia: 'Um pouco de história', sabia: 'Você sabia?',
+      prefeitura: 'Você é da prefeitura de {c}?', prefeituraTexto: 'A prefeitura pode assumir esta página: editar os textos, as fotos e a agenda da cidade, com o selo de página oficial. Fale com a gente.',
+      prefeituraBtn: 'Quero a página oficial', assunto: 'Página oficial de ', fontes: 'Fontes', ibge: 'IBGE — população', conferido: 'Textos conferidos em {d}. Fotos: Wikimedia Commons, só com licença livre.',
+      paraOnde: 'Para onde ir', paraOndeSub: 'Cidades com parceiros do Boraí. Escolha uma e veja o que fazer, a agenda, onde ficar e onde comer.',
+      semCidade: 'Ainda não temos a página desta cidade.', semMotor: 'Não consegui abrir a cidade agora. Tente de novo daqui a pouco.', conhecer: 'Conhecer o Boraí', oficial: 'Página oficial da Prefeitura', passeio: 'passeio',
+      tipos: { natureza: 'natureza', historia: 'história', cultura: 'cultura', lazer: 'lazer' } },
+    es: { abrindo: 'Abriendo la ciudad…', lema: 'Boraí — las mejores experiencias de vida, en cualquier lugar.', todas: 'Todas las ciudades', privacidade: 'Privacidad', termos: 'Términos',
+      mFazer: 'Qué hacer', mAgenda: 'Agenda', mParceiros: 'Dónde dormir y comer', mFotos: 'Fotos', mHistoria: 'Historia',
+      foto: 'Foto', moradores: 'habitantes', censo: 'Censo', fundacao: 'año de fundación', quemNasce: 'quien nace allí', noBorai: 'socios en Boraí',
+      porQue: 'Por qué ir', fazerEm: 'Qué hacer en ', fazerSub: 'Los lugares que hacen que la ciudad valga el viaje.',
+      agenda: 'Agenda', agendaSub: 'Fiestas, festivales y fechas de la ciudad. Confirma la fecha antes de ir: la programación puede cambiar.',
+      agora: 'Ahora', acontecendo: 'Ocurriendo ahora', todaSemana: 'Cada semana', todoAno: 'Cada año', fonte: 'Fuente', culturaPublica: 'Cultura pública', gratis: 'gratis', maisInfo: 'Más información',
+      meses: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+      ondeFicar: 'Dónde dormir, comer y pasear', chegando: 'Todavía estamos llegando a {c}. ¿Tienes un negocio aquí? Sé uno de los primeros socios de Boraí.',
+      soParceiros: 'Solo socios de Boraí: lugares que atienden por el concierge y te reciben con QR.', avisoExemplo: ' Los marcados como <b>Ejemplo</b> muestran cómo quedará la página mientras llegan los socios.',
+      exemplo: 'Ejemplo', verificado: 'Socio verificado', parceiro: 'Socio Boraí', aPartir: 'desde',
+      categorias: { hospedagem: 'Dónde dormir', comer: 'Dónde comer', beber: 'Dónde beber', passeios: 'Paseos y experiencias', compras: 'Compras', servicos: 'Servicios', outros: 'Más lugares' },
+      planejar: 'Planear con el concierge de Boraí', souNegocio: 'Tengo un negocio aquí', querParceiro: 'Quiero ser socio',
+      culturaSub: 'Museos y espacios culturales públicos en la ciudad y cerca. Confirma el horario antes de ir.', siteHorarios: 'Sitio y horarios',
+      tiposCultura: { museu: 'Museo', pinacoteca: 'Pinacoteca', teatro: 'Teatro', biblioteca: 'Biblioteca', centro_cultural: 'Centro cultural', casa_de_cultura: 'Casa de cultura', parque: 'Parque' }, cultura: 'Cultura',
+      fotosDe: 'Fotos de ', fotosSub: 'Fotos con licencia libre, cada una con el nombre de quien la tomó.',
+      historia: 'Un poco de historia', sabia: '¿Sabías que…?',
+      prefeitura: '¿Eres del ayuntamiento de {c}?', prefeituraTexto: 'El ayuntamiento puede asumir esta página: editar los textos, las fotos y la agenda de la ciudad, con el sello de página oficial. Habla con nosotros.',
+      prefeituraBtn: 'Quiero la página oficial', assunto: 'Página oficial de ', fontes: 'Fuentes', ibge: 'IBGE — población', conferido: 'Textos revisados el {d}. Fotos: Wikimedia Commons, solo con licencia libre.',
+      paraOnde: 'A dónde ir', paraOndeSub: 'Ciudades con socios de Boraí. Elige una y mira qué hacer, la agenda, dónde dormir y dónde comer.',
+      semCidade: 'Todavía no tenemos la página de esta ciudad.', semMotor: 'No pude abrir la ciudad ahora. Inténtalo de nuevo en un rato.', conhecer: 'Conocer Boraí', oficial: 'Página oficial del Ayuntamiento', passeio: 'paseo',
+      tipos: { natureza: 'naturaleza', historia: 'historia', cultura: 'cultura', lazer: 'ocio' } },
+    en: { abrindo: 'Opening the city…', lema: 'Boraí — the best life experiences, anywhere.', todas: 'All cities', privacidade: 'Privacy', termos: 'Terms',
+      mFazer: 'Things to do', mAgenda: 'Events', mParceiros: 'Stay and eat', mFotos: 'Photos', mHistoria: 'History',
+      foto: 'Photo', moradores: 'residents', censo: 'Census', fundacao: 'year founded', quemNasce: 'people from here', noBorai: 'partners on Boraí',
+      porQue: 'Why go', fazerEm: 'Things to do in ', fazerSub: 'The places that make the town worth the trip.',
+      agenda: 'Events', agendaSub: 'Festivals, celebrations and dates in town. Check the date before you go: plans can change.',
+      agora: 'Now', acontecendo: 'Happening now', todaSemana: 'Every week', todoAno: 'Every year', fonte: 'Source', culturaPublica: 'Public culture', gratis: 'free', maisInfo: 'More info',
+      meses: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      ondeFicar: 'Where to stay, eat and go', chegando: 'We are still arriving in {c}. Do you run a business here? Be one of the first Boraí partners.',
+      soParceiros: 'Boraí partners only: places that answer through the concierge and welcome you with a QR code.', avisoExemplo: ' Cards marked <b>Example</b> show how the page will look while partners join.',
+      exemplo: 'Example', verificado: 'Verified partner', parceiro: 'Boraí partner', aPartir: 'from',
+      categorias: { hospedagem: 'Where to stay', comer: 'Where to eat', beber: 'Where to drink', passeios: 'Tours and experiences', compras: 'Shopping', servicos: 'Services', outros: 'More places' },
+      planejar: 'Plan with the Boraí concierge', souNegocio: 'I run a business here', querParceiro: 'Become a partner',
+      culturaSub: 'Public museums and cultural spaces in and near town. Check opening hours before you go.', siteHorarios: 'Website and hours',
+      tiposCultura: { museu: 'Museum', pinacoteca: 'Art gallery', teatro: 'Theater', biblioteca: 'Library', centro_cultural: 'Cultural center', casa_de_cultura: 'Culture house', parque: 'Park' }, cultura: 'Culture',
+      fotosDe: 'Photos of ', fotosSub: 'Freely licensed photos, each with the name of the photographer.',
+      historia: 'A bit of history', sabia: 'Did you know?',
+      prefeitura: 'Are you from {c} City Hall?', prefeituraTexto: 'City Hall can take over this page: edit the texts, photos and events of the town, with the official page seal. Talk to us.',
+      prefeituraBtn: 'I want the official page', assunto: 'Official page of ', fontes: 'Sources', ibge: 'IBGE — population', conferido: 'Texts checked on {d}. Photos: Wikimedia Commons, freely licensed only.',
+      paraOnde: 'Where to go', paraOndeSub: 'Towns with Boraí partners. Pick one and see things to do, events, where to stay and where to eat.',
+      semCidade: 'We do not have a page for this town yet.', semMotor: 'Could not open the town right now. Please try again shortly.', conhecer: 'Discover Boraí', oficial: 'Official City Hall page', passeio: 'outing',
+      tipos: { natureza: 'nature', historia: 'history', cultura: 'culture', lazer: 'leisure' } }
+  };
+  var LOCAL = { pt: 'pt-BR', es: 'es', en: 'en' };
+  function idiomaInicial() {
+    var q = (location.search.match(/[?&]idioma=(pt|es|en)/) || [])[1];
+    var g = null; try { g = localStorage.getItem('borai-idioma'); } catch (e) {}
+    var n = (navigator.language || 'pt').slice(0, 2);
+    return q || (T[g] ? g : null) || (T[n] ? n : 'pt');
+  }
+  var idioma = idiomaInicial();
+  var t = T[idioma];
+
+  // ---------- pedaços pequenos
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function link(url) { return /^https?:\/\//.test(String(url || '')) ? esc(url) : '#'; }
+  function numero(n) { return Number(n).toLocaleString(LOCAL[idioma]); }
+  function reais(n) { return 'R$ ' + Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 0 }); }
+  function anoDe(d) { return String(d || '').slice(0, 4); }
+  function com(s, o) { return s.replace(/\{(\w)\}/g, function (_, k) { return o[k]; }); }
+  var ORDEM_CATEGORIA = ['hospedagem', 'comer', 'beber', 'passeios', 'compras', 'servicos', 'outros'];
+
+  // ---------- endereço do motor (igual ao /q): /motor.json; prévia no PC: ?motor=http://localhost:3011
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var pedido = (location.search.match(/[?&]motor=([^&]+)/) || [])[1];
+  function acharMotor() {
+    if (local && pedido) return Promise.resolve(decodeURIComponent(pedido).replace(/\/+$/, ''));
+    return fetch('/motor.json', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { var m = String((j && j.motor) || '').replace(/\/+$/, ''); return /^https:\/\//.test(m) ? m : 'https://api.tisunami.com'; })
+      .catch(function () { return 'https://api.tisunami.com'; });
+  }
+  function pedir(motor, caminho) {
+    return fetch(motor + caminho, { headers: { Accept: 'application/json' } }).then(function (r) {
+      if (r.status === 404) { var e = new Error('nao achou'); e.naoAchou = true; throw e; }
+      if (!r.ok) throw new Error('motor ' + r.status);
+      return r.json();
+    });
+  }
+
+  // a cidade vem do caminho: /cidade/campos-do-jordao (sem nome: a lista de todas)
+  var slug = decodeURIComponent((location.pathname.match(/\/cidade\/([^\/?#]+)/i) || [])[1] || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+
+  // ---------- uma cidade
+  function fotoDoPonto(c, id) { return (c.fotos || []).filter(function (f) { return f.ponto === id; })[0] || null; }
+  function creditoHtml(f) { return '<a class="cred" href="' + link(f.fonte) + '" target="_blank" rel="noopener">' + t.foto + ': ' + esc(f.autor) + ' · ' + esc(f.licenca) + '</a>'; }
+  function reais_(l) { return l.precoAPartirDeBRL && !l.demo; }
+
+  function capa(c) {
+    var fotos = (c.fotos || []);
+    var primeira = fotoDoPonto(c, c.capa) || fotos[0];
+    var selo = c.oficial ? '<span class="selo oficial">' + esc(c.selo || t.oficial) + '</span>' : '<span class="selo">' + esc(c.regiao || c.uf) + '</span>';
+    return '<section class="capa" id="capa" style="padding:0">' +
+      '<div class="fundo" id="fundoCapa"' + (primeira ? ' style="background-image:url(\'' + esc(primeira.url) + '\')"' : '') + '></div>' +
+      '<div class="dentro">' + selo + '<h1>' + esc(c.nome) + '</h1><p class="frase">' + esc(c.frase || String(c.resumo || '').split('. ')[0]) + '</p></div>' +
+      (primeira ? '<a class="credito" id="creditoCapa" href="' + link(primeira.fonte) + '" target="_blank" rel="noopener">' + t.foto + ': ' + esc(primeira.autor) + ' · ' + esc(primeira.licenca) + '</a>' : '') +
+      '</section>';
+  }
+
+  function numeros(c) {
+    var n = [];
+    if (c.populacao && c.populacao.valor) n.push('<b>' + numero(c.populacao.valor) + '</b><small>' + t.moradores + ' (' + (c.populacao.tipo === 'censo' ? t.censo + ' ' : 'IBGE ') + c.populacao.ano + ')</small>');
+    if (c.fundacao && c.fundacao.data) n.push('<b>' + anoDe(c.fundacao.data) + '</b><small>' + t.fundacao + '</small>');
+    if (c.gentilico) n.push('<b>' + esc(c.gentilico) + '</b><small>' + t.quemNasce + '</small>');
+    // só parceiro de verdade conta (lugar de exemplo não vira número)
+    var reais = (c.lugares || []).filter(function (l) { return !l.demo; }).length;
+    if (reais) n.push('<b>' + reais + '</b><small>' + t.noBorai + '</small>');
+    return '<div class="numeros">' + n.map(function (x) { return '<div class="chip">' + x + '</div>'; }).join('') + '</div>';
+  }
+
+  function oQueFazer(c) {
+    var itens = (c.oQueFazer && c.oQueFazer.length) ? c.oQueFazer : (c.pontos || []).map(function (p) { return { titulo: p.nome, descricao: p.descricao, ponto: p.id, tipo: p.tipo }; });
+    if (!itens.length) return '';
+    return '<section id="o-que-fazer"><h2>' + t.fazerEm + esc(c.nome) + '</h2><p class="sub">' + t.fazerSub + '</p><div class="grade">' +
+      itens.map(function (o) {
+        var f = o.ponto ? fotoDoPonto(c, o.ponto) : null;
+        var tipo = o.tipo ? (t.tipos[o.tipo] || o.tipo) : t.passeio;
+        return '<article class="cartao surge"><div class="foto' + (f ? '' : ' sem') + '">' + (f ? '<img loading="lazy" src="' + esc(f.url) + '" alt="' + esc(f.legenda) + '">' + creditoHtml(f) : '<span class="icone">' + esc(tipo) + '</span>') + '</div>' +
+          '<div class="corpo">' + (f ? '<span class="etiqueta">' + esc(tipo) + '</span>' : '') + '<h3>' + esc(o.titulo) + '</h3><p>' + esc(o.descricao) + '</p></div></article>';
+      }).join('') + '</div></section>';
+  }
+
+  function caixaDia(inicio, modo) {
+    if (modo === 'agora') return '<div class="dia sempre"><b>' + t.agora + '</b></div>';
+    if (inicio) {
+      var d = inicio.split('-');
+      return '<div class="dia"><b>' + Number(d[2]) + '</b><small>' + t.meses[Number(d[1]) - 1] + ' ' + d[0] + '</small></div>';
+    }
+    return '<div class="dia sempre"><b>' + (modo === 'semanal' ? t.todaSemana : t.todoAno) + '</b></div>';
+  }
+
+  function agenda(c) {
+    var itens = (c.agenda || []).map(function (e) {
+      return '<article class="evento surge">' + caixaDia(e.inicio, e.agora ? 'agora' : e.recorrente) +
+        '<div>' + (e.agora ? '<span class="etiqueta verde">' + t.acontecendo + '</span> ' : '') + '<h3>' + esc(e.titulo) + '</h3>' +
+        (e.quando ? '<p><b>' + esc(e.quando) + '</b>' + (e.local ? ' · ' + esc(e.local) : '') + '</p>' : '') +
+        (e.descricao ? '<p>' + esc(e.descricao) + '</p>' : '') +
+        (e.fonte ? '<p class="fonte">' + t.fonte + ': ' + (e.link ? '<a href="' + link(e.link) + '" target="_blank" rel="noopener">' + esc(e.fonte) + '</a>' : esc(e.fonte)) + '</p>' : '') + '</div></article>';
+    });
+    var cult = ((c.cultura && c.cultura.eventos) || []).map(function (e) {
+      return '<article class="evento surge">' + caixaDia(e.inicio, null) + '<div><span class="etiqueta">' + t.culturaPublica + '</span><h3>' + esc(e.nome) + '</h3>' +
+        '<p>' + esc([e.horaInicio, e.lugar && e.lugar.nome].filter(Boolean).join(' · ')) + (e.gratuito ? ' · ' + t.gratis : '') + '</p>' +
+        (e.link ? '<p class="fonte"><a href="' + link(e.link) + '" target="_blank" rel="noopener">' + esc(e.fonte || t.maisInfo) + '</a></p>' : '') + '</div></article>';
+    });
+    var todos = itens.concat(cult);
+    if (!todos.length) return '';
+    return '<section id="agenda"><h2>' + t.agenda + '</h2><p class="sub">' + t.agendaSub + '</p><div class="agenda">' + todos.join('') + '</div></section>';
+  }
+
+  function cartaoLugar(l, motor) {
+    var foto = l.foto ? (/^\//.test(l.foto) ? motor + l.foto : l.foto) : null;
+    var etq = l.demo ? '<span class="etiqueta sol">' + t.exemplo + '</span>' : '<span class="etiqueta">' + (l.verificado ? t.verificado : t.parceiro) + '</span>';
+    // lugar de exemplo não mostra preço nem nota (seriam números inventados)
+    var est = !l.demo && l.estrelas && l.estrelas.media ? '<span class="estrela">★ ' + Number(l.estrelas.media).toLocaleString(LOCAL[idioma]) + '</span>' : '';
+    var preco = reais_(l) ? '<span>' + t.aPartir + ' <b>' + reais(l.precoAPartirDeBRL) + '</b></span>' : '';
+    return '<article class="cartao surge"><div class="foto' + (foto ? '' : ' sem') + '">' + (foto ? '<img loading="lazy" src="' + esc(foto) + '" alt="' + esc(l.nome) + '">' : '<span class="icone">' + esc(l.subtipo || l.categoria || 'Boraí') + '</span>') + '</div>' +
+      '<div class="corpo">' + etq + '<h3>' + esc(l.nome) + '</h3>' + (l.agora && !l.demo ? '<p>' + esc(l.agora) + '</p>' : '') + (preco || est ? '<div class="linha-preco">' + (preco || '<span></span>') + est + '</div>' : '') + '</div></article>';
+  }
+
+  function parceiros(c, motor) {
+    var lista = c.lugares || [];
+    if (!lista.length) return '<section id="parceiros"><h2>' + t.ondeFicar + '</h2><p class="sub">' + esc(com(t.chegando, { c: c.nome })) + '</p><div class="acoes"><a class="btn" href="/parceiro">' + t.querParceiro + '</a></div></section>';
+    var grupos = {};
+    lista.forEach(function (l) { var k = t.categorias[l.categoria] ? l.categoria : 'outros'; (grupos[k] = grupos[k] || []).push(l); });
+    var chaves = Object.keys(grupos).sort(function (a, b) { return ORDEM_CATEGORIA.indexOf(a) - ORDEM_CATEGORIA.indexOf(b); });
+    var temExemplo = lista.some(function (l) { return l.demo; });
+    return '<section id="parceiros"><h2>' + t.ondeFicar + '</h2><p class="sub">' + t.soParceiros + (temExemplo ? t.avisoExemplo : '') + '</p>' +
+      chaves.map(function (k) { return '<h3 class="grupo">' + t.categorias[k] + '</h3><div class="grade">' + grupos[k].map(function (l) { return cartaoLugar(l, motor); }).join('') + '</div>'; }).join('') +
+      '<div class="acoes"><a class="btn" href="/">' + t.planejar + '</a><a class="btn claro" href="/parceiro">' + t.souNegocio + '</a></div></section>';
+  }
+
+  function cultura(c) {
+    var l = (c.cultura && c.cultura.lugares) || [];
+    if (!l.length) return '';
+    return '<section id="cultura"><h2>' + t.culturaPublica + '</h2><p class="sub">' + t.culturaSub + '</p><div class="grade">' +
+      l.map(function (x) {
+        return '<article class="cartao surge"><div class="corpo"><span class="etiqueta">' + esc(t.tiposCultura[x.tipo] || t.cultura) + (x.gratuito ? ' · ' + t.gratis : '') + '</span><h3>' + esc(x.nome) + '</h3>' +
+          (x.endereco ? '<p>' + esc(x.endereco) + '</p>' : '') + (x.horarioTexto ? '<p>' + esc(String(x.horarioTexto).slice(0, 140)) + '</p>' : '') +
+          (x.link ? '<p><a href="' + link(x.link) + '" target="_blank" rel="noopener">' + t.siteHorarios + '</a></p>' : '') + '</div></article>';
+      }).join('') + '</div></section>';
+  }
+
+  function galeria(c) {
+    var f = c.fotos || [];
+    if (!f.length) return '';
+    return '<section id="fotos"><h2>' + t.fotosDe + esc(c.nome) + '</h2><p class="sub">' + t.fotosSub + '</p><div class="faixa" id="faixa">' +
+      f.map(function (x) {
+        return '<figure><img loading="lazy" src="' + esc(x.url) + '" alt="' + esc(x.legenda) + '"><figcaption><b>' + esc(x.legenda) + '</b>' +
+          '<a href="' + link(x.fonte) + '" target="_blank" rel="noopener">' + esc(x.autor) + '</a> · ' + (x.linkLicenca ? '<a href="' + link(x.linkLicenca) + '" target="_blank" rel="noopener">' + esc(x.licenca) + '</a>' : esc(x.licenca)) + ' · Wikimedia Commons</figcaption></figure>';
+      }).join('') + '</div></section>';
+  }
+
+  function historia(c) {
+    return '<section id="historia"><h2>' + t.historia + '</h2>' +
+      (c.historia ? '<p class="texto">' + esc(c.historia) + '</p>' : '') +
+      (c.fundacao && c.fundacao.texto ? '<p class="texto">' + esc(c.fundacao.texto) + '</p>' : '') +
+      ((c.curiosidades || []).length ? '<h3 class="grupo">' + t.sabia + '</h3><ul class="curiosidades">' + c.curiosidades.map(function (k) { return '<li class="surge">' + esc(k) + '</li>'; }).join('') + '</ul>' : '') +
+      '</section>';
+  }
+
+  function rodape(c) {
+    var fontes = (c.fontes || []).map(function (f) { return '<li><a href="' + link(f.link) + '" target="_blank" rel="noopener">' + esc(f.nome) + '</a></li>'; }).join('');
+    return '<div class="prefeitura surge"><h2>' + esc(com(t.prefeitura, { c: c.nome })) + '</h2><p>' + t.prefeituraTexto + '</p>' +
+      '<div class="acoes"><a class="btn" href="mailto:contato@appborai.com?subject=' + encodeURIComponent(t.assunto + c.nome) + '">' + t.prefeituraBtn + '</a></div></div>' +
+      '<section class="fontes"><h2>' + t.fontes + '</h2><ul>' + fontes +
+      (c.populacao && c.populacao.link ? '<li><a href="' + link(c.populacao.link) + '" target="_blank" rel="noopener">' + t.ibge + '</a></li>' : '') + '</ul>' +
+      (c.conferidoEm ? '<p>' + esc(com(t.conferido, { d: c.conferidoEm.split('-').reverse().join('/') })) + '</p>' : '') + '</section>';
+  }
+
+  function mostrarCidade(c, motor) {
+    document.title = c.nome + ' — Boraí';
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute('content', c.frase || c.resumo || '');
+    $('pagina').innerHTML = capa(c) + numeros(c) + '<main>' +
+      '<section id="sobre"><h2>' + t.porQue + '</h2><p class="texto">' + esc(c.resumo) + '</p>' + (c.convite ? '<p class="convite surge">' + esc(c.convite) + '</p>' : '') + '</section>' +
+      oQueFazer(c) + agenda(c) + parceiros(c, motor) + cultura(c) + galeria(c) + historia(c) + rodape(c) + '</main>';
+    $('menu').hidden = false;
+    vida(c);
+  }
+
+  // ---------- todas as cidades
+  function mostrarLista(lista) {
+    document.title = t.paraOnde + ' — Boraí';
+    $('pagina').innerHTML = '<div class="topo-lista"><h1>' + t.paraOnde + '</h1><p>' + t.paraOndeSub + '</p></div>' +
+      '<main class="cidades"><div class="grade lista">' + lista.map(function (c) {
+        return '<a class="cartao surge" href="/cidade/' + encodeURIComponent(c.slug) + '"><div class="foto">' + (c.capa ? '<img loading="lazy" src="' + esc(c.capa.url) + '" alt="' + esc(c.nome) + '"><span class="cred">' + t.foto + ': ' + esc(c.capa.autor) + ' · ' + esc(c.capa.licenca) + '</span>' : '<span class="icone">' + esc(c.nome) + '</span>') + '</div>' +
+          '<div class="corpo"><span class="etiqueta">' + esc(c.regiao) + '</span><h3>' + esc(c.nome) + '</h3><p>' + esc(c.frase) + '</p></div></a>';
+      }).join('') + '</div></main>';
+    vida(null);
+  }
+
+  // ---------- movimento: parallax da capa, troca de fotos na capa, entrada ao rolar, faixa que corre
+  var relogios = [];
+  function parar() { relogios.forEach(clearInterval); relogios = []; }
+  function aoRolar() { var f = $('fundoCapa'); if (f) f.style.transform = 'translateY(' + Math.min(window.scrollY, 700) * 0.3 + 'px) scale(1.08)'; }
+  if (!reduzir) window.addEventListener('scroll', aoRolar, { passive: true });
+  function vida(c) {
+    parar();
+    var surgem = document.querySelectorAll('.surge');
+    if ('IntersectionObserver' in window && !reduzir) {
+      var obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visto'); obs.unobserve(e.target); } }); }, { threshold: 0.12 });
+      surgem.forEach(function (el, i) { el.style.transitionDelay = (i % 4) * 70 + 'ms'; obs.observe(el); });
+    } else surgem.forEach(function (el) { el.classList.add('visto'); });
+    if (!c || reduzir) return;
+    // a capa troca entre as fotos dos pontos principais, com o crédito junto
+    var fundo = $('fundoCapa'), capas = [], i = 0;
+    (c.pontos || []).forEach(function (p) { var f = fotoDoPonto(c, p.id); if (f) capas.push(f); });
+    if (fundo && capas.length > 1) relogios.push(setInterval(function () {
+      i = (i + 1) % capas.length;
+      var f = capas[i], img = new Image();
+      img.onload = function () {
+        fundo.classList.add('vem');
+        setTimeout(function () {
+          fundo.style.backgroundImage = 'url("' + f.url.replace(/"/g, '%22') + '")';
+          var cr = $('creditoCapa'); if (cr) { cr.textContent = t.foto + ': ' + f.autor + ' · ' + f.licenca; cr.href = f.fonte; }
+          fundo.classList.remove('vem');
+        }, 500);
+      };
+      img.src = f.url;
+    }, 7000));
+    var faixa = $('faixa');
+    if (faixa) {
+      var parada = false;
+      ['pointerenter', 'touchstart', 'focusin'].forEach(function (ev) { faixa.addEventListener(ev, function () { parada = true; }, { passive: true }); });
+      relogios.push(setInterval(function () {
+        if (parada || faixa.getBoundingClientRect().top > innerHeight) return;
+        var fim = faixa.scrollLeft + faixa.clientWidth >= faixa.scrollWidth - 4;
+        faixa.scrollTo({ left: fim ? 0 : faixa.scrollLeft + faixa.firstChild.clientWidth + 12, behavior: 'smooth' });
+      }, 4000));
+    }
+  }
+
+  // ---------- idioma: troca sem recarregar (textos fixos daqui + textos da cidade pedidos de novo ao motor)
+  function textosFixos() {
+    document.documentElement.lang = LOCAL[idioma];
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t[el.getAttribute('data-t')]; });
+    document.querySelectorAll('[data-idioma]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-idioma') === idioma)); });
+  }
+  function erro(e) {
+    var naoAchou = e && e.naoAchou;
+    $('pagina').hidden = true;
+    $('carregando').hidden = false;
+    $('carregando').innerHTML = '<p class="aviso">' + esc(naoAchou ? t.semCidade : t.semMotor) + '</p>' +
+      '<div class="acoes"><a class="btn" href="' + (slug ? '/cidade' : '/') + '">' + (slug ? t.todas : t.conhecer) + '</a></div>';
+  }
+  var motorPronto = acharMotor();
+  function carregar() {
+    return motorPronto.then(function (motor) {
+      if (!slug) return pedir(motor, '/cidades?idioma=' + idioma).then(function (j) { mostrarLista(j.cidades || []); });
+      return pedir(motor, '/cidades/' + encodeURIComponent(slug) + '?idioma=' + idioma).then(function (c) {
+        // motor antigo, sem a lista de parceiros na página: pede a vitrine da cidade
+        if (c.lugares) return c;
+        return pedir(motor, '/lugares?cidade=' + encodeURIComponent(c.nome) + '&idioma=' + idioma).then(function (j) { c.lugares = j.lugares || []; return c; }).catch(function () { c.lugares = []; return c; });
+      }).then(function (c) { mostrarCidade(c, motor); });
+    }).then(function () {
+      $('carregando').hidden = true;
+      $('pagina').hidden = false;
+    }).catch(erro);
+  }
+  document.querySelectorAll('[data-idioma]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var novo = b.getAttribute('data-idioma');
+      if (novo === idioma) return;
+      idioma = novo; t = T[idioma];
+      try { localStorage.setItem('borai-idioma', idioma); } catch (e) {}
+      textosFixos();
+      var y = window.scrollY;
+      carregar().then(function () { window.scrollTo(0, y); });
+    });
+  });
+  textosFixos();
+  carregar();
+})();
+</script>
+</body>
+</html>

@@ -51,11 +51,6 @@
       "source": "/parceiros",
       "destination": "/parceiro",
       "permanent": false
-    },
-    {
-      "source": "/cidades",
-      "destination": "/cidade",
-      "permanent": false
     }
   ],
   "headers": [
@@ -145,7 +140,7 @@
     },
     {
       "source": "/cidade/:slug",
-      "destination": "/cidade"
+      "destination": "/cidade/index.html"
     }
   ]
 }
