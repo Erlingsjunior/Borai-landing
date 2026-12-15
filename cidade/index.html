@@ -99,6 +99,8 @@
   .evento h3 { margin:0 0 2px; font:600 17px/1.3 Poppins, sans-serif; }
   .evento p { margin:2px 0; color:var(--calmo); font-size:14.5px; }
   .evento .fonte { font-size:12px; }
+  .evento .botoes { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .evento .botoes a { font:600 13px/1 Poppins, sans-serif; padding:9px 14px; border-radius:999px; background:var(--cartao); border:1.5px solid var(--mare); color:var(--mare-funda); text-decoration:none; }
 
   /* galeria em faixa que corre sozinha */
   .faixa { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 2px 14px; scrollbar-width:thin; }
@@ -188,7 +190,7 @@
       foto: 'Foto', moradores: 'moradores', censo: 'Censo', fundacao: 'ano de fundação', quemNasce: 'quem nasce lá', noBorai: 'parceiros no Boraí',
       porQue: 'Por que ir', fazerEm: 'O que fazer em ', fazerSub: 'Os lugares que fazem a cidade valer a viagem.',
       agenda: 'Agenda', agendaSub: 'Festas, festivais e datas da cidade. Confira a data antes de ir: a programação pode mudar.',
-      agora: 'Agora', acontecendo: 'Acontecendo agora', todaSemana: 'Toda semana', todoAno: 'Todo ano', fonte: 'Fonte', culturaPublica: 'Cultura pública', gratis: 'grátis', maisInfo: 'Mais informações',
+      agora: 'Agora', acontecendo: 'Acontecendo agora', todaSemana: 'Toda semana', todoAno: 'Todo ano', fonte: 'Fonte', culturaPublica: 'Cultura pública', gratis: 'grátis', maisInfo: 'Mais informações', comoChegar: 'Como chegar', ingresso: 'Ingresso (site oficial)', show: 'Show',
       meses: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
       ondeFicar: 'Onde ficar, comer e passear', chegando: 'Ainda estamos chegando em {c}. Tem um negócio aqui? Seja um dos primeiros parceiros do Boraí.',
       soParceiros: 'Só parceiros do Boraí: lugares que atendem pelo concierge e recebem você com QR.', avisoExemplo: ' Os marcados como <b>Exemplo</b> mostram como a página vai ficar enquanto os parceiros entram.',
@@ -209,7 +211,7 @@
       foto: 'Foto', moradores: 'habitantes', censo: 'Censo', fundacao: 'año de fundación', quemNasce: 'quien nace allí', noBorai: 'socios en Boraí',
       porQue: 'Por qué ir', fazerEm: 'Qué hacer en ', fazerSub: 'Los lugares que hacen que la ciudad valga el viaje.',
       agenda: 'Agenda', agendaSub: 'Fiestas, festivales y fechas de la ciudad. Confirma la fecha antes de ir: la programación puede cambiar.',
-      agora: 'Ahora', acontecendo: 'Ocurriendo ahora', todaSemana: 'Cada semana', todoAno: 'Cada año', fonte: 'Fuente', culturaPublica: 'Cultura pública', gratis: 'gratis', maisInfo: 'Más información',
+      agora: 'Ahora', acontecendo: 'Ocurriendo ahora', todaSemana: 'Cada semana', todoAno: 'Cada año', fonte: 'Fuente', culturaPublica: 'Cultura pública', gratis: 'gratis', maisInfo: 'Más información', comoChegar: 'Cómo llegar', ingresso: 'Entradas (sitio oficial)', show: 'Show',
       meses: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
       ondeFicar: 'Dónde dormir, comer y pasear', chegando: 'Todavía estamos llegando a {c}. ¿Tienes un negocio aquí? Sé uno de los primeros socios de Boraí.',
       soParceiros: 'Solo socios de Boraí: lugares que atienden por el concierge y te reciben con QR.', avisoExemplo: ' Los marcados como <b>Ejemplo</b> muestran cómo quedará la página mientras llegan los socios.',
@@ -230,7 +232,7 @@
       foto: 'Photo', moradores: 'residents', censo: 'Census', fundacao: 'year founded', quemNasce: 'people from here', noBorai: 'partners on Boraí',
       porQue: 'Why go', fazerEm: 'Things to do in ', fazerSub: 'The places that make the town worth the trip.',
       agenda: 'Events', agendaSub: 'Festivals, celebrations and dates in town. Check the date before you go: plans can change.',
-      agora: 'Now', acontecendo: 'Happening now', todaSemana: 'Every week', todoAno: 'Every year', fonte: 'Source', culturaPublica: 'Public culture', gratis: 'free', maisInfo: 'More info',
+      agora: 'Now', acontecendo: 'Happening now', todaSemana: 'Every week', todoAno: 'Every year', fonte: 'Source', culturaPublica: 'Public culture', gratis: 'free', maisInfo: 'More info', comoChegar: 'Directions', ingresso: 'Tickets (official site)', show: 'Concert',
       meses: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
       ondeFicar: 'Where to stay, eat and go', chegando: 'We are still arriving in {c}. Do you run a business here? Be one of the first Boraí partners.',
       soParceiros: 'Boraí partners only: places that answer through the concierge and welcome you with a QR code.', avisoExemplo: ' Cards marked <b>Example</b> show how the page will look while partners join.',
@@ -377,6 +379,22 @@
         (e.descricao ? '<p>' + esc(e.descricao) + '</p>' : '') +
         (MOSTRAR_FONTES && e.fonte ? '<p class="fonte">' + t.fonte + ': ' + (e.link ? '<a href="' + link(e.link) + '" target="_blank" rel="noopener">' + esc(e.fonte) + '</a>' : esc(e.fonte)) + '</p>' : (e.link ? '<p class="fonte"><a href="' + link(e.link) + '" target="_blank" rel="noopener">' + t.maisInfo + '</a></p>' : '')) + '</div></article>';
     });
+    // agenda cultural e de shows (motor: cultura.agenda = { hoje, semana }); a frase vem pronta do motor e é mostrada como veio
+    var ag = (c.cultura && c.cultura.agenda) || {};
+    var vistos = {};
+    var daAgenda = (ag.hoje || []).concat(ag.semana || []).filter(function (e) { if (!e || vistos[e.id]) return false; vistos[e.id] = 1; return true; });
+    if (daAgenda.length) {
+      var cultAg = daAgenda.map(function (e) {
+        var la = Number(e.lat), lo = Number(e.lng), mapa = e.lat != null && e.lng != null && isFinite(la) && isFinite(lo) ? 'https://www.google.com/maps/dir/?api=1&amp;destination=' + la + ',' + lo : null;
+        return '<article class="evento surge">' + caixaDia(e.dia, e.emAndamento ? 'agora' : null) + '<div><span class="etiqueta">' + (e.tipoEvento === 'show' ? t.show : t.culturaPublica) + '</span><h3>' + esc(e.nome) + '</h3>' +
+          (e.frase ? '<p>' + esc(e.frase) + '</p>' : '') +
+          '<div class="botoes">' + (mapa ? '<a href="' + mapa + '" target="_blank" rel="noopener">' + t.comoChegar + '</a>' : '') +
+          (e.ingresso ? '<a href="' + link(e.ingresso) + '" target="_blank" rel="noopener">' + t.ingresso + '</a>' : '') +
+          (e.link ? '<a href="' + link(e.link) + '" target="_blank" rel="noopener">' + t.maisInfo + '</a>' : '') + '</div></div></article>';
+      });
+      var juntos = itens.concat(cultAg);
+      return '<section id="agenda"><h2>' + t.agenda + '</h2><p class="sub">' + t.agendaSub + '</p><div class="agenda">' + juntos.join('') + '</div></section>';
+    }
     var cult = ((c.cultura && c.cultura.eventos) || []).map(function (e) {
       return '<article class="evento surge">' + caixaDia(e.inicio, null) + '<div><span class="etiqueta">' + t.culturaPublica + '</span><h3>' + esc(e.nome) + '</h3>' +
         '<p>' + esc([e.horaInicio, e.lugar && e.lugar.nome].filter(Boolean).join(' · ')) + (e.gratuito ? ' · ' + t.gratis : '') + '</p>' +
