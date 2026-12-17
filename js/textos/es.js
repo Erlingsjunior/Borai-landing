@@ -175,8 +175,8 @@ window.BORAI_TEXTOS.es = {
   'res.f3': 'Y ahora, ¿adónde vamos?',
   'res.f4': 'Tu concierge personal. En el bolsillo, en cualquier ciudad.',
   'res.f5': 'Viajar es llegar y ya saber adónde ir.',
-  'chat.planoCidade': 'Tu plan en Ubatuba', 'chat.tipo1': 'Cocina caiçara · Ubatuba', 'chat.tipo2': 'Escuela de surf · Ubatuba',
-  'cv.ele1': 'Con mucho gusto. Permítame sugerirles tres mesas para esta noche:', 'cv.desde': 'desde', 'cv.pp': '/persona', 'cv.porQue': 'Por qué encaja', 'cv.dentro': 'Cómo es por dentro', 'cv.escolher': 'Elegir', 'cv.m1': 'Mesa en la terraza libre a las 19:30 · Pies en la arena · Mariscos', 'cv.m2': 'El pescado del día acaba de llegar · Pies en la arena · Mariscos', 'cv.lado': 'Pescado del día, pirão de verdad y mesas en la arena.', 'cv.eu2': 'Nos quedamos con Cozinha Caiçara Água Fria.', 'cv.ele2': 'Una elección impecable. Para el surf, les aparté la clase de las 7 h en Escola de Surf Juçara do Morro: en dos horas estarán de pie. Este es el plan:', 'cv.ele3': 'Todo reservado. Los QR de llegada ya están en Reservas, y el mar prometió colaborar.', 'cv.verOpcao': 'Ver opción', 'cv.escolhido': 'Elegido ✓',
+  'chat.planoCidade': 'Tu plan en Ubatuba', 'chat.tipo1': 'Cocina caiçara · Ubatuba', 'chat.tipo2': 'Clases de surf · Ubatuba',
+  'cv.ele1': 'Con mucho gusto. Permítame sugerirles tres mesas para esta noche:', 'cv.desde': 'desde', 'cv.pp': '/persona', 'cv.porQue': 'Por qué encaja', 'cv.dentro': 'Cómo es por dentro', 'cv.escolher': 'Elegir', 'cv.m1': 'Mesa en la terraza libre a las 19:30 · Pies en la arena · Mariscos', 'cv.m2': 'El pescado del día acaba de llegar · Pies en la arena · Mariscos', 'cv.lado': 'Pescado del día, pirão de verdad y mesas en la arena.', 'cv.eu2': 'Nos quedamos con Cozinha Caiçara Água Fria.', 'cv.ele2': 'Una elección impecable. Para el surf, les aparté la clase de las 7 h en Aula de Surf Juçara do Morro: en dos horas estarán de pie. Este es el plan:', 'cv.ele3': 'Todo reservado. Los QR de llegada ya están en Reservas, y el mar prometió colaborar.', 'cv.verOpcao': 'Ver opción', 'cv.escolhido': 'Elegido ✓',
   'fx.rotulo': 'Cómo funciona Boraí',
   'fx.titulo': 'Pides una vez. <em class="grifo" style="--g:0">Él habla con todos los lugares.</em>',
   'fx.texto': 'En segundos, el concierge hace lo que llevaría días de llamadas: para ti y para quien te recibe.',
@@ -476,7 +476,7 @@ window.BORAI_TEXTOS.es = {
   'pa.avQr': 'visita comprobada con código QR',
   'pc.t1': 'Posada',
   'pc.t2': 'Restaurante',
-  'pc.t3': 'Escuela de surf',
+  'pc.t3': 'Clases de surf',
   'pc.t4': 'Spa',
   'pc.t5': 'Paseo',
   'pc.t6': 'Cabaña',
@@ -696,6 +696,11 @@ window.BORAI_TEXTOS.es = {
   'nov.cR': "Cultura",
   'selo.anel': "GRATIS PARA TODOS QUIENES LO USAN • BORAÍ •",
   'selo.gr': "GRATIS",
+  'cid.rotulo': "Ciudades",
+  'cid.titulo': "Empieza por la ciudad que quieres conocer.",
+  'cid.texto': "Cada ciudad tiene su página: qué hacer, la agenda cultural de la semana, dónde dormir y dónde comer, con fotos y un poco de historia.",
+  'cid.btn': "Ver todas las ciudades",
+  'cid.rod': "Ciudades",
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
 

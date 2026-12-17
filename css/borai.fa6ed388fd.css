@@ -1970,3 +1970,10 @@ html.calmo .pagar .qr-anim:after{animation:none;top:50%}
 .ns-dedo2 i,.ns-dedo2::before{left:-22px;top:-22px;width:44px;height:44px}
 .ns-dedo2 i{background:rgba(255,255,255,.35);border:3px solid #fff;box-shadow:0 0 0 3px rgba(8,86,110,.55),0 6px 14px rgba(0,0,0,.3)}
 .ns-dedo2::before{border:3px solid #fff;box-shadow:0 0 0 2px rgba(8,86,110,.4)}
+/* Cidades: atalho para as páginas /cidade */
+.cidades-sec .cid-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:980px;margin:34px auto 0}
+.cidades-sec .cid-chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--cartao);border:var(--borda);color:var(--mare-funda);font-weight:600;font-size:15px;text-decoration:none;transition:background .2s,color .2s,transform .2s}
+.cidades-sec .cid-chips a:hover{background:var(--mare);color:#fff;transform:translateY(-2px)}
+.cidades-sec .cid-acao{display:flex;justify-content:center;margin-top:30px}
+@media (max-width:600px){.cidades-sec .cid-chips{gap:8px}.cidades-sec .cid-chips a{min-height:40px;padding:0 14px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.cidades-sec .cid-chips a{transition:none}.cidades-sec .cid-chips a:hover{transform:none}}
