@@ -701,6 +701,7 @@ window.BORAI_TEXTOS.es = {
   'cid.texto': "Cada ciudad tiene su página: qué hacer, la agenda cultural de la semana, dónde dormir y dónde comer, con fotos y un poco de historia.",
   'cid.btn': "Ver todas las ciudades",
   'cid.rod': "Ciudades",
+  'hero.celAria': "Pantallas de la aplicación Boraí",
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
 

@@ -701,6 +701,7 @@ window.BORAI_TEXTOS.en = {
   'cid.texto': "Every city has its own page: things to do, this week’s cultural agenda, where to stay and where to eat, with photos and a bit of history.",
   'cid.btn': "See all cities",
   'cid.rod': "Cities",
+  'hero.celAria': "Screens of the Boraí app",
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
 
