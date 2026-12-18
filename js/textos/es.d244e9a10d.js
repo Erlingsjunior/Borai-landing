@@ -710,6 +710,13 @@ window.BORAI_TEXTOS.es = {
   'blog.ctaD': "Conoce el conserje de Boraí o pon tu negocio en él.",
   'blog.ctaB1': "Conocer Boraí",
   'blog.todas': "Ver todas las notas",
+  'blog.an1T': "El fin de semana entero, armado en segundos.",
+  'blog.an1D': "Cuenta lo que quieres vivir y el conserje arma dónde alojarte, dónde comer y qué hacer. Gratis para quien viaja.",
+  'blog.an2T': "¿Llegaste? Muestra el QR y listo.",
+  'blog.an2D': "Cada reserva se convierte en un código QR en la app. En la puerta, un toque y la visita queda comprobada.",
+  'blog.anB': "App muy pronto",
+  'blog.faixaT': "¿Te dieron ganas? El conserje arma el viaje.",
+  'blog.faixaD': "Dónde alojarte, dónde comer y qué hacer, con horario, precio y el camino listo. Todo en tu agenda, con un QR para cada reserva.",
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
 

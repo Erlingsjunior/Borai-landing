@@ -710,6 +710,13 @@ window.BORAI_TEXTOS.en = {
   'blog.ctaD': "Meet the Boraí concierge or put your business on it.",
   'blog.ctaB1': "Discover Boraí",
   'blog.todas': "See all stories",
+  'blog.an1T': "The whole weekend, planned in seconds.",
+  'blog.an1D': "Tell it what you want to experience and the concierge plans where to stay, where to eat and what to do. Free for travelers.",
+  'blog.an2T': "Arrived? Show the QR and you're in.",
+  'blog.an2D': "Every booking becomes a QR code in the app. At the door, one tap and the visit is verified.",
+  'blog.anB': "App coming soon",
+  'blog.faixaT': "Feeling inspired? The concierge plans the trip.",
+  'blog.faixaD': "Where to stay, where to eat and what to do, with times, prices and directions ready. All in your calendar, with a QR for every booking.",
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
 

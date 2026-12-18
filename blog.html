@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/borai.e2d165cae2.css">
+<link rel="stylesheet" href="/css/borai.645080e9fc.css">
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -57,7 +57,7 @@
       <p data-t="blog.texto">Experiências de viagem, pousadas e restaurantes, contadas de perto. E os bastidores de como o Boraí nasceu.</p>
     </header>
     <a class="bl-cartao destaque sobe" href="/blog/concierge-que-so-cobra-quando-o-viajante-chega">
-      <span class="bl-cartao-img"><img src="/assets/blog/concierge-capa.webp" alt="" width="1400" height="788" loading="eager" decoding="async"></span>
+      <span class="bl-cartao-img"><img data-paralaxe="0.08" src="/assets/blog/concierge-capa.webp" alt="" width="1400" height="788" loading="eager" decoding="async"></span>
       <span class="bl-cartao-txt" data-lang="pt" lang="pt-BR">
         <span class="bl-cat">Bastidores</span>
         <span class="bl-cartao-t">O concierge que só cobra quando o viajante chega</span>
@@ -80,6 +80,10 @@
         <span class="bl-ler">Leer la nota <span aria-hidden="true">→</span></span>
       </span>
     </a>
+    <section class="bl-faixa sobe" aria-label="Boraí">
+      <div class="bl-faixa-txt"><span class="bl-an-selo">Boraí app</span><h2 data-t="blog.faixaT">Leu e deu vontade? O concierge monta a viagem.</h2><p data-t="blog.faixaD">Onde ficar, onde comer e o que fazer, com horário, preço e o caminho pronto. Tudo na sua agenda, com um QR para cada reserva.</p><a class="btn btn-mare" href="/#baixar" data-t="blog.anB">App em breve</a></div>
+      <div class="bl-faixa-cels" aria-hidden="true"><img src="/assets/app/h1-inicio-0133.webp" alt="" width="540" height="1170" loading="lazy" data-paralaxe="0.1"><img src="/assets/app/h2-plano-0133.webp" alt="" width="540" height="1170" loading="lazy" data-paralaxe="-0.06"><img src="/assets/app/h4-qr-0133.webp" alt="" width="540" height="1170" loading="lazy" data-paralaxe="0.14"></div>
+    </section>
   </div>
 </main>
 
@@ -99,8 +103,22 @@
   new MutationObserver(p).observe(h, { attributes: true, attributeFilter: ['data-idioma'] }); p();
 })();
 </script>
-<script src="/js/textos/en.be44744979.js"></script>
-<script src="/js/textos/es.fea374aefa.js"></script>
-<script src="/js/borai.4eccd19059.js"></script>
+<script>
+/* parallax leve: [data-paralaxe] anda mais devagar (ou ao contrário) que a página. No modo calmo, tudo fica parado. */
+(function () {
+  if (document.documentElement.classList.contains('calmo')) return;
+  var els = [].slice.call(document.querySelectorAll('[data-paralaxe]')), pedido = false;
+  function mover() {
+    pedido = false; var vh = innerHeight;
+    els.forEach(function (e) { var r = e.parentNode.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return;
+      e.style.translate = '0 ' + ((r.top + r.height / 2 - vh / 2) * -parseFloat(e.getAttribute('data-paralaxe'))).toFixed(1) + 'px'; });
+  }
+  addEventListener('scroll', function () { if (!pedido) { pedido = true; requestAnimationFrame(mover); } }, { passive: true });
+  addEventListener('resize', mover); mover();
+})();
+</script>
+<script src="/js/textos/en.91497aafeb.js"></script>
+<script src="/js/textos/es.d244e9a10d.js"></script>
+<script src="/js/borai.7ba285c9c5.js"></script>
 </body>
 </html>

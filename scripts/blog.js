@@ -32,6 +32,15 @@ const T = {
   lang: { pt: 'pt-BR', en: 'en', es: 'es' }
 };
 const IDIOMAS = ['pt', 'en', 'es'];
+/* anúncios discretos do app, com telas reais da 0.1.33 (o download ainda é "em breve") */
+const anuncio = (img, k, t, d) => `<aside class="bl-anuncio sobe" aria-label="Boraí">
+  <span class="bl-an-cel"><img src="/assets/app/${img}" alt="" width="540" height="1170" loading="lazy" decoding="async" data-paralaxe="-0.06"></span>
+  <span class="bl-an-txt"><span class="bl-an-selo">Boraí app</span><b data-t="blog.${k}T">${t}</b><span data-t="blog.${k}D">${d}</span><a class="bl-an-btn" href="/#baixar" data-t="blog.anB">App em breve</a></span>
+</aside>`;
+const ANUNCIO = {
+  plano: anuncio('h2-plano-0133.webp', 'an1', 'O fim de semana inteiro, montado em segundos.', 'Conte o que você quer viver e o concierge monta onde ficar, onde comer e o que fazer. Grátis para quem viaja.'),
+  qr: anuncio('h4-qr-0133.webp', 'an2', 'Chegou? Mostre o QR e pronto.', 'Cada reserva vira um QR Code no app. Na porta do lugar, um toque e a visita está comprovada.')
+};
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
 function data(iso, l) {
@@ -60,6 +69,9 @@ function ler(slug, l) {
     corpo.push(`<p>${inline(t)}</p>`);
   }
   fechaLista();
+  const h2 = corpo.map((c, i) => c.startsWith('<h2>') ? i : -1).filter(i => i >= 0);
+  if (h2.length >= 4) corpo.splice(h2[h2.length - 1], 0, ANUNCIO.qr);
+  if (h2.length >= 2) corpo.splice(h2[1], 0, ANUNCIO.plano);
   return { titulo, fina, corpo: corpo.join('\n'), minutos: Math.max(1, Math.round(palavras / 220)) };
 }
 
@@ -132,6 +144,20 @@ const RODAPE = (titulos) => `
   new MutationObserver(p).observe(h, { attributes: true, attributeFilter: ['data-idioma'] }); p();
 })();
 </script>
+<script>
+/* parallax leve: [data-paralaxe] anda mais devagar (ou ao contrário) que a página. No modo calmo, tudo fica parado. */
+(function () {
+  if (document.documentElement.classList.contains('calmo')) return;
+  var els = [].slice.call(document.querySelectorAll('[data-paralaxe]')), pedido = false;
+  function mover() {
+    pedido = false; var vh = innerHeight;
+    els.forEach(function (e) { var r = e.parentNode.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return;
+      e.style.translate = '0 ' + ((r.top + r.height / 2 - vh / 2) * -parseFloat(e.getAttribute('data-paralaxe'))).toFixed(1) + 'px'; });
+  }
+  addEventListener('scroll', function () { if (!pedido) { pedido = true; requestAnimationFrame(mover); } }, { passive: true });
+  addEventListener('resize', mover); mover();
+})();
+</script>
 <script src="/js/textos/en.js"></script>
 <script src="/js/textos/es.js"></script>
 <script src="/js/borai.js"></script>
@@ -150,7 +176,7 @@ for (const { m, t } of textos) {
   h += `<div class="bl-progresso" aria-hidden="true"><i></i></div>
 <main class="bl-materia">
   <section class="bl-capa">
-    <img class="bl-capa-img" src="${m.capa}" alt="" width="1400" height="788" fetchpriority="high" decoding="async">
+    <img class="bl-capa-img" data-paralaxe="0.22" src="${m.capa}" alt="" width="1400" height="788" fetchpriority="high" decoding="async">
     <div class="caixa bl-capa-txt">
 ${IDIOMAS.map(l => `      <div data-lang="${l}" lang="${T.lang[l]}">
         <a class="bl-volta" href="/blog">← Blog</a>
@@ -199,7 +225,7 @@ ${t[l].corpo}
       <p data-t="blog.texto">Experiências de viagem, pousadas e restaurantes, contadas de perto. E os bastidores de como o Boraí nasceu.</p>
     </header>
 ${textos.map(({ m, t }, i) => `    <a class="bl-cartao${i === 0 ? ' destaque' : ''} sobe" href="/blog/${m.slug}">
-      <span class="bl-cartao-img"><img src="${m.capa}" alt="" width="1400" height="788" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async"></span>
+      <span class="bl-cartao-img"><img data-paralaxe="0.08" src="${m.capa}" alt="" width="1400" height="788" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async"></span>
 ${IDIOMAS.map(l => `      <span class="bl-cartao-txt" data-lang="${l}" lang="${T.lang[l]}">
         <span class="bl-cat">${esc(m.categoria[l])}</span>
         <span class="bl-cartao-t">${inline(t[l].titulo)}</span>
@@ -208,6 +234,10 @@ ${IDIOMAS.map(l => `      <span class="bl-cartao-txt" data-lang="${l}" lang="${T
         <span class="bl-ler">${T.ler[l]} <span aria-hidden="true">→</span></span>
       </span>`).join('\n')}
     </a>`).join('\n')}
+    <section class="bl-faixa sobe" aria-label="Boraí">
+      <div class="bl-faixa-txt"><span class="bl-an-selo">Boraí app</span><h2 data-t="blog.faixaT">Leu e deu vontade? O concierge monta a viagem.</h2><p data-t="blog.faixaD">Onde ficar, onde comer e o que fazer, com horário, preço e o caminho pronto. Tudo na sua agenda, com um QR para cada reserva.</p><a class="btn btn-mare" href="/#baixar" data-t="blog.anB">App em breve</a></div>
+      <div class="bl-faixa-cels" aria-hidden="true"><img src="/assets/app/h1-inicio-0133.webp" alt="" width="540" height="1170" loading="lazy" data-paralaxe="0.1"><img src="/assets/app/h2-plano-0133.webp" alt="" width="540" height="1170" loading="lazy" data-paralaxe="-0.06"><img src="/assets/app/h4-qr-0133.webp" alt="" width="540" height="1170" loading="lazy" data-paralaxe="0.14"></div>
+    </section>
   </div>
 </main>
 `;
