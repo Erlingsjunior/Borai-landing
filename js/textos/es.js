@@ -702,6 +702,14 @@ window.BORAI_TEXTOS.es = {
   'cid.btn': "Ver todas las ciudades",
   'cid.rod': "Ciudades",
   'hero.celAria': "Pantallas de la aplicación Boraí",
+  'blog.nav': "Blog",
+  'blog.rotulo': "Blog de Boraí",
+  'blog.titulo': "Historias de quien viaja y de quien recibe.",
+  'blog.texto': "Experiencias de viaje, posadas y restaurantes, contadas de cerca. Y la historia de cómo nació Boraí.",
+  'blog.ctaT': "¿Ya decidiste qué vas a vivir hoy?",
+  'blog.ctaD': "Conoce el conserje de Boraí o pon tu negocio en él.",
+  'blog.ctaB1': "Conocer Boraí",
+  'blog.todas': "Ver todas las notas",
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
 

@@ -9,7 +9,8 @@ const path = require('path');
 const crypto = require('crypto');
 const RAIZ = path.join(__dirname, '..');
 const ARQUIVOS = ['css/borai.css', 'js/borai.js', 'js/textos/en.js', 'js/textos/es.js'];
-const PAGINAS = fs.readdirSync(RAIZ).filter(f => f.endsWith('.html'));
+const PAGINAS = fs.readdirSync(RAIZ).filter(f => f.endsWith('.html'))
+  .concat(fs.existsSync(path.join(RAIZ, 'blog')) ? fs.readdirSync(path.join(RAIZ, 'blog')).filter(f => f.endsWith('.html')).map(f => 'blog/' + f) : []);
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const novos = {};
 for (const rel of ARQUIVOS) {

@@ -702,6 +702,14 @@ window.BORAI_TEXTOS.en = {
   'cid.btn': "See all cities",
   'cid.rod': "Cities",
   'hero.celAria': "Screens of the Boraí app",
+  'blog.nav': "Blog",
+  'blog.rotulo': "Boraí Blog",
+  'blog.titulo': "Stories from those who travel and those who host.",
+  'blog.texto': "Travel experiences, inns and restaurants, told up close. And the story of how Boraí was born.",
+  'blog.ctaT': "Have you decided what you're going to live today?",
+  'blog.ctaD': "Meet the Boraí concierge or put your business on it.",
+  'blog.ctaB1': "Discover Boraí",
+  'blog.todas': "See all stories",
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
 
