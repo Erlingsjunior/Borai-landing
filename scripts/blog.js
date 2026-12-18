@@ -28,7 +28,7 @@ for (const slug of fs.readdirSync(FONTES)) {
   const mj = path.join(FONTES, slug, 'meta.json');
   if (!fs.existsSync(mj) || MATERIAS.some(m => m.slug === slug)) continue;
   const j = JSON.parse(fs.readFileSync(mj, 'utf8'));
-  MATERIAS.push({ slug, data: j.data || '2026-12-18', ordem: j.ordem || 50, capa: '/assets/blog/' + slug + '-capa.webp', capaAlt: j.capa.alt, partilha: '/assets/blog/' + slug + '-partilha.jpg', categoria: j.categoria, autor: j.autor || 'Boraí', credito: j.capa.autor ? j.capa : null, cartao: j.cartao ? '/assets/blog/' + slug + '-cartao.webp' : '', cartaoPos: j.cartaoPos || '' });
+  MATERIAS.push({ slug, data: j.data || '2026-12-18', ordem: j.ordem || 50, capa: '/assets/blog/' + slug + '-capa.webp', capaAlt: j.capa.alt, partilha: '/assets/blog/' + slug + '-partilha.jpg', categoria: j.categoria, autor: j.autor || 'Boraí', credito: j.capa.autor ? j.capa : null, cartao: j.cartao ? '/assets/blog/' + slug + '-cartao.webp' : '', cartaoPos: j.cartaoPos || '', galeria: j.galeria || [] });
 }
 MATERIAS.sort((a, b) => a.ordem - b.ordem);
 const FOTO = { pt: 'Foto', en: 'Photo', es: 'Foto' };
@@ -204,7 +204,10 @@ ${IDIOMAS.map(l => `    <div data-lang="${l}" lang="${T.lang[l]}">
 ${t[l].corpo}
     </div>`).join('\n')}
   </article>
-  <aside class="bl-fim caixa">
+${m.galeria && m.galeria.length ? `  <section class="bl-galeria caixa" aria-label="Fotos">
+${m.galeria.map((g, i) => `    <figure class="bl-gal-item${i === 0 && m.galeria.length % 2 === 1 ? ' grande' : ''}"><img src="/assets/blog/${m.slug}-g${i + 1}.webp" alt="${esc(g.alt.pt)}" loading="lazy" decoding="async" data-alt-en="${esc(g.alt.en)}" data-alt-es="${esc(g.alt.es)}"><figcaption>${IDIOMAS.map(l => `<span data-lang="${l}">${esc(g.legenda ? g.legenda[l] : '')}</span>`).join('')}<a href="${esc(g.fonte)}" rel="noopener license" target="_blank">${esc(g.autor)} · ${esc(g.licenca)}</a></figcaption></figure>`).join('\n')}
+  </section>
+` : ''}  <aside class="bl-fim caixa">
     <div class="bl-fim-cartao">
       <img src="/assets/marca/borai-icone.svg" alt="" width="56" height="56">
       <div>

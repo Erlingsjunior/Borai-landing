@@ -30,6 +30,15 @@ Perto dali está a Capela Nossa Senhora das Graças, construída em 1918 e consi
 
 A cidade também inspirou artistas. A valsa Tardes em Lindóia, de Zequinha de Abreu, é uma das lembranças desse tempo em que a estância recebia visitantes de todo o país.
 
+
+## O lago da praça e a Dança das Águas
+
+No meio da Praça Adhemar de Barros há um lago que é, há muito tempo, o centro das atenções. De dia, ele é cenário de caminhadas pelas margens, com pontes metálicas que cruzam a água. E é sobre essa água que fica a fonte luminosa e sonora que a cidade conhece há anos.
+
+Em 2026, esse lago ganhou uma atração nova. A prefeitura instalou ali uma estrutura flutuante batizada de Dança das Águas, com 119 jatos de água, refletores e um sistema de som integrado à fonte. A tecnologia sincroniza os jatos com a luz e a música, e o resultado são coreografias em que a água sobe e desce em alturas e ritmos diferentes, como se dançasse. A estreia aconteceu no fim de novembro, na abertura do Natal Mágico da cidade.
+
+O espetáculo acontece à noite, em datas definidas pela programação da cidade. Antes de ir, confira o calendário divulgado pela prefeitura. E chegue um pouco antes: o melhor lugar é na beira do lago, com a serra escura ao fundo e o reflexo das luzes na água.
+
 ## Mirantes para ver a serra de cima
 
 Para quem gosta de paisagem, Águas de Lindóia tem dois pontos altos, no sentido literal.

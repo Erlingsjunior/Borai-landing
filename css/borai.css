@@ -2147,3 +2147,10 @@ html.calmo .cid-nome.troca,html.calmo .cid-modal[open]{animation:none}
 .bl-cred{position:absolute;right:18px;bottom:14px;z-index:1;font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.86);text-decoration:none;max-width:60%;text-align:right}
 .bl-cred:hover{color:#fff;text-decoration:underline}
 @media (max-width:700px){.bl-cred{right:14px;bottom:10px;max-width:80%;font-size:12px}.bl-capa-txt{padding-bottom:44px}}
+.bl-galeria{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:8px auto 56px;max-width:980px}
+.bl-gal-item{margin:0;display:flex;flex-direction:column;gap:8px}
+.bl-gal-item img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
+.bl-gal-item.grande{grid-column:1/-1}.bl-gal-item.grande img{aspect-ratio:16/9}
+.bl-gal-item figcaption{font-size:14px;line-height:1.45;color:#3A4045;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between}
+.bl-gal-item figcaption a{color:#5A6066;font-size:12.5px;text-decoration:none}.bl-gal-item figcaption a:hover{text-decoration:underline}
+@media (max-width:700px){.bl-galeria{grid-template-columns:1fr;gap:18px}}

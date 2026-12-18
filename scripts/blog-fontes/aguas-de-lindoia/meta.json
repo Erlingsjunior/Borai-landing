@@ -15,5 +15,22 @@
    "en": "The half-timbered entrance gate of Águas de Lindóia, lit up at dusk",
    "es": "Pórtico de entrada de Águas de Lindóia, con torres de estilo entramado, iluminado al anochecer"
   }
- }
+ },
+ "galeria": [
+  {
+   "autor": "Leandro Maranghetti Lourenço",
+   "licenca": "CC BY 3.0",
+   "fonte": "https://commons.wikimedia.org/wiki/File:Aguas_de_Lindoia_Lago2.JPG",
+   "alt": {
+    "pt": "O lago no centro de Águas de Lindóia à noite, com os prédios iluminados refletidos na água e o Cristo aceso no alto do morro",
+    "en": "The lake in the center of Águas de Lindóia at night, with lit-up buildings reflected in the water and the Cristo glowing on the hilltop",
+    "es": "El lago en el centro de Águas de Lindóia de noche, con los edificios iluminados reflejados en el agua y el Cristo encendido en lo alto del cerro"
+   },
+   "legenda": {
+    "pt": "O lago no centro de Águas de Lindóia à noite, com os prédios iluminados refletidos na água e o Cristo aceso no alto do morro",
+    "en": "The lake in the center of Águas de Lindóia at night, with lit-up buildings reflected in the water and the Cristo glowing on the hilltop",
+    "es": "El lago en el centro de Águas de Lindóia de noche, con los edificios iluminados reflejados en el agua y el Cristo encendido en lo alto del cerro"
+   }
+  }
+ ]
 }

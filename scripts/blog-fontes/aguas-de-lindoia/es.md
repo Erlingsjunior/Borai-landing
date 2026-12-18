@@ -30,6 +30,15 @@ Cerca está la Capela Nossa Senhora das Graças, construida en 1918 y considerad
 
 La ciudad también inspiró a artistas. El vals Tardes em Lindóia, de Zequinha de Abreu, es uno de los recuerdos de la época en que el balneario recibía visitantes de todo el país.
 
+
+## El lago de la plaza y la Dança das Águas
+
+En medio de la Praça Adhemar de Barros hay un lago que desde hace mucho es el centro de atención. De día es escenario de caminatas por la orilla, con puentes metálicos que cruzan el agua. Y es sobre esa agua donde está la fuente luminosa y sonora que la ciudad conoce desde hace años.
+
+En 2026, el lago sumó una atracción nueva. La municipalidad instaló allí una estructura flotante llamada Dança das Águas, con 119 chorros de agua, reflectores y un sistema de sonido integrado a la fuente. La tecnología sincroniza los chorros con la luz y la música, y el resultado son coreografías en las que el agua sube y baja a distintas alturas y ritmos, como si bailara. El estreno fue a fines de noviembre, en la apertura del Natal Mágico, la celebración navideña de la ciudad.
+
+El espectáculo se presenta de noche, en fechas definidas por la programación de la ciudad. Antes de ir, consulta el calendario que publica la municipalidad. Y llega un poco antes: el mejor lugar es a orillas del lago, con la sierra oscura de fondo y el reflejo de las luces en el agua.
+
 ## Miradores para ver la sierra desde arriba
 
 Para quien disfruta del paisaje, Águas de Lindóia tiene dos puntos altos, en sentido literal.

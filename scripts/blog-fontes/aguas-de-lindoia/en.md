@@ -30,6 +30,15 @@ Nearby is the Capela Nossa Senhora das Graças, built in 1918 and considered par
 
 The town has also inspired artists. The waltz Tardes em Lindóia, by Zequinha de Abreu, is one of the keepsakes of the days when the spa welcomed visitors from all over the country.
 
+
+## The lake in the square and the Dança das Águas
+
+At the heart of the Praça Adhemar de Barros lies a lake that has long been the center of attention. By day it is a setting for strolls along the shore, with metal bridges crossing the water. And it is on this water that the town's long-familiar light-and-sound fountain plays.
+
+In 2026, the lake gained a new attraction. The city installed a floating structure there called the Dança das Águas, with 119 water jets, floodlights and a sound system built into the fountain. The technology synchronizes the jets with light and music, creating choreographies in which the water rises and falls at different heights and rhythms, as if it were dancing. It premiered in late November, at the opening of the town's Natal Mágico Christmas celebration.
+
+The show takes place at night, on dates set by the town's events calendar. Before you go, check the schedule published by the city hall. And arrive a little early: the best spot is right by the lake, with the dark hills behind it and the lights reflected in the water.
+
 ## Viewpoints to see the mountains from above
 
 For lovers of scenery, Águas de Lindóia has two high points, quite literally.

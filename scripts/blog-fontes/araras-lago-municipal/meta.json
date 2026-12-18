@@ -15,5 +15,67 @@
    "en": "Sunset reflected on the water of the Lago Municipal in Araras, framed by tree branches",
    "es": "Atardecer reflejado en el agua del Lago Municipal de Araras, enmarcado por ramas de árbol"
   }
- }
+ },
+ "galeria": [
+  {
+   "autor": "Julio Cesar Paganotti",
+   "licenca": "CC BY-SA 3.0",
+   "fonte": "https://commons.wikimedia.org/wiki/File:Lago_Municipal_-_Parque_Dr._F%C3%A1bio_da_Silva_Prado.JPG",
+   "alt": {
+    "pt": "Vista ampla do Lago Municipal de Araras num dia de céu azul, com árvore florida na margem",
+    "en": "Wide view of Araras Municipal Lake on a clear blue day, with a flowering tree on the shore",
+    "es": "Vista amplia del Lago Municipal de Araras en un día de cielo azul, con un árbol florido en la orilla"
+   },
+   "legenda": {
+    "pt": "Vista ampla do Lago Municipal de Araras num dia de céu azul, com árvore florida na margem",
+    "en": "Wide view of Araras Municipal Lake on a clear blue day, with a flowering tree on the shore",
+    "es": "Vista amplia del Lago Municipal de Araras en un día de cielo azul, con un árbol florido en la orilla"
+   }
+  },
+  {
+   "autor": "Julio Cesar Paganotti",
+   "licenca": "CC BY-SA 3.0",
+   "fonte": "https://commons.wikimedia.org/wiki/File:Lago_Municipal_em_Araras_-_Cisnes.JPG",
+   "alt": {
+    "pt": "Dois cisnes negros nadam no Lago Municipal de Araras ao pôr do sol, com o sol refletido na água",
+    "en": "Two black swans swim on Araras Municipal Lake at sunset, with the sun reflected in the water",
+    "es": "Dos cisnes negros nadan en el Lago Municipal de Araras al atardecer, con el sol reflejado en el agua"
+   },
+   "legenda": {
+    "pt": "Dois cisnes negros nadam no Lago Municipal de Araras ao pôr do sol, com o sol refletido na água",
+    "en": "Two black swans swim on Araras Municipal Lake at sunset, with the sun reflected in the water",
+    "es": "Dos cisnes negros nadan en el Lago Municipal de Araras al atardecer, con el sol reflejado en el agua"
+   }
+  },
+  {
+   "autor": "Julio Cesar Paganotti",
+   "licenca": "CC BY-SA 3.0",
+   "fonte": "https://commons.wikimedia.org/wiki/File:Lago_Municipal_em_Araras.JPG",
+   "alt": {
+    "pt": "Lago Municipal de Araras no fim da tarde, com árvores na margem, um prédio ao fundo e flores de agapanto em primeiro plano",
+    "en": "Araras Municipal Lake in the late afternoon, with trees along the shore, a tall building behind and agapanthus flowers in the foreground",
+    "es": "Lago Municipal de Araras al final de la tarde, con árboles en la orilla, un edificio al fondo y flores de agapanto en primer plano"
+   },
+   "legenda": {
+    "pt": "Lago Municipal de Araras no fim da tarde, com árvores na margem, um prédio ao fundo e flores de agapanto em primeiro plano",
+    "en": "Araras Municipal Lake in the late afternoon, with trees along the shore, a tall building behind and agapanthus flowers in the foreground",
+    "es": "Lago Municipal de Araras al final de la tarde, con árboles en la orilla, un edificio al fondo y flores de agapanto en primer plano"
+   }
+  },
+  {
+   "autor": "Julio Cesar Paganotti",
+   "licenca": "CC BY-SA 3.0",
+   "fonte": "https://commons.wikimedia.org/wiki/File:Lago_Municipal,_em_Araras.JPG",
+   "alt": {
+    "pt": "Margem arborizada do Lago Municipal de Araras, com palmeiras e o gradil da pista de caminhada, vista entre galhos de pinheiro",
+    "en": "Tree-lined shore of Araras Municipal Lake, with palm trees and the walking-path railing, seen through pine branches",
+    "es": "Orilla arbolada del Lago Municipal de Araras, con palmeras y la baranda del sendero, vista entre ramas de pino"
+   },
+   "legenda": {
+    "pt": "Margem arborizada do Lago Municipal de Araras, com palmeiras e o gradil da pista de caminhada, vista entre galhos de pinheiro",
+    "en": "Tree-lined shore of Araras Municipal Lake, with palm trees and the walking-path railing, seen through pine branches",
+    "es": "Orilla arbolada del Lago Municipal de Araras, con palmeras y la baranda del sendero, vista entre ramas de pino"
+   }
+  }
+ ]
 }
