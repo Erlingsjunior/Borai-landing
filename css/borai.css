@@ -2136,3 +2136,11 @@ html.calmo .topo-site::before{display:none}
 html.calmo .cid-fotos img,html.calmo .cidades-sec .cid-chips a{transition:none}
 html.calmo .cid-nome.troca,html.calmo .cid-modal[open]{animation:none}
 @media (prefers-reduced-motion:reduce){.cid-fotos img,.cidades-sec .cid-chips a{transition:none}.cid-nome.troca,.cid-modal[open]{animation:none}}
+
+/* texto de apoio das seções: maior, peso normal e cinza escuro (contraste alto) */
+.secao-cab p,.fluxo .secao-cab p,.cid-esq>p,.bl-lista-cab p{font-size:clamp(19.5px,1.45vw,21px);line-height:1.6;font-weight:400;color:#2B3034}
+.negativo .secao-cab p{font-size:clamp(19.5px,1.45vw,21px);color:rgba(255,255,255,.92)}
+@media (max-width:700px){.secao-cab p,.fluxo .secao-cab p,.cid-esq>p,.bl-lista-cab p,.negativo .secao-cab p{font-size:17.5px}}
+.fx-leg p{font-size:clamp(17.5px,1.35vw,19.5px);color:#2B3034}
+.hero-lead{font-size:clamp(18px,1.5vw,20.5px);color:#2B3034}
+.fx-ps{font-size:14px;color:#3A4045}.fx-pt b{font-size:17px}

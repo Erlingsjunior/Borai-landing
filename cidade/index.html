@@ -153,6 +153,62 @@
     .onda { animation:none; } .surge { opacity:1; transform:none; transition:none; }
     .cartao, .cartao .foto img { transition:none; }
   }
+
+  /* ---------- lista de cidades: revista ---------- */
+  .rev-topo { max-width:1240px; margin:0 auto; padding:64px 24px 28px; }
+  .rev-conta { margin:0 0 10px; font:600 15px/1 Inter, sans-serif; color:var(--mare-funda); }
+  .rev-topo h1 { font:800 clamp(48px, 8.4vw, 112px)/.95 Poppins, sans-serif; letter-spacing:-.045em; margin:0; color:#121518; }
+  .rev-sub { max-width:640px; margin:18px 0 0; font-size:clamp(18px, 1.5vw, 21px); line-height:1.55; color:#2B3034; }
+  .rev-filtros { display:flex; flex-wrap:wrap; gap:8px; margin-top:30px; }
+  .rev-filtros button { font:600 15px/1 Inter, sans-serif; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 18px; border-radius:999px; border:0; cursor:pointer; background:#E2DED4; color:#1C2024; transition:background .25s, color .25s; }
+  .rev-filtros button small { font-size:13px; font-weight:600; opacity:.7; }
+  .rev-filtros button:hover { background:#D6D1C5; }
+  .rev-filtros button[aria-pressed="true"] { background:#121518; color:#fff; }
+  .rev-filtros button:focus-visible { outline:3px solid var(--mare); outline-offset:2px; }
+  .revista { max-width:1240px; margin:0 auto; padding:18px 24px 96px; display:grid; grid-template-columns:repeat(12, 1fr); gap:44px 28px; grid-auto-flow:dense; }
+  .cid { grid-column:span 4; display:flex; flex-direction:column; gap:14px; text-decoration:none; color:inherit; }
+  .cid[hidden] { display:none; }
+  .cid.t-xl { grid-column:span 8; }
+  .cid.t-l { grid-column:span 6; }
+  .cid.t-w { grid-column:span 8; }
+  .cid-foto { position:relative; display:block; overflow:hidden; border-radius:4px; aspect-ratio:4/5; background:#D9D4C8; transition:transform .7s cubic-bezier(.2,.7,.2,1), box-shadow .7s cubic-bezier(.2,.7,.2,1); }
+  .cid.t-xl .cid-foto { aspect-ratio:3/2; }
+  .cid.t-l .cid-foto { aspect-ratio:3/2; }
+  .cid.t-w .cid-foto { aspect-ratio:16/8; }
+  .cid-foto img { position:absolute; inset:-4%; width:108%; height:108%; max-width:none; object-fit:cover; display:block; transform:translate(calc(var(--mx, 0) * -14px), calc(var(--my, 0) * -14px)) scale(1); transition:transform 1.8s cubic-bezier(.2,.7,.2,1); }
+  .cid:hover .cid-foto, .cid:focus-visible .cid-foto { transform:translateY(-6px); box-shadow:0 26px 44px -26px rgba(18,21,24,.55); }
+  .cid:hover .cid-foto img { transform:translate(calc(var(--mx, 0) * -14px), calc(var(--my, 0) * -14px)) scale(1.07); }
+  .cid:focus-visible { outline:none; }
+  .cid:focus-visible .cid-nome { text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:6px; }
+  .cid-sem { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 22px/1 Poppins, sans-serif; color:#fff; background:var(--mare-funda); }
+  .cid-txt { display:flex; flex-direction:column; gap:6px; }
+  .cid-reg { font:500 14.5px/1.4 Inter, sans-serif; color:#3A4045; }
+  .cid-nome { font:700 clamp(26px, 2.4vw, 34px)/1.05 Poppins, sans-serif; letter-spacing:-.03em; color:#121518; }
+  .cid.t-xl .cid-nome { font-size:clamp(40px, 4.6vw, 64px); }
+  .cid-frase { font-size:16.5px; line-height:1.55; color:#2B3034; max-width:58ch; }
+  .cid.t-xl .cid-frase { font-size:19px; }
+  .cid-cred { font-size:12.5px; color:#5A6066; margin-top:2px; }
+  .cid.surge { transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  @media (max-width:980px) {
+    .revista { grid-template-columns:repeat(6, 1fr); gap:40px 22px; }
+    .cid, .cid.t-l { grid-column:span 3; }
+    .cid.t-xl, .cid.t-w { grid-column:span 6; grid-row:auto; }
+    .cid.t-xl .cid-foto { aspect-ratio:4/3; }
+  }
+  @media (max-width:600px) {
+    .rev-topo { padding:44px 18px 18px; }
+    .rev-sub { font-size:17.5px; }
+    .revista { grid-template-columns:1fr; gap:36px; padding:12px 18px 72px; }
+    .cid, .cid.t-l, .cid.t-xl, .cid.t-w { grid-column:auto; }
+    .cid-foto, .cid.t-l .cid-foto, .cid.t-w .cid-foto, .cid.t-xl .cid-foto { aspect-ratio:4/3; }
+    .rev-filtros { flex-wrap:nowrap; overflow-x:auto; margin-right:-18px; padding-right:18px; scrollbar-width:none; }
+    .rev-filtros button { flex:none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cid-foto, .cid-foto img, .rev-filtros button { transition:none; }
+    .cid:hover .cid-foto { transform:none; }
+    .cid:hover .cid-foto img { transform:none; }
+  }
 </style>
 </head>
 <body>
@@ -203,7 +259,7 @@
       historia: 'Um pouco de história', sabia: 'Você sabia?',
       prefeitura: 'Você é da prefeitura de {c}?', prefeituraTexto: 'A prefeitura pode assumir esta página: editar os textos, as fotos e a agenda da cidade, com o selo de página oficial. Fale com a gente.',
       prefeituraBtn: 'Quero a página oficial', assunto: 'Página oficial de ', fontes: 'Fontes', ibge: 'IBGE — população', conferido: 'Textos conferidos em {d}. Fotos: Wikimedia Commons, só com licença livre.',
-      paraOnde: 'Para onde ir', paraOndeSub: 'Cidades do estado de São Paulo para conhecer com o Boraí. Escolha uma e veja o que fazer, a agenda, onde ficar e onde comer.',
+      paraOnde: 'Para onde ir', fTodas: 'Todas', fLitoral: 'Litoral', fSerra: 'Serra', fInterior: 'Interior', fCapital: 'Capital', nCidades: '{n} cidades', filtroRotulo: 'Filtrar por região', paraOndeSub: 'Cidades do estado de São Paulo para conhecer com o Boraí. Escolha uma e veja o que fazer, a agenda, onde ficar e onde comer.',
       semCidade: 'Ainda não temos a página desta cidade.', semMotor: 'Não consegui abrir a cidade agora. Tente de novo daqui a pouco.', conhecer: 'Conhecer o Boraí', oficial: 'Página oficial da Prefeitura', passeio: 'passeio',
       tipos: { natureza: 'natureza', historia: 'história', cultura: 'cultura', lazer: 'lazer', praia: 'praia', vila: 'vila', mirante: 'mirante' } },
     es: { abrindo: 'Abriendo la ciudad…', lema: 'Boraí — las mejores experiencias de vida, en cualquier lugar.', todas: 'Todas las ciudades', privacidade: 'Privacidad', termos: 'Términos',
@@ -224,7 +280,7 @@
       historia: 'Un poco de historia', sabia: '¿Sabías que…?',
       prefeitura: '¿Eres del ayuntamiento de {c}?', prefeituraTexto: 'El ayuntamiento puede asumir esta página: editar los textos, las fotos y la agenda de la ciudad, con el sello de página oficial. Habla con nosotros.',
       prefeituraBtn: 'Quiero la página oficial', assunto: 'Página oficial de ', fontes: 'Fuentes', ibge: 'IBGE — población', conferido: 'Textos revisados el {d}. Fotos: Wikimedia Commons, solo con licencia libre.',
-      paraOnde: 'A dónde ir', paraOndeSub: 'Ciudades del estado de São Paulo para conocer con Boraí. Elige una y mira qué hacer, la agenda, dónde dormir y dónde comer.',
+      paraOnde: 'A dónde ir', fTodas: 'Todas', fLitoral: 'Litoral', fSerra: 'Sierra', fInterior: 'Interior', fCapital: 'Capital', nCidades: '{n} ciudades', filtroRotulo: 'Filtrar por región', paraOndeSub: 'Ciudades del estado de São Paulo para conocer con Boraí. Elige una y mira qué hacer, la agenda, dónde dormir y dónde comer.',
       semCidade: 'Todavía no tenemos la página de esta ciudad.', semMotor: 'No pude abrir la ciudad ahora. Inténtalo de nuevo en un rato.', conhecer: 'Conocer Boraí', oficial: 'Página oficial del Ayuntamiento', passeio: 'paseo',
       tipos: { natureza: 'naturaleza', historia: 'historia', cultura: 'cultura', lazer: 'ocio', praia: 'playa', vila: 'pueblo', mirante: 'mirador' } },
     en: { abrindo: 'Opening the city…', lema: 'Boraí — the best life experiences, anywhere.', todas: 'All cities', privacidade: 'Privacy', termos: 'Terms',
@@ -245,7 +301,7 @@
       historia: 'A bit of history', sabia: 'Did you know?',
       prefeitura: 'Are you from {c} City Hall?', prefeituraTexto: 'City Hall can take over this page: edit the texts, photos and events of the town, with the official page seal. Talk to us.',
       prefeituraBtn: 'I want the official page', assunto: 'Official page of ', fontes: 'Sources', ibge: 'IBGE — population', conferido: 'Texts checked on {d}. Photos: Wikimedia Commons, freely licensed only.',
-      paraOnde: 'Where to go', paraOndeSub: 'Towns in São Paulo state to discover with Boraí. Pick one and see things to do, events, where to stay and where to eat.',
+      paraOnde: 'Where to go', fTodas: 'All', fLitoral: 'Coast', fSerra: 'Mountains', fInterior: 'Countryside', fCapital: 'Capital', nCidades: '{n} towns', filtroRotulo: 'Filter by region', paraOndeSub: 'Towns in São Paulo state to discover with Boraí. Pick one and see things to do, events, where to stay and where to eat.',
       semCidade: 'We do not have a page for this town yet.', semMotor: 'Could not open the town right now. Please try again shortly.', conhecer: 'Discover Boraí', oficial: 'Official City Hall page', passeio: 'outing',
       tipos: { natureza: 'nature', historia: 'history', cultura: 'culture', lazer: 'leisure', praia: 'beach', vila: 'village', mirante: 'viewpoint' } }
   };
@@ -477,13 +533,52 @@
   }
 
   // ---------- todas as cidades
+  function grupoDe(c) {
+    var r = String(c.regiao || '');
+    if (/capital|grande são paulo|greater são paulo|gran são paulo/i.test(r)) return 'capital';
+    if (/litoral|coast|costa/i.test(r)) return 'litoral';
+    if (/serra|sierra|mountains|mantiqueira/i.test(r)) return 'serra';
+    return 'interior';
+  }
+  // ritmo de revista: um destaque grande, depois tamanhos que se alternam
+  var RITMO = ['xl', 'm', 'm', 'm', 'm', 'l', 'l', 'w', 'm', 'm', 'm', 'm', 'm', 'w'];
+  function cartaoCidade(c, i) {
+    var cap = c.capa;
+    return '<a class="cid surge" data-grupo="' + grupoDe(c) + '" href="/cidade/' + encodeURIComponent(c.slug) + '">' +
+      '<span class="cid-foto">' + (cap ? '<img loading="' + (i < 4 ? 'eager' : 'lazy') + '" decoding="async" src="' + esc(cap.url) + '" alt="' + esc(c.nome) + '">' : '<span class="cid-sem">' + esc(c.nome) + '</span>') + '</span>' +
+      '<span class="cid-txt"><span class="cid-reg">' + esc(c.regiao) + '</span><span class="cid-nome">' + esc(c.nome) + '</span><span class="cid-frase">' + esc(c.frase) + '</span>' +
+      (cap ? '<span class="cid-cred">' + t.foto + ': ' + esc(cap.autor) + ' · ' + esc(cap.licenca) + '</span>' : '') + '</span></a>';
+  }
+  function ritmar() {
+    var vis = [].slice.call(document.querySelectorAll('.revista .cid')).filter(function (a) { return !a.hidden; });
+    vis.forEach(function (a, i) { a.className = a.className.replace(/\b(t-xl|t-m|t-l|t-w)\b/g, '').trim() + ' t-' + RITMO[i % RITMO.length]; });
+  }
   function mostrarLista(lista) {
     document.title = t.paraOnde + ' — Boraí';
-    $('pagina').innerHTML = '<div class="topo-lista"><h1>' + t.paraOnde + '</h1><p>' + t.paraOndeSub + '</p></div>' +
-      '<main class="cidades"><div class="grade lista">' + lista.map(function (c) {
-        return '<a class="cartao surge" href="/cidade/' + encodeURIComponent(c.slug) + '"><div class="foto">' + (c.capa ? '<img loading="lazy" src="' + esc(c.capa.url) + '" alt="' + esc(c.nome) + '"><span class="cred">' + t.foto + ': ' + esc(c.capa.autor) + ' · ' + esc(c.capa.licenca) + '</span>' : '<span class="icone">' + esc(c.nome) + '</span>') + '</div>' +
-          '<div class="corpo"><span class="etiqueta">' + esc(c.regiao) + '</span><h3>' + esc(c.nome) + '</h3><p>' + esc(c.frase) + '</p></div></a>';
-      }).join('') + '</div></main>';
+    var grupos = ['litoral', 'serra', 'interior', 'capital'], conta = {};
+    lista.forEach(function (c) { var g = grupoDe(c); conta[g] = (conta[g] || 0) + 1; });
+    var nomeG = { litoral: t.fLitoral, serra: t.fSerra, interior: t.fInterior, capital: t.fCapital };
+    $('pagina').innerHTML = '<header class="rev-topo"><p class="rev-conta">' + esc(com(t.nCidades, { n: lista.length })) + '</p><h1>' + t.paraOnde + '</h1><p class="rev-sub">' + t.paraOndeSub + '</p>' +
+      '<div class="rev-filtros" role="group" aria-label="' + esc(t.filtroRotulo) + '"><button type="button" aria-pressed="true" data-g="">' + t.fTodas + ' <small>' + lista.length + '</small></button>' +
+      grupos.filter(function (g) { return conta[g]; }).map(function (g) { return '<button type="button" aria-pressed="false" data-g="' + g + '">' + nomeG[g] + ' <small>' + conta[g] + '</small></button>'; }).join('') +
+      '</div></header><main class="revista">' + lista.map(cartaoCidade).join('') + '</main>';
+    ritmar();
+    [].slice.call(document.querySelectorAll('.rev-filtros button')).forEach(function (b, _, todos) {
+      b.addEventListener('click', function () {
+        var g = b.getAttribute('data-g');
+        todos.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        document.querySelectorAll('.revista .cid').forEach(function (a) { a.hidden = !!g && a.getAttribute('data-grupo') !== g; a.classList.add('visto'); });
+        ritmar();
+      });
+    });
+    // paralaxe leve da foto seguindo o mouse (só com mouse e sem "menos movimento")
+    if (!reduzir && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.querySelectorAll('.revista .cid').forEach(function (a) {
+        var img = a.querySelector('img'); if (!img) return;
+        a.addEventListener('mousemove', function (e) { var r = a.getBoundingClientRect(); img.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); img.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); });
+        a.addEventListener('mouseleave', function () { img.style.setProperty('--mx', 0); img.style.setProperty('--my', 0); });
+      });
+    }
     vida(null);
   }
 
