@@ -28,7 +28,7 @@ for (const slug of fs.readdirSync(FONTES)) {
   const mj = path.join(FONTES, slug, 'meta.json');
   if (!fs.existsSync(mj) || MATERIAS.some(m => m.slug === slug)) continue;
   const j = JSON.parse(fs.readFileSync(mj, 'utf8'));
-  MATERIAS.push({ slug, data: j.data || '2026-12-18', ordem: j.ordem || 50, capa: '/assets/blog/' + slug + '-capa.webp', capaAlt: j.capa.alt, partilha: '/assets/blog/' + slug + '-partilha.jpg', categoria: j.categoria, autor: j.autor || 'Boraí', credito: j.capa.autor ? j.capa : null });
+  MATERIAS.push({ slug, data: j.data || '2026-12-18', ordem: j.ordem || 50, capa: '/assets/blog/' + slug + '-capa.webp', capaAlt: j.capa.alt, partilha: '/assets/blog/' + slug + '-partilha.jpg', categoria: j.categoria, autor: j.autor || 'Boraí', credito: j.capa.autor ? j.capa : null, capaPos: j.capaPos || '' });
 }
 MATERIAS.sort((a, b) => a.ordem - b.ordem);
 const FOTO = { pt: 'Foto', en: 'Photo', es: 'Foto' };
@@ -188,7 +188,7 @@ for (const { m, t } of textos) {
   h += `<div class="bl-progresso" aria-hidden="true"><i></i></div>
 <main class="bl-materia">
   <section class="bl-capa">
-    <img class="bl-capa-img" data-paralaxe="0.22" src="${m.capa}" alt="" width="1400" height="788" fetchpriority="high" decoding="async">
+    <img class="bl-capa-img" data-paralaxe="0.22" src="${m.capa}"${m.capaPos ? ` style="object-position:${m.capaPos}"` : ""} alt="" width="1400" height="788" fetchpriority="high" decoding="async">
     <div class="caixa bl-capa-txt">
 ${IDIOMAS.map(l => `      <div data-lang="${l}" lang="${T.lang[l]}">
         <a class="bl-volta" href="/blog">← Blog</a>
@@ -237,7 +237,7 @@ ${t[l].corpo}
       <p data-t="blog.texto">Experiências de viagem, pousadas e restaurantes, contadas de perto. E os bastidores de como o Boraí nasceu.</p>
     </header>
 ${textos.map(({ m, t }, i) => `    <a class="bl-cartao${i === 0 ? ' destaque' : ''} sobe" href="/blog/${m.slug}">
-      <span class="bl-cartao-img"><img data-paralaxe="0.08" src="${m.capa}" alt="" width="1400" height="788" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async"></span>
+      <span class="bl-cartao-img"><img data-paralaxe="0.08" src="${m.capa}"${m.capaPos ? ` style="object-position:${m.capaPos}"` : ""} alt="" width="1400" height="788" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async"></span>
 ${IDIOMAS.map(l => `      <span class="bl-cartao-txt" data-lang="${l}" lang="${T.lang[l]}">
         <span class="bl-cat">${esc(m.categoria[l])}</span>
         <span class="bl-cartao-t">${inline(t[l].titulo)}</span>
