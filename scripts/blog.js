@@ -17,9 +17,21 @@ const MATERIAS = [
     capaAlt: { pt: 'Vale da Serra da Mantiqueira, em Campos do Jordão (SP), com camadas de montanhas', en: 'The Mantiqueira mountain valley in Campos do Jordão (SP), with layers of hills', es: 'El valle de la Serra da Mantiqueira, en Campos do Jordão (SP), con capas de montañas' },
     partilha: '/assets/blog/concierge-partilha.jpg',
     categoria: { pt: 'Bastidores', en: 'Behind the scenes', es: 'Detrás de escena' },
-    autor: 'Erling Sriubas'
+    autor: 'Erling Sriubas',
+    ordem: 99
   }
 ];
+// As outras matérias se descrevem sozinhas: scripts/blog-fontes/<slug>/meta.json
+// { ordem, data, categoria{pt,en,es}, autor?, capa{autor,licenca,fonte,alt{pt,en,es}} }.
+// A capa fica em /assets/blog/<slug>-capa.webp e a imagem de partilha em /assets/blog/<slug>-partilha.jpg.
+for (const slug of fs.readdirSync(FONTES)) {
+  const mj = path.join(FONTES, slug, 'meta.json');
+  if (!fs.existsSync(mj) || MATERIAS.some(m => m.slug === slug)) continue;
+  const j = JSON.parse(fs.readFileSync(mj, 'utf8'));
+  MATERIAS.push({ slug, data: j.data || '2026-12-18', ordem: j.ordem || 50, capa: '/assets/blog/' + slug + '-capa.webp', capaAlt: j.capa.alt, partilha: '/assets/blog/' + slug + '-partilha.jpg', categoria: j.categoria, autor: j.autor || 'Boraí', credito: j.capa.autor ? j.capa : null });
+}
+MATERIAS.sort((a, b) => a.ordem - b.ordem);
+const FOTO = { pt: 'Foto', en: 'Photo', es: 'Foto' };
 
 const MESES = {
   pt: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
@@ -171,7 +183,7 @@ const textos = MATERIAS.map(m => ({ m, t: Object.fromEntries(IDIOMAS.map(l => [l
 for (const { m, t } of textos) {
   const SUF = { pt: 'Blog do Boraí', en: 'Boraí Blog', es: 'Blog de Boraí' };
   const titulos = Object.fromEntries(IDIOMAS.map(l => [l, `${t[l].titulo} — ${SUF[l]}`]));
-  const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: t.pt.titulo, description: t.pt.fina, image: ['https://appborai.com' + m.partilha, 'https://appborai.com' + m.capa], datePublished: m.data, dateModified: m.data, inLanguage: 'pt-BR', author: { '@type': 'Person', name: m.autor }, publisher: { '@type': 'Organization', name: 'Boraí', logo: { '@type': 'ImageObject', url: 'https://appborai.com/assets/marca/borai-icone.png' } }, mainEntityOfPage: 'https://appborai.com/blog/' + m.slug };
+  const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: t.pt.titulo, description: t.pt.fina, image: ['https://appborai.com' + m.partilha, 'https://appborai.com' + m.capa], datePublished: m.data, dateModified: m.data, inLanguage: 'pt-BR', author: m.autor === 'Boraí' ? { '@type': 'Organization', name: 'Boraí' } : { '@type': 'Person', name: m.autor }, publisher: { '@type': 'Organization', name: 'Boraí', logo: { '@type': 'ImageObject', url: 'https://appborai.com/assets/marca/borai-icone.png' } }, mainEntityOfPage: 'https://appborai.com/blog/' + m.slug };
   let h = CABECA({ titulo: titulos.pt, ogTitulo: t.pt.titulo, descricao: t.pt.fina, url: '/blog/' + m.slug, tipo: 'article', imagem: m.partilha, imagemAlt: t.pt.titulo, extra: `<meta property="article:published_time" content="${m.data}">\n<script type="application/ld+json">${JSON.stringify(ld)}</script>\n` });
   h += `<div class="bl-progresso" aria-hidden="true"><i></i></div>
 <main class="bl-materia">
@@ -186,7 +198,7 @@ ${IDIOMAS.map(l => `      <div data-lang="${l}" lang="${T.lang[l]}">
         <p class="bl-meta"><time datetime="${m.data}">${data(m.data, l)}</time> · ${t[l].minutos} ${T.min[l]}</p>
       </div>`).join('\n')}
     </div>
-  </section>
+${m.credito ? IDIOMAS.map(l => `    <a class="bl-cred" data-lang="${l}" href="${esc(m.credito.fonte)}" rel="noopener license" target="_blank">${FOTO[l]}: ${esc(m.credito.autor)} · ${esc(m.credito.licenca)}</a>`).join('\n') + '\n' : ''}  </section>
   <article class="bl-corpo">
 ${IDIOMAS.map(l => `    <div data-lang="${l}" lang="${T.lang[l]}">
 ${t[l].corpo}

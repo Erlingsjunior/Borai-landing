@@ -1,0 +1,19 @@
+{
+ "ordem": 11,
+ "data": "2026-12-18",
+ "categoria": {
+  "pt": "Natureza",
+  "en": "Nature",
+  "es": "Naturaleza"
+ },
+ "capa": {
+  "autor": "Marcelo Luiz Lombi",
+  "licenca": "CC BY-SA 3.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:Ip%C3%AAs_-_panoramio.jpg",
+  "alt": {
+   "pt": "Ipê de flores cor-de-rosa em Araras, no interior de São Paulo",
+   "en": "Pink-flowered ipê tree in Araras, in the interior of São Paulo state",
+   "es": "Lapacho de flores rosadas en Araras, en el interior de São Paulo"
+  }
+ }
+}

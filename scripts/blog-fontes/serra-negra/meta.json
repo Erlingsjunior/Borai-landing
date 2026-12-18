@@ -1,0 +1,19 @@
+{
+ "ordem": 4,
+ "data": "2026-12-18",
+ "categoria": {
+  "pt": "Destinos",
+  "en": "Destinations",
+  "es": "Destinos"
+ },
+ "capa": {
+  "autor": "Mark Hillary",
+  "licenca": "CC BY 2.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:Cristo_Redentor_-_Serra_Negra,_SP_(51488687827).jpg",
+  "alt": {
+   "pt": "Vista aérea do Cristo Redentor no alto do Pico do Fonseca, em Serra Negra (SP)",
+   "en": "Aerial view of the Cristo Redentor on top of Pico do Fonseca, in Serra Negra (SP)",
+   "es": "Vista aérea del Cristo Redentor en lo alto del Pico do Fonseca, en Serra Negra (SP)"
+  }
+ }
+}

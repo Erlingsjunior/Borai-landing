@@ -1,0 +1,19 @@
+{
+ "ordem": 3,
+ "data": "2026-12-18",
+ "categoria": {
+  "pt": "Destinos",
+  "en": "Destinations",
+  "es": "Destinos"
+ },
+ "capa": {
+  "autor": "Luiz Pantoja",
+  "licenca": "CC BY 2.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:%C3%81guas_de_Lind%C3%B3ia_(2776969466).jpg",
+  "alt": {
+   "pt": "Pórtico de entrada de Águas de Lindóia, com torres em estilo enxaimel, iluminado ao anoitecer",
+   "en": "The half-timbered entrance gate of Águas de Lindóia, lit up at dusk",
+   "es": "Pórtico de entrada de Águas de Lindóia, con torres de estilo entramado, iluminado al anochecer"
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "ordem": 9,
+ "data": "2026-12-18",
+ "categoria": {
+  "pt": "Arte e cultura",
+  "en": "Art and culture",
+  "es": "Arte y cultura"
+ },
+ "capa": {
+  "autor": "Julio Cesar Paganotti (Djuliox)",
+  "licenca": "CC BY-SA 4.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:Igreja_Nossa_Senhora_de_F%C3%A1tima_em_Araras.jpg",
+  "alt": {
+   "pt": "Igreja Nossa Senhora de Fátima, em Araras, no interior de São Paulo",
+   "en": "Igreja Nossa Senhora de Fátima church in Araras, São Paulo state",
+   "es": "Iglesia Nossa Senhora de Fátima, en Araras, en el interior de São Paulo"
+  }
+ }
+}

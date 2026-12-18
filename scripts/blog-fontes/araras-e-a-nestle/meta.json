@@ -1,0 +1,19 @@
+{
+ "ordem": 8,
+ "data": "2026-12-18",
+ "categoria": {
+  "pt": "História",
+  "en": "History",
+  "es": "Historia"
+ },
+ "capa": {
+  "autor": "Julio Cesar Paganotti (Djuliox)",
+  "licenca": "CC BY-SA 3.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_Nossa_Senhora_do_Patroc%C3%ADnio,_em_Araras.JPG",
+  "alt": {
+   "pt": "Fachada da Basílica Nossa Senhora do Patrocínio, no centro de Araras (SP)",
+   "en": "Facade of the Basílica Nossa Senhora do Patrocínio in downtown Araras, São Paulo state",
+   "es": "Fachada de la Basílica Nossa Senhora do Patrocínio, en el centro de Araras (SP)"
+  }
+ }
+}

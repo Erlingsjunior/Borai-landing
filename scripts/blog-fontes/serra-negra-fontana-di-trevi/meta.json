@@ -1,0 +1,19 @@
+{
+ "ordem": 5,
+ "data": "2026-12-18",
+ "categoria": {
+  "pt": "Passeios",
+  "en": "Outings",
+  "es": "Paseos"
+ },
+ "capa": {
+  "autor": "Rosanetur",
+  "licenca": "CC BY 2.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:Fontana_di_Trevi_em_Serra_Negra.jpg",
+  "alt": {
+   "pt": "Réplica da Fontana di Trevi em Serra Negra iluminada à noite, com o espelho d'água em primeiro plano",
+   "en": "The Fontana di Trevi replica in Serra Negra lit up at night, with its pool in the foreground",
+   "es": "La réplica de la Fontana di Trevi en Serra Negra iluminada de noche, con el espejo de agua en primer plano"
+  }
+ }
+}

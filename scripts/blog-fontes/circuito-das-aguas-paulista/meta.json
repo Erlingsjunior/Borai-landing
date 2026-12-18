@@ -1,0 +1,19 @@
+{
+ "ordem": 1,
+ "data": "2026-12-18",
+ "categoria": {
+  "pt": "Destinos",
+  "en": "Destinations",
+  "es": "Destinos"
+ },
+ "capa": {
+  "autor": "Felipe Micaroni Lalli (FML)",
+  "licenca": "CC BY-SA 4.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:Monte_Alegre_do_Sul,_SP.jpg",
+  "alt": {
+   "pt": "Vista panorâmica de Monte Alegre do Sul, com casas no vale cercadas de morros verdes, a partir do Mirante do Cristo Redentor",
+   "en": "Panoramic view of Monte Alegre do Sul, with houses in the valley surrounded by green hills, seen from the Cristo Redentor viewpoint",
+   "es": "Vista panorámica de Monte Alegre do Sul, con casas en el valle rodeadas de cerros verdes, desde el mirador del Cristo Redentor"
+  }
+ }
+}

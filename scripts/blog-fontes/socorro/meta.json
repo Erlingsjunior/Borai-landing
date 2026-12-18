@@ -1,0 +1,19 @@
+{
+ "ordem": 6,
+ "data": "2026-12-18",
+ "categoria": {
+  "pt": "Aventura",
+  "en": "Adventure",
+  "es": "Aventura"
+ },
+ "capa": {
+  "autor": "Vicente Eugenio",
+  "licenca": "CC BY 2.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:Socorro_-_SP_(5458302257).jpg",
+  "alt": {
+   "pt": "Rio de águas claras correndo entre pedras e mata verde em Socorro, no interior de São Paulo",
+   "en": "A clear river flowing between rocks and green forest in Socorro, in the interior of São Paulo state",
+   "es": "Un río de aguas claras que corre entre piedras y bosque verde en Socorro, en el interior de São Paulo"
+  }
+ }
+}

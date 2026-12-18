@@ -1,0 +1,19 @@
+{
+ "ordem": 7,
+ "data": "2026-12-18",
+ "categoria": {
+  "pt": "Mirantes",
+  "en": "Viewpoints",
+  "es": "Miradores"
+ },
+ "capa": {
+  "autor": "Mark Hillary",
+  "licenca": "CC BY 2.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:Cristo_Redentor_-_Serra_Negra,_SP_(51489476011).jpg",
+  "alt": {
+   "pt": "Estátua branca do Cristo Redentor de braços abertos no alto do morro em Serra Negra, cercada de árvores e ipês floridos",
+   "en": "White statue of Christ the Redeemer with open arms on the hilltop in Serra Negra, surrounded by trees and flowering ipês",
+   "es": "Estatua blanca del Cristo Redentor con los brazos abiertos en lo alto del cerro en Serra Negra, rodeada de árboles e ipês en flor"
+  }
+ }
+}

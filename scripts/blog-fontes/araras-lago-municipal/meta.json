@@ -1,0 +1,19 @@
+{
+ "ordem": 10,
+ "data": "2026-12-18",
+ "categoria": {
+  "pt": "Passeios",
+  "en": "Outings",
+  "es": "Paseos"
+ },
+ "capa": {
+  "autor": "Julio Cesar Paganotti",
+  "licenca": "CC BY-SA 3.0",
+  "fonte": "https://commons.wikimedia.org/wiki/File:Lago_Municipal_em_Araras_ao_entardecer.JPG",
+  "alt": {
+   "pt": "Pôr do sol refletido nas águas do Lago Municipal de Araras, emoldurado por galhos de árvore",
+   "en": "Sunset reflected on the water of the Lago Municipal in Araras, framed by tree branches",
+   "es": "Atardecer reflejado en el agua del Lago Municipal de Araras, enmarcado por ramas de árbol"
+  }
+ }
+}
