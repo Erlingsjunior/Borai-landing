@@ -717,6 +717,8 @@ window.BORAI_TEXTOS.en = {
   'blog.anB': "App coming soon",
   'blog.faixaT': "Feeling inspired? The concierge plans the trip.",
   'blog.faixaD': "Where to stay, where to eat and what to do, with times, prices and directions ready. All in your calendar, with a QR for every booking.",
+  'cid.dica': "Tap to open the city right here",
+  'cid.fechar': "Close",
   'doc.voltar': 'Back to the home page', 'doc.inicio': 'Home'
 };
 

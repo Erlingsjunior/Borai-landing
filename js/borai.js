@@ -603,6 +603,56 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) desligar(); else if (visivel) ligar(); });
   })();
 
+  /* ---------------- Cidades: foto da cidade troca no hover; o clique abre a cidade num modal ---------------- */
+  var cidPalco = document.querySelector('.cid-palco');
+  if (cidPalco) (function () {
+    var fotos = cidPalco.querySelector('.cid-fotos'), nome = document.getElementById('cid-nome'), cred = document.getElementById('cid-cred');
+    var links = [].slice.call(document.querySelectorAll('.cid-chips [data-cid]'));
+    var modal = document.getElementById('cid-modal'), quadro = document.getElementById('cid-quadro');
+    var capas = {}, atual = null, local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    var pedido = (location.search.match(/[?&]motor=([^&]+)/) || [])[1];
+    function motor() {
+      if (local && pedido) return Promise.resolve(decodeURIComponent(pedido).replace(/\/+$/, ''));
+      return fetch('/motor.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (x) { return String((x && x.motor) || '').replace(/\/+$/, ''); });
+    }
+    function mostrar(a) {
+      if (!a || a === atual) return;
+      atual = a; links.forEach(function (l) { l.classList.toggle('on', l === a); });
+      nome.textContent = a.textContent; nome.classList.remove('troca'); void nome.offsetWidth; nome.classList.add('troca');
+      var c = capas[a.getAttribute('data-cid')];
+      if (c) { cred.hidden = false; cred.textContent = (doc.getAttribute('data-idioma') === 'en' ? 'Photo: ' : 'Foto: ') + c.autor + ' · ' + c.licenca; cred.href = c.fonte; } else cred.hidden = true;
+      if (!c) return;
+      var velha = fotos.querySelector('img.on');
+      var nova = new Image(); nova.alt = ''; nova.decoding = 'async'; nova.src = c.url;
+      fotos.appendChild(nova);
+      function entra() { requestAnimationFrame(function () { requestAnimationFrame(function () {
+        nova.classList.add('on'); if (velha) { velha.classList.remove('on'); velha.classList.add('sai'); setTimeout(function () { if (velha.parentNode) velha.parentNode.removeChild(velha); }, 1200); }
+      }); }); }
+      if (nova.complete) entra(); else { nova.onload = entra; nova.onerror = function () { nova.remove(); }; }
+    }
+    links.forEach(function (a) {
+      a.addEventListener('mouseenter', function () { mostrar(a); });
+      a.addEventListener('focus', function () { mostrar(a); });
+      a.addEventListener('click', function (e) {
+        if (!modal || !modal.showModal || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault(); mostrar(a);
+        var src = a.getAttribute('href') + '?idioma=' + (doc.getAttribute('data-idioma') || 'pt') + (local && pedido ? '&motor=' + pedido : '');
+        if (quadro.getAttribute('src') !== src) quadro.setAttribute('src', src);
+        quadro.title = a.textContent; modal.showModal();
+      });
+    });
+    if (modal) {
+      document.getElementById('cid-fechar').addEventListener('click', function () { modal.close(); });
+      modal.addEventListener('click', function (e) { if (e.target === modal) modal.close(); });
+    }
+    // capas das cidades vêm do motor (fotos com licença livre e crédito); sem motor, fica a foto do site
+    motor().then(function (m) { return fetch(m + '/cidades', { headers: { Accept: 'application/json' } }); })
+      .then(function (r) { return r.json(); })
+      .then(function (x) { (x.cidades || []).forEach(function (c) { if (c.capa && c.capa.url) capas[c.slug] = c.capa; }); atual = null; mostrar(links[0]); })
+      .catch(function () {});
+    nome.textContent = links[0] ? links[0].textContent : '';
+  })();
+
   var fxPalco = document.getElementById('fx-palco');
   if (fxPalco) (function () {
     var LUG = [["Cozinha Caiçara Água Fria","Ubatuba",125],["Rancho Quaresmeira Lilás","Iguape",80],["Quiosque Brisa de Março","Caraguatatuba",140],["Bistrô Ipê da Ladeira","Cananéia",125],["Mesa Trilho Velho","Cananéia",115],["Fogão a Lenha Bromélia Rubi","Socorro",75],["Cozinha da Roça Rio Manso","Serra Negra",80],["Forno Pitanga Madura","São Bento do Sapucaí",110],["Café Remanso Claro","São Bento do Sapucaí",30],["Empório Uvaia Mansa","Embu das Artes",50],["Bar Orvalho Novo","Serra Negra",80],["Balcão Jequitibá Antigo","Bertioga",75],["Cervejaria Coqueiro Torto","Socorro",65],["Brassagem Araçá Doce","Cunha",55],["Quiosque Céu de Agosto","Caraguatatuba",50],["Barraca Siriema Alegre","Bertioga",40],["Adega Cuíca do Vale","Serra Negra",115],["Escola de Surf Juçara do Morro","Ubatuba",150],["Surf Clube Cambuci Dourado","Cananéia",190],["Escola de Surf Araucária Torta","Ubatuba",165],["Ioga Peroba Rosa","Bertioga",60],["Espaço Guapuruvu Velho","Cananéia",60],["Escalada Grumixama Azul","São Luiz do Paraitinga",285],["Rocha Viva Embaúba Prata","Holambra",235],["Remada Maré de Lua","Caraguatatuba",95],["Aula de Cozinha Cajá Manso","Águas de Lindóia",205],["Saveiro Jacatirão","Iguape",210],["Escuna Pé de Serra Alta","Iguape",235],["Lancha Taioba Verde","São Sebastião",200],["Trilha das Águas Garoupa Mansa","Cunha",145],["Roteiro Biguá Sereno","Águas de Lindóia",115],["Trilha Pinha Seca","Campos do Jordão",110],["Caminhos Sabiá da Tarde","Caraguatatuba",80],["Rafting Fim de Tarde","Holambra",115],["Corredeira Canoa Lenta","Holambra",125],["Spa Manacá Branco","Analândia",205],["Refúgio Saracura Mansa","Serra Negra",345],["Mãos de Vento Nordeste","Cunha",215],["Termas Serra Azulada","Socorro",120],["Barbearia Sapucaia","Serra Negra",60],["Ateliê Pedra do Vigia","São Francisco Xavier",140],["Olaria Areia Fina Leste","Analândia",120],["Casa da Memória Marola Mansa","Socorro",35],["Caminhada Histórica Mirante Calmo","Analândia",60],["Pousada Neblina Clara","Embu das Artes",450],["Pousada Ingá Doce","Santo Antônio do Pinhal",525],["Pousada Tiê-Sangue","Caraguatatuba",490],["Pousada Sol de Inverno","Santo Antônio do Pinhal",600],["Hotel Canela-Sassafrás","Campos do Jordão",675],["Chalé Tucano Bico-Verde","Iguape",380],["Balada Tambor de Areia","Holambra",60],["Clube Estrela Cadente Leste","Cananéia",80],["Balada Cigarra Elétrica","Socorro",115],["Clube Coruja Acordada","Bertioga",75],["Balada Vagalume Azul","Holambra",55],["Bar Neon do Cais","Holambra",85],["Lounge Sereno da Madrugada","São Sebastião",40],["Bar Lua Cheia de Março","São Sebastião",80],["Lounge Maré Alta Noturna","Brotas",75],["Pousada Pinheirinho Bravo","Ubatuba",570],["Hotel Boto Cinza","Socorro",860],["Pousada Bambuzal Sereno","Holambra",400],["Empório Jabuticaba Preta","Analândia",35],["Trilha das Águas Mangue Manso","Santo Antônio do Pinhal",150],["Chalé Restinga Alta","Cananéia",815],["Pousada Ostra Clara","Iguape",405]];

@@ -717,6 +717,8 @@ window.BORAI_TEXTOS.es = {
   'blog.anB': "App muy pronto",
   'blog.faixaT': "¿Te dieron ganas? El conserje arma el viaje.",
   'blog.faixaD': "Dónde alojarte, dónde comer y qué hacer, con horario, precio y el camino listo. Todo en tu agenda, con un QR para cada reserva.",
+  'cid.dica': "Toca para abrir la ciudad aquí mismo",
+  'cid.fechar': "Cerrar",
   'doc.voltar': 'Volver al inicio', 'doc.inicio': 'Inicio'
 };
 
