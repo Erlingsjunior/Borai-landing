@@ -2158,3 +2158,6 @@ html.calmo .cid-nome.troca,html.calmo .cid-modal[open]{animation:none}
 .topo-site::after,.topo-site::before{height:2px}
 .topo-site .caixa{height:82px}
 @media (max-width:1100px){.topo-site .caixa{height:70px}}
+/* cartões do panorama: cidade, nota e "a partir de" legíveis */
+.fx-op .tx small{font-size:11px;color:#2B3034;font-weight:500}
+.fx-op .pr small{font-size:10.5px;color:#2B3034;font-weight:500}
