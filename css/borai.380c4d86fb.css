@@ -2154,3 +2154,7 @@ html.calmo .cid-nome.troca,html.calmo .cid-modal[open]{animation:none}
 .bl-gal-item figcaption{font-size:14px;line-height:1.45;color:#3A4045;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between}
 .bl-gal-item figcaption a{color:#5A6066;font-size:12.5px;text-decoration:none}.bl-gal-item figcaption a:hover{text-decoration:underline}
 @media (max-width:700px){.bl-galeria{grid-template-columns:1fr;gap:18px}}
+/* linha do topo mais fina e header com mais respiro */
+.topo-site::after,.topo-site::before{height:2px}
+.topo-site .caixa{height:82px}
+@media (max-width:1100px){.topo-site .caixa{height:70px}}
