@@ -89,7 +89,11 @@
     return fetch("/motor.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { return String(j.motor || "").replace(/\/$/, ""); });
   }
 
-  function api(metodo, caminho, corpo) {
+  /**
+   * O túnel do motor muda de endereço quando o PC reinicia: se o pedido não chegar, lê o /motor.json de novo.
+   * Endereço novo: refaz o pedido lá (o velho nunca chegou ao motor). Mesmo endereço: tenta de novo uma vez, só leitura.
+   */
+  function api(metodo, caminho, corpo, deNovo) {
     var op = { method: metodo, headers: {} };
     if (estado.passe) op.headers.authorization = "Bearer " + estado.passe;
     if (corpo !== undefined) { op.headers["content-type"] = "application/json"; op.body = JSON.stringify(corpo); }
@@ -99,7 +103,15 @@
         if (!r.ok) throw new Error(j.erro || j.error || "Algo deu errado (" + r.status + ").");
         return j;
       });
-    }, function () { throw new Error("O motor não respondeu. Ele está ligado no PC?"); });
+    }, function () {
+      if (deNovo) throw new Error("O motor não respondeu. Ele está ligado no PC?");
+      var antes = estado.motor;
+      return acharMotor().catch(function () { return antes; }).then(function (m) {
+        if (m && m !== antes) { estado.motor = m; return api(metodo, caminho, corpo, true); }
+        if (metodo !== "GET") throw new Error("O motor não respondeu. Ele está ligado no PC?");
+        return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return api(metodo, caminho, corpo, true); });
+      });
+    });
   }
 
   function sair(silencio) {
