@@ -711,7 +711,7 @@ body.modo-demo .hp-val{font-size:clamp(22px,1.75vw,36px)}
 @media (max-width:860px){#fd-tela{display:none}#faixa-demo{flex-wrap:nowrap;min-height:44px}#faixa-demo b{flex:1;font-size:13px;line-height:1.2}#faixa-demo button{padding:5px 10px;font-size:12px;white-space:nowrap}}
 
 /* ── 24/12: cores que aguentam tela clara/HDR (contorno visível mesmo com brilho alto) ── */
-:root{--mare:#075E78;--mare-funda:#05465A;--sol:#D3861C;--ouro-escuro:#9A600F;--contorno:rgba(48,42,28,.42);--contorno-campo:#7D8288;--fundo:#E9E7E0}
+:root{--mare:#075E78;--mare-funda:#05465A;--sol:#D3861C;--ouro-escuro:#9A600F;--contorno: rgba(48,42,28,.30);--contorno-campo: #9A9FA4;--fundo:#E9E7E0}
 .cartao,.hist-passo,.linha-u,.filtros-u,.aba-u,.chip-dia,.pilulas,.regiao,.pf,.cm-passos li,.pessoa,.selo-cartao,.kv div,.numeros-mini span,.ninguem,.proximo,.lado .eu,.recados-vazio{border:1px solid var(--contorno)}
 .regiao{border-width:1px 0 0;border-color:var(--contorno)}
 .ev{border-top-color:var(--contorno)}
@@ -848,3 +848,27 @@ details.ev-texto p{margin:0}
 @media (max-width:1100px){.chg-resumo{grid-template-columns:repeat(2,minmax(0,1fr))}.chg-acoes-grade{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.chg-resumo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:700px){.chg-periodo{border-radius:18px;width:100%}.chg-periodo .pilula{flex:1}.chg-periodo .campo{flex:1 1 100%}.chg-periodo select{width:100%}}
+
+/* ── estilo do Início em todas as abas (24/12): faixa de números, histórico em fichas ── */
+.faixa-num{margin:0 0 22px}
+.faixa-num .hist-passo{border:1px solid var(--contorno);text-decoration:none;color:var(--texto)}
+a.hist-passo{transition:transform .15s,box-shadow .15s}
+a.hist-passo:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(8,86,110,.45)}
+.hist-passo small{color:var(--calmo);font-size:13px;line-height:1.35}
+.hist-passo.ouro{background:linear-gradient(160deg,#FFF6E4,#FCE7BF)}
+.hist-passo.lido .hp-ic{background:#E3F4EA;color:#1F7A4D}
+.hist-passo.lido .hp-val{color:#1F7A4D}
+.hist-passo.agora{background:linear-gradient(160deg,#EAF7F0,#D7EFE2)}
+.hist-passo.agora .hp-ic{background:#fff;color:#1F7A4D}
+.hl-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hl{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--cartao);border:1px solid var(--contorno);border-radius:var(--r-lg);padding:12px 16px}
+.hl-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--mare-clara);color:var(--mare)}
+.hl-ic .ic{width:19px;height:19px}
+.hl.ok .hl-ic{background:#E3F4EA;color:#1F7A4D}
+.hl.ruim .hl-ic{background:#FBE6E1;color:#B5432B}
+.hl-txt{font-size:14.5px;overflow-wrap:anywhere}
+.hl-txt a{color:var(--mare-funda);font-weight:600}
+.hl-txt small{display:block;margin-top:3px;color:var(--apagado);font-size:12.5px}
+.hl-motivo{margin:4px 0 0;color:var(--calmo);font-size:14px}
+.hl-filtros{grid-template-columns:minmax(0,1fr) 260px}
+@media (max-width:860px){.hl-filtros{grid-template-columns:minmax(0,1fr)}.hl{grid-template-columns:34px minmax(0,1fr)}.hl .ev-hora{grid-column:2}}

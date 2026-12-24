@@ -194,6 +194,21 @@
   function atualizarResumo() {
     return api("GET", "/admin/borai/resumo").then(function (r) { estado.resumo = r; return r; });
   }
+  function comResumo() { return estado.resumo ? Promise.resolve(estado.resumo) : atualizarResumo().catch(function () { return {}; }); }
+  // a mesma faixa de números do Início, em todas as abas: [ícone, rótulo, valor, linha de baixo, "ouro"?, link?]
+  function faixa(itens) {
+    return '<section class="historia faixa-num">' + itens.map(function (x) {
+      var tag = x[5] ? 'a href="' + esc(x[5]) + '"' : "div";
+      return "<" + tag + ' class="hist-passo' + (x[4] ? " " + x[4] : "") + '"><span class="hp-ic">' + ic(x[0]) + '</span><span class="hp-rot">' + esc(x[1]) + '</span><b class="hp-val">' + x[2] + "</b><small>" + esc(x[3] || "") + "</small></" + (x[5] ? "a" : "div") + ">";
+    }).join("") + "</section>";
+  }
+  // nome e área de quem é do time, no lugar do e-mail
+  function comTime() { return estado.time ? Promise.resolve(estado.time) : api("GET", "/admin/borai/time").then(function (r) { estado.time = r.itens || []; return estado.time; }).catch(function () { return []; }); }
+  function quemDoTime(email) {
+    if (!email || email === "sistema") return { nome: "Sistema", area: "automático" };
+    var m = (estado.time || []).filter(function (x) { return x.email === email || x.emailBorai === email; })[0];
+    return m ? { nome: m.nome || primeiro("", m.email), area: m.areaNome || PAPEL[m.papel] || "" } : { nome: primeiro("", email), area: "" };
+  }
 
   // ── cartão de lugar ────────────────────────────────────────────────
   function estrelas(l) {
@@ -282,7 +297,9 @@
         return '<div class="fu-linha"><span>' + x[0] + '</span><div class="fu-barra"><i style="width:' + Math.max(x[1] ? 4 : 0, (x[1] / fmax) * 100) + '%"></i></div><b>' + milhar(x[1]) + "</b></div>";
       }).join("");
       var meta = Math.min(100, (pa.reais / pa.meta) * 100);
-      var faltaTxt = Object.keys(pa.faltas).sort(function (x, y) { return pa.faltas[y] - pa.faltas[x]; }).map(function (k) { return pa.faltas[k] + " sem " + (k === "fotos" ? "as 3 fotos" : (FALTA[k] || k).toLowerCase()); }).join(", ");
+      var desligados = pa.desligados != null ? pa.desligados : Math.max(0, (pa.completos || 0) - (pa.noApp || 0));
+      var deslTxt = desligados ? desligados + (desligados === 1 ? " com a página completa, mas com a chave Visível desligada" : " com a página completa, mas com a chave Visível desligada") : "";
+      var faltaTxt = [deslTxt].concat(Object.keys(pa.faltas).sort(function (x, y) { return pa.faltas[y] - pa.faltas[x]; }).map(function (k) { return pa.faltas[k] + " sem " + (k === "fotos" ? "as 3 fotos" : (FALTA[k] || k).toLowerCase()); })).filter(Boolean).join(", ");
       var proximo = !pa.reais ? "Nenhum parceiro cadastrado ainda. O primeiro cadastro aparece aqui na hora."
         : pa.noApp < pa.reais ? (pa.reais - pa.noApp) + (pa.reais - pa.noApp === 1 ? " parceiro ainda não aparece" : " parceiros ainda não aparecem") + " no app" + (faltaTxt ? ": " + faltaTxt + "." : ".")
         : "Todos os parceiros cadastrados já aparecem no app.";
@@ -311,7 +328,7 @@
         (vazio ? comeco : '<section class="historia">' + historia + "</section>" +
         '<div class="ini-grade"><section class="cartao ini-grafico"><div class="ig-topo"><h2>Enviados x chegadas</h2><span class="legenda"><i class="l-env"></i>Visitas enviadas <i class="l-che"></i>Chegadas com QR</span></div>' + graficoSerie(d.serie) + "</section>" +
         '<section class="cartao ini-funil"><h2>O caminho das pessoas</h2><p class="calmo pequeno">Pessoas diferentes no período.</p>' + funil + '</section></div>') +
-        '<div class="ini-grade"><section class="cartao ini-parceiros"><h2>Parceiros</h2><div class="meta"><b>' + milhar(pa.reais) + '</b><span>de ' + pa.meta + " na meta da partida</span></div>" + '<div class="meta-barra"><i style="width:' + meta + '%"></i></div><div class="meta-nums"><span><b>' + milhar(pa.noApp) + "</b> aparecem no app</span><span><b>" + milhar(pa.completos) + '</b> com a página completa</span></div><p class="proximo">' + ic("i-raio") + esc(proximo) + "</p>" +
+        '<div class="ini-grade"><section class="cartao ini-parceiros"><h2>Parceiros</h2><div class="meta"><b>' + milhar(pa.reais) + '</b><span>de ' + pa.meta + " na meta da partida</span></div>" + '<div class="meta-barra"><i style="width:' + meta + '%"></i></div><div class="meta-nums"><span><b>' + milhar(pa.noApp) + "</b> aparecem no app</span><span><b>" + milhar(pa.completos) + '</b> com a página completa' + (desligados ? " (" + milhar(desligados) + " com a chave Visível desligada)" : "") + '</span></div><p class="proximo">' + ic("i-raio") + esc(proximo) + "</p>" +
         '<h3 class="rg-titulo">Regiões de lançamento</h3>' + regioes + "</section>" +
         '<div class="ini-lado"><section class="cartao"><h2>Para fazer hoje</h2><ul class="para-fazer">' + fazer + '</ul></section><section class="cartao"><div class="ig-topo"><h2>Agora no Boraí</h2>' + (d.aoVivo.length > 4 && !estado.demo ? '<a class="ver-tudo" href="#momentos">Ver tudo</a>' : "") + '</div><ul class="feed-lista">' + vivo + "</ul></section></div></div>");
       app.querySelectorAll("[data-dias]").forEach(function (bt) { bt.onclick = function () { ini.dias = Number(bt.dataset.dias); telaInicio(); }; });
@@ -429,7 +446,8 @@
 
   function telaParceiros(manter) {
     if (!manter) carregando("parceiros");
-    api("GET", "/admin/borai/lugares?" + consulta()).then(function (r) {
+    Promise.all([api("GET", "/admin/borai/lugares?" + consulta()), comResumo()]).then(function (rr) {
+      var r = rr[0], rs = rr[1] || {};
       var f = estado.filtro;
       var chips = TIPOS.map(function (t) { return '<button type="button" class="chip ' + (f.tipo === t[0] ? "ativo" : "") + '" data-t="' + t[0] + '">' + t[1] + "</button>"; }).join("");
       var opt = function (v, t, atual) { return '<option value="' + v + '"' + (v === atual ? " selected" : "") + ">" + t + "</option>"; };
@@ -438,7 +456,14 @@
       var ord = [["atencao", "Quem precisa de atenção"], ["nome", "Nome"], ["nota", "Nota"], ["resposta", "Mais rápidos"], ["recentes", "Mais novos"]].map(function (s) { return opt(s[0], s[1], f.ordem); }).join("");
       var fim = estado.pagina * 48 < r.total;
       casca("parceiros",
-        '<div class="cabeca"><div><h1>Parceiros</h1><p>' + r.total + " lugar" + (r.total === 1 ? "" : "es") + " · bares, restaurantes, hotéis, pousadas, pubs e serviços</p></div></div>" +
+        '<div class="cabeca"><div><h1>Parceiros</h1><p>' + r.total + " lugar" + (r.total === 1 ? "" : "es") + " com esses filtros · bares, restaurantes, hotéis, pousadas, pubs e serviços</p></div></div>" +
+        (rs.reais != null ? faixa([
+          ["i-lugar", "Parceiros", milhar(rs.reais), "fora os " + milhar(rs.fakes) + " de exemplo"],
+          ["i-check", "Aparecem no app", milhar(rs.apareceNoBorai), milhar(rs.completos) + " com a página completa"],
+          ["i-alerta", "Com itens faltando", milhar(rs.incompletos), "precisam completar a página"],
+          ["i-raio", "Em standby", milhar(rs.standby), "chave Visível desligada"],
+          ["i-estrela", "Nota abaixo de 4", milhar(rs.notaBaixa), "recebem aviso e aparecem menos", rs.notaBaixa ? "ouro" : ""],
+        ]) : "") +
         '<div class="chips">' + chips + "</div>" +
         '<div class="filtros"><label class="busca">' + ic("i-lupa") + '<input id="q" type="search" placeholder="Buscar pelo nome ou cidade" value="' + esc(f.q) + '"></label>' +
         '<select id="cidade" aria-label="Cidade">' + cidades + '</select><select id="sit" aria-label="Situação">' + sit + '</select><select id="ord" aria-label="Ordem">' + ord + "</select></div>" +
@@ -651,7 +676,9 @@
           '<header class="sel-topo m-' + k + '"><span class="disco grande">' + ic(SELO[k].ic) + '</span><div class="sel-nome"><h2>' + SELO[k].nome + "</h2><p>" + esc(SELO[k].desc) + '</p></div><div class="sel-quantos"><b>' + r.total + "</b><span>" + (r.total === 1 ? "lugar tem" : "lugares têm") + "</span></div></header>" +
           '<div class="sel-corpo"><div class="sel-col"><h3>Regra</h3>' + regras + "<h3>Como dar</h3>" + passos + '</div><div class="sel-col"><h3>Quem tem</h3>' + tem + "</div>" + sug + "</div></section>";
       };
+      var podemGanhar = reaisL.filter(function (l) { return l.apareceNoBorai && !l.notaBaixa && !(l.selos || []).some(function (s) { return s.selo === "achadinho"; }); }).length;
       casca("selos", '<div class="cabeca"><div><h1>Selos</h1><p>Os selos que o viajante vê no app e a regra de cada um.</p></div></div>' +
+        faixa(ks.map(function (k, i) { return [SELO[k].ic, SELO[k].nome, milhar(rs[i].total), rs[i].total === 1 ? "lugar tem" : "lugares têm", "", "#selo-" + k]; }).concat([["i-raio", "Podem ganhar o Achadinho", milhar(podemGanhar), "já aparecem no app e têm nota boa", podemGanhar ? "ouro" : "", "#selo-achadinho"]])) +
         '<nav class="chips sel-atalhos">' + ks.map(function (k, i) { return '<a class="chip" href="#selo-' + k + '">' + ic(SELO[k].ic) + SELO[k].nome + " <b>" + rs[i].total + "</b></a>"; }).join("") + "</nav>" +
         '<div class="selos-lista">' + ks.map(function (k, i) { return cartaoSelo(k, rs[i]); }).join("") + "</div>");
       app.querySelectorAll(".sel-atalhos a").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); }; });
@@ -664,6 +691,8 @@
     carregando("indicacao");
     Promise.all([api("GET", "/admin/borai/convites"), api("GET", "/admin/borai/time")]).then(function (rs) {
       var convites = rs[0].itens, time = rs[1].itens;
+      estado.time = time;
+      var contaEstado = function (e) { return convites.filter(function (c) { return c.estado === e; }).length; };
       var curadores = time.filter(function (m) { return m.ativo && (m.papel === "curador" || m.papel === "dono"); });
       var abertos = convites.filter(function (c) { return ["convidado", "agendado", "visitado"].indexOf(c.estado) >= 0; });
       var fechados = convites.filter(function (c) { return abertos.indexOf(c) < 0; });
@@ -677,15 +706,22 @@
         if (c.estado !== "visitado" && abertos.indexOf(c) >= 0) acoes.push('<button class="bt perigo mini" data-cancelar="' + c.id + '">Cancelar</button>');
         var v = c.visita;
         return '<div class="cartao convite"><div class="tags">' + (c.fake ? '<span class="tag fake">FAKE</span>' : "") + '<span class="tag ' + (c.estado === "aprovado" ? "ok" : c.estado === "recusado" || c.estado === "cancelado" ? "ruim" : "mare") + '">' + esc(c.estado) + "</span></div>" +
-          '<h3><a href="#lugar/' + encodeURIComponent(c.lugarId) + '">' + esc(c.lugarNome) + '</a></h3><div class="calmo pequeno">' + esc(c.cidade) + " · aberto por " + esc(c.por) + " em " + esc(data(c.criadoEm)) + "</div>" + (abertos.indexOf(c) >= 0 ? trilha : "") +
-          (c.agendadoPara ? '<div class="pequeno">Visita: <b>' + esc(data(c.agendadoPara)) + "</b> com " + esc(c.curador) + "</div>" : "") +
+          '<h3><a href="#lugar/' + encodeURIComponent(c.lugarId) + '">' + esc(c.lugarNome) + '</a></h3><div class="calmo pequeno">' + esc(c.cidade) + " · aberto por " + esc(quemDoTime(c.por).nome) + " em " + esc(data(c.criadoEm)) + "</div>" + (abertos.indexOf(c) >= 0 ? trilha : "") +
+          (c.agendadoPara ? '<div class="pequeno">Visita: <b>' + esc(data(c.agendadoPara)) + "</b> com " + esc(quemDoTime(c.curador).nome) + "</div>" : "") +
           (v ? '<div class="pequeno">Notas da visita: estrutura ' + num(v.notas.estrutura) + " · atendimento " + num(v.notas.atendimento) + " · limpeza " + num(v.notas.limpeza) + " · experiência " + num(v.notas.experiencia) + " → <b>média " + num(v.media) + "</b>" + (v.observacao ? "<br>“" + esc(v.observacao) + "”" : "") + "</div>" : "") +
-          (c.decisao ? '<div class="pequeno calmo">Decisão de ' + esc(c.decisao.por) + ": “" + esc(c.decisao.motivo) + "”</div>" : "") +
+          (c.decisao ? '<div class="pequeno calmo">Decisão de ' + esc(quemDoTime(c.decisao.por).nome) + ": “" + esc(c.decisao.motivo) + "”</div>" : "") +
           (c.requisitosNaHora && !c.requisitosNaHora.ok && abertos.indexOf(c) >= 0 ? '<div class="pequeno calmo">Na abertura faltava: ' + c.requisitosNaHora.falta.map(esc).join("; ") + "</div>" : "") +
           (acoes.length ? '<div class="acoes">' + acoes.join("") + "</div>" : "") + "</div>";
       };
       casca("indicacao",
         '<div class="cabeca"><div><h1>Indicação do time Boraí</h1><p>Convidado → agendado → visitado → aprovado. O selo só sai depois da visita da curadoria.</p></div><a class="bt claro" href="#parceiros">Abrir convite pela ficha</a></div>' +
+        faixa([
+          ["i-balao", "Convidados", milhar(contaEstado("convidado")), "esperando agendar a visita"],
+          ["i-guia", "Visita agendada", milhar(contaEstado("agendado")), "a curadoria vai até lá"],
+          ["i-lupa", "Visitados", milhar(contaEstado("visitado")), "esperando a decisão do time", contaEstado("visitado") ? "ouro" : ""],
+          ["i-selo", "Aprovados", milhar(contaEstado("aprovado")), "ganharam a Indicação"],
+          ["i-alerta", "Recusados ou cancelados", milhar(contaEstado("recusado") + contaEstado("cancelado")), "ficam no histórico"],
+        ]) +
         '<div class="secao"><h2>Abertos <span class="tag">' + abertos.length + "</span></h2>" + (abertos.length ? '<div class="grade g3">' + abertos.map(cartao).join("") + "</div>" : '<div class="cartao vazio"><b>Nenhum convite aberto</b>Abra pela ficha de um parceiro com notas muito boas.</div>') + "</div>" +
         (fechados.length ? '<div class="secao"><h2>Já decididos</h2><div class="grade g3">' + fechados.map(cartao).join("") + "</div></div>" : ""));
       var acha = function (id) { return convites.filter(function (c) { return c.id === id; })[0]; };
@@ -736,6 +772,12 @@
       }).join("");
       casca("selecoes",
         '<div class="cabeca"><div><h1>Boraí Seleções</h1><p>O guia dos melhores, aprovado pelo time.</p></div></div>' +
+        faixa([
+          ["i-guia", "No guia", milhar(aprovados.length), "aprovados pelo time"],
+          ["i-check", "Candidatos", milhar(c.candidatos.length), "já cumprem a regra", c.candidatos.length ? "ouro" : ""],
+          ["i-raio", "Quase lá", milhar(c.quaseLa.length), "falta pouco para a regra"],
+          ["i-estrela", "Nota mínima", num(R.notaMin), "com " + R.minAvaliacoes + " avaliações com QR"],
+        ]) +
         '<div class="cartao numero ouro">' + ic("i-guia") + '<span class="rotulo">A regra</span><span class="det" style="font-size:15px;color:var(--texto)">Nota <b>' + num(R.notaMin) + " ou mais</b>, com pelo menos <b>" + R.minAvaliacoes + " avaliações com QR</b> nos últimos " + R.janelaMeses + " meses, " + Math.round(R.minBoas * 100) + "% delas com 4 ou 5 estrelas e nenhuma de 1 ou 2. Lugar de exemplo (fake) não entra.</span></div>" +
         '<div class="secao"><h2>No guia <span class="tag">' + aprovados.length + "</span></h2>" + (aprovados.length ? '<div class="lugares">' + aprovados.map(cartaoLugar).join("") + "</div>" : '<div class="cartao vazio"><b>O guia ainda está em branco</b>Os primeiros entram aqui assim que o time aprovar um candidato.</div>') + "</div>" +
         '<div class="secao"><h2>Candidatos <span class="tag">' + c.candidatos.length + "</span></h2>" + (cand ? '<div class="grade g3">' + cand + "</div>" : '<div class="cartao vazio"><b>Nenhum candidato agora</b>Ninguém chegou ainda às ' + R.minAvaliacoes + " avaliações com nota " + num(R.notaMin) + ".</div>") + "</div>" +
@@ -756,6 +798,11 @@
     api("GET", "/admin/borai/especiais").then(function (r) {
       casca("especiais",
         '<div class="cabeca"><div><h1>Parceiros especiais</h1><p>Quem tem a Indicação do time ou está no Boraí Seleções.</p></div></div>' +
+        faixa([
+          ["i-coroa", "Especiais", milhar(r.itens.length), "aparecem em destaque no app", "ouro"],
+          ["i-selo", "Com a Indicação do time", milhar(r.itens.filter(function (l) { return (l.selos || []).some(function (s) { return s.selo === "indicacao"; }); }).length), "visitados e aprovados", "", "#indicacao"],
+          ["i-guia", "No Boraí Seleções", milhar((estado.resumo || {}).selecoes || 0), "no guia dos melhores", "", "#selecoes"],
+        ]) +
         (r.itens.length ? '<div class="lugares">' + r.itens.map(cartaoLugar).join("") + "</div>" : '<div class="cartao vazio"><b>Nenhum especial ainda</b>O primeiro aparece quando um parceiro ganhar a Indicação do time ou entrar no Boraí Seleções.</div>'));
     }).catch(function (e) { falhou("especiais", e); });
   }
@@ -788,6 +835,12 @@
       var grupos = ordemAreas.map(function (a) { return '<div class="grupo-area"><h3>' + esc(a) + ' <span class="tag">' + porArea[a].length + "</span></h3>" + porArea[a].map(pessoa).join("") + "</div>"; }).join("");
       casca("time",
         '<div class="cabeca"><div><h1>Time</h1><p>Quem entra no painel, por área.</p></div></div>' +
+        faixa([
+          ["i-gente", "No time", milhar(r.itens.filter(function (m) { return m.ativo; }).length), "pessoas com acesso ao painel"],
+          ["i-guia", "Áreas", milhar(ordemAreas.filter(function (a) { return a !== "Saíram do time"; }).length), "com gente hoje"],
+          ["i-check", "Já entraram", milhar(r.itens.filter(function (m) { return m.ativo && m.jaEntrou; }).length), "usaram o painel pelo menos uma vez"],
+          ["i-alerta", "Ainda não entraram", milhar(r.itens.filter(function (m) { return m.ativo && !m.jaEntrou; }).length), "chamadas, mas sem entrar"],
+        ]) +
         '<div class="grade g-time"><div class="cartao"><h2 style="margin-bottom:12px">Quem está no time</h2>' + grupos + "</div>" +
         (dono ? '<form class="cartao" id="f-promover"><h2>Chamar uma pessoa para o time</h2><p class="calmo">Ela recebe uma mensagem de parabéns no app e no painel.</p>' + campos() +
           '<div class="erro" hidden></div><button class="bt ouro largo">Chamar para o time</button></form>' : '<div class="cartao"><h2>Chamar para o time</h2><p class="calmo">Só o dono coloca e tira gente do time.</p></div>') + "</div>");
@@ -817,10 +870,68 @@
   }
 
   // ── Histórico ──────────────────────────────────────────────────────
+  var GRUPO_DA_ACAO = [
+    [/^selo_/, "selos", "Selos", "i-joia"], [/^convite_/, "indicacao", "Indicação", "i-selo"], [/^selecoes_/, "selecoes", "Seleções", "i-guia"],
+    [/^time_/, "time", "Time", "i-gente"], [/^(recado|aviso_geral)/, "recados", "Recados", "i-enviar"], [/^conversa/, "conversas", "Conversas", "i-balao"],
+    [/^chegadas_/, "chegadas", "Chegadas", "i-carro"], [/./, "parceiros", "Parceiros", "i-lugar"],
+  ];
+  function grupoDaAcao(acao) { for (var i = 0; i < GRUPO_DA_ACAO.length; i++) if (GRUPO_DA_ACAO[i][0].test(acao || "")) return GRUPO_DA_ACAO[i]; return GRUPO_DA_ACAO[GRUPO_DA_ACAO.length - 1]; }
+  function fichaDoLivro(x) {
+    var g = grupoDaAcao(x.acao), q = quemDoTime(x.por);
+    var alvo = x.lugarNome ? (x.lugarId ? '<a href="#lugar/' + encodeURIComponent(x.lugarId) + '">' + esc(x.lugarNome) + "</a>" : esc(x.lugarNome)) : esc(x.alvo || "");
+    var selo = x.selo ? " <b>" + esc((SELO[x.selo] || {}).nome || x.selo) + "</b> " + (x.acao === "selo_dado" ? "a" : "de") + " " : " ";
+    var cls = /dado|entrou|aprovado/.test(x.acao) ? "ok" : /tirado|saiu|recusado|cancelado|excluidas/.test(x.acao) ? "ruim" : "";
+    return '<li class="hl ' + cls + '"><span class="hl-ic">' + ic(g[3]) + '</span><div class="hl-txt"><div><b>' + esc(q.nome) + "</b> " + esc(ACAO[x.acao] || x.acao) + selo + alvo + (x.area ? " (" + esc(x.area) + ")" : "") + "</div>" +
+      (x.motivo ? '<p class="hl-motivo">“' + esc(x.motivo) + "”</p>" : "") +
+      '<small>' + esc(q.area || "") + (q.area ? " · " : "") + esc(g[2]) + '</small></div><span class="ev-hora">' + horaDeBrasilia(x.em) + "</span></li>";
+  }
   function telaHistorico() {
     carregando("historico");
-    api("GET", "/admin/borai/historico").then(function (r) {
-      casca("historico", '<div class="cabeca"><div><h1>Histórico</h1><p>Tudo o que o time fez, com quem e quando. Nada se apaga.</p></div></div><div class="cartao">' + livro(r.itens, "Nada ainda. A primeira ação do time aparece aqui.") + "</div>");
+    var filtro = { grupo: "", quem: "", q: "" };
+    Promise.all([api("GET", "/admin/borai/historico?tamanho=500"), comTime()]).then(function (rr) {
+      var r = rr[0], itens = r.itens || [];
+      var hoje = diaDeBrasilia(new Date().toISOString()), semana = diaDeBrasilia(new Date(Date.now() - 6 * 864e5).toISOString());
+      var pessoas = {};
+      itens.forEach(function (x) { if (x.por && x.por !== "sistema") pessoas[x.por] = 1; });
+      var cont = {};
+      itens.forEach(function (x) { var g = grupoDaAcao(x.acao)[1]; cont[g] = (cont[g] || 0) + 1; });
+      var chips = '<button type="button" class="chip ativo" data-g="">Tudo <small>' + milhar(itens.length) + "</small></button>" +
+        GRUPO_DA_ACAO.filter(function (g) { return cont[g[1]] && (g[1] !== "conversas" || CONVERSAS_NO_AR); }).map(function (g) { return '<button type="button" class="chip" data-g="' + g[1] + '">' + g[2] + " <small>" + milhar(cont[g[1]]) + "</small></button>"; }).join("");
+      var quem = Object.keys(pessoas).map(function (e) { return [e, quemDoTime(e).nome]; }).sort(function (a, b) { return a[1].localeCompare(b[1], "pt-BR"); });
+      casca("historico",
+        '<div class="cabeca"><div><h1>Histórico</h1><p>Tudo o que o time fez, com quem e quando. Nada se apaga.</p></div></div>' +
+        faixa([
+          ["i-livro", "Ações guardadas", milhar(r.total || itens.length), itens.length < (r.total || 0) ? "aqui as " + milhar(itens.length) + " mais recentes" : "desde o primeiro dia"],
+          ["i-raio", "Hoje", milhar(itens.filter(function (x) { return diaDeBrasilia(x.em) === hoje; }).length), "ações do time hoje"],
+          ["i-check", "Nos últimos 7 dias", milhar(itens.filter(function (x) { return diaDeBrasilia(x.em) >= semana; }).length), "ações na semana"],
+          ["i-gente", "Pessoas que agiram", milhar(quem.length), "do time, fora o sistema"],
+        ]) +
+        '<div class="secao livro-envios"><div class="le-topo"><h2>O que o time fez</h2><span class="le-trava">' + ic("i-livro") + "Fica guardado: não se edita nem se apaga</span></div>" +
+        '<div class="le-filtros hl-filtros"><label class="campo le-busca"><span class="sr">Buscar</span>' + ic("i-lupa") + '<input id="hl-q" type="search" placeholder="Buscar no histórico"></label>' +
+        '<label class="campo"><span class="sr">Quem fez</span><select id="hl-quem"><option value="">Quem fez: todos</option>' + quem.map(function (p) { return '<option value="' + esc(p[0]) + '">' + esc(p[1]) + "</option>"; }).join("") + '<option value="sistema">Sistema</option></select></label></div>' +
+        '<div class="chips le-chips">' + chips + "</div><div id=\"hl-lista\"></div></div>");
+      var lista = document.getElementById("hl-lista");
+      var sem = function (t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
+      var desenhar = function () {
+        var b = sem(filtro.q);
+        var vis = itens.filter(function (x) {
+          if (filtro.grupo && grupoDaAcao(x.acao)[1] !== filtro.grupo) return false;
+          if (filtro.quem && x.por !== filtro.quem) return false;
+          if (b && ![quemDoTime(x.por).nome, ACAO[x.acao] || x.acao, x.lugarNome, x.alvo, x.motivo].some(function (v) { return sem(v).indexOf(b) >= 0; })) return false;
+          return true;
+        });
+        if (!vis.length) { lista.innerHTML = '<div class="vazio"><b>' + (itens.length ? "Nada com esse filtro" : "Nada ainda") + "</b>" + (itens.length ? "Tente outra palavra ou tire um filtro." : "A primeira ação do time aparece aqui.") + "</div>"; return; }
+        var dias = [], atual = null;
+        vis.forEach(function (x) { var d = diaDeBrasilia(x.em); if (!atual || atual.dia !== d) dias.push((atual = { dia: d, itens: [] })); atual.itens.push(x); });
+        lista.innerHTML = dias.map(function (g) { return '<section class="le-dia"><h3>' + esc(nomeDoDia(g.dia)) + " <small>" + g.itens.length + (g.itens.length === 1 ? " ação" : " ações") + '</small></h3><ul class="hl-lista">' + g.itens.map(fichaDoLivro).join("") + "</ul></section>"; }).join("");
+      };
+      desenhar();
+      var espera = null;
+      document.getElementById("hl-q").oninput = function (e) { clearTimeout(espera); espera = setTimeout(function () { filtro.q = e.target.value.trim(); desenhar(); }, 200); };
+      document.getElementById("hl-quem").onchange = function (e) { filtro.quem = e.target.value; desenhar(); };
+      app.querySelectorAll(".le-chips .chip").forEach(function (c) {
+        c.onclick = function () { app.querySelectorAll(".le-chips .chip").forEach(function (o) { o.classList.toggle("ativo", o === c); }); filtro.grupo = c.dataset.g; desenhar(); };
+      });
     }).catch(function (e) { falhou("historico", e); });
   }
 
@@ -1020,11 +1131,12 @@
     carregando("chegadas");
     api("GET", "/admin/borai/chegadas?" + qsChegadas()).then(function (r) {
       var g = r.geral, t = g.total;
-      var resumo = '<div class="chg-resumo">' +
-        '<div class="cartao chg-card"><small>Enviados pelo Boraí</small><b>' + milhar(t.enviados) + "</b><span>" + milhar(t.pessoasEnviadas) + " pessoas · " + milhar(g.reservas.enviados) + " reservas e " + milhar(g.borai.enviados) + " Boraí!</span></div>" +
-        '<div class="cartao chg-card"><small>Já deviam ter acontecido</small><b>' + milhar(t.devidas) + "</b><span>" + milhar(t.aAcontecer) + " ainda vão acontecer</span></div>" +
-        '<div class="cartao chg-card lido"><small>Chegadas com QR lido</small><b>' + pct(g.taxas && g.taxas.qrLido) + "</b><span>" + milhar(t.qrLido) + " visitas · " + milhar(t.pessoasQr) + " pessoas</span></div>" +
-        '<div class="cartao chg-card sem"><small>Sem leitura do QR</small><b>' + pct(g.taxas && g.taxas.semLeitura) + "</b><span>" + milhar(t.semLeitura) + " visitas passaram do dia sem o QR</span></div></div>";
+      var resumo = faixa([
+        ["i-enviar", "Enviados pelo Boraí", milhar(t.enviados), milhar(t.pessoasEnviadas) + " pessoas · " + milhar(g.reservas.enviados) + " reservas e " + milhar(g.borai.enviados) + " Boraí!"],
+        ["i-guia", "Já deviam ter acontecido", milhar(t.devidas), milhar(t.aAcontecer) + " ainda vão acontecer"],
+        ["i-check", "Chegadas com QR lido", pct(g.taxas && g.taxas.qrLido), milhar(t.qrLido) + " visitas · " + milhar(t.pessoasQr) + " pessoas", "lido"],
+        ["i-alerta", "Sem leitura do QR", pct(g.taxas && g.taxas.semLeitura), milhar(t.semLeitura) + " visitas passaram do dia sem o QR", "ouro"],
+      ]);
       var linhas = r.itens.length ? r.itens.map(function (x) {
         var c = x.total;
         var comp = x.poucosDados ? '<span class="tag">Poucos dados</span>' : '<span class="chg-comp"><b>' + pct(x.taxas.semLeitura) + "</b> sem leitura" + (x.media ? " · média do tipo " + pct(x.media.semLeitura) : "") + "</span>";
@@ -1443,13 +1555,13 @@
   }
   function placarUso(p) {
     var v = p.viajantes, pa = p.parceiros;
-    var card = function (cls, rot, a, b, det) { return '<div class="cartao uso-pl ' + cls + '"><span class="rotulo">' + rot + '</span><span class="valor">' + milhar(a + b) + '</span><span class="det">' + milhar(a) + " viajante" + (a === 1 ? "" : "s") + " · " + milhar(b) + " parceiro" + (b === 1 ? "" : "s") + "</span>" + (det ? '<span class="det calmo">' + det + "</span>" : "") + "</div>"; };
-    return '<div class="grade g4 uso-placar">' +
-      card("agora", '<i class="pulso"></i>Ativos agora', v.agora, pa.agora, "nos últimos 15 minutos") +
-      card("", "Ativos hoje", v.hoje, pa.hoje, "desde a meia-noite (Brasília)") +
-      card("", "Ativos em 7 dias", v.semana, pa.semana, "") +
-      card("", "Todos que já usaram", v.total, pa.total, p.visitantes ? milhar(p.visitantes.conversas) + " conversa" + (p.visitantes.conversas === 1 ? "" : "s") + " de visitantes sem conta" : "") +
-      "</div>";
+    var quem = function (a, b) { return milhar(a) + " viajante" + (a === 1 ? "" : "s") + " · " + milhar(b) + " parceiro" + (b === 1 ? "" : "s"); };
+    return faixa([
+      ["i-raio", "Ativos agora", milhar(v.agora + pa.agora), quem(v.agora, pa.agora) + " · últimos 15 minutos", "agora"],
+      ["i-check", "Ativos hoje", milhar(v.hoje + pa.hoje), quem(v.hoje, pa.hoje) + " · desde a meia-noite"],
+      ["i-guia", "Ativos em 7 dias", milhar(v.semana + pa.semana), quem(v.semana, pa.semana)],
+      ["i-gente", "Todos que já usaram", milhar(v.total + pa.total), quem(v.total, pa.total) + (p.visitantes ? " · " + milhar(p.visitantes.conversas) + " conversa" + (p.visitantes.conversas === 1 ? "" : "s") + " de visitantes sem conta" : "")],
+    ]);
   }
   function telaUso(p) {
     uso.f = { q: p.q || "", tipo: p.tipo || "", ativo: p.ativo || "", cidade: p.cidade || "", ordem: p.ordem || "", soConversou: p.so === "sim", pediu: p.pediu === "sim" };
