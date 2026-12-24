@@ -310,7 +310,7 @@
       var linha = function (x) {
         var acima = x.tipo === "pessoas_acima_da_reserva" || x.tipo === "pessoas_acima_do_teto";
         var diz = x.tipo === "pessoas_acima_do_teto"
-          ? "Grupo de " + c.milhar(x.confirmadas || x.reservadas || x.carimbos) + " pessoas (mais de 50)"
+          ? "Grupo de " + c.milhar(x.confirmadas || x.reservadas) + " pessoas: " + c.milhar(x.carimbos || 50) + " carimbos, o máximo por visita"
           : acima ? "Confirmou " + c.milhar(x.confirmadas) + " pessoas numa reserva de " + c.milhar(x.reservadas)
           : c.milhar(x.chegadas) + " chegadas da mesma pessoa no mesmo dia";
         return '<li class="rp-conf ' + (acima ? "acima" : "muitas") + '"><span class="rp-conf-ic">' + ic(acima ? "i-gente" : "i-carro") + "</span>" +
@@ -321,7 +321,7 @@
       return '<section class="secao"><div class="rp-sec-topo"><h2>' + ic("i-lupa") + "Para conferir " + (lista.length ? '<span class="tag ouro">' + lista.length + "</span>" : "") + "</h2></div>" +
         '<p class="calmo rp-sec-diz">O motor marca o que foge do comum: 3 pessoas ou mais acima da reserva, grupo de mais de 50, ou 3 chegadas ou mais da mesma pessoa no mesmo lugar e dia. Só avisa: a visita vale. Ninguém é identificado.</p>' +
         (lista.length ? '<ul class="cartao rp-confs">' + lista.map(linha).join("") + "</ul>"
-          : '<div class="cartao rp-numeros-logo">' + ic("i-check") + "<div><b>Nada fora do comum</b><span>Visitas com muito mais gente que a reserva ou muitas chegadas no mesmo dia aparecem aqui.</span></div></div>") + "</section>";
+          : '<div class="cartao rp-numeros-logo">' + ic("i-check") + "<div><b>Nada fora do comum</b><span>Visitas com muito mais gente que a reserva, grupos de mais de 50 pessoas ou muitas chegadas no mesmo dia aparecem aqui.</span></div></div>") + "</section>";
     }
 
     // ── pedidos de revisão do repasse, feitos pelo parceiro no app ──
