@@ -1468,3 +1468,66 @@ a.hist-passo:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(
 .janela .botoes{flex-wrap:wrap}
 .janela .botoes [data-extra]{margin-right:auto}
 @media (max-width:520px){.janela .botoes [data-extra]{flex-basis:100%;margin-right:0}}
+/* mapa: cartão rico (nota, movimento, selos, Seleções) */
+.mp-c-bloco{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:12px;background:var(--fundo)}
+.mp-c-bloco>small{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--calmo)}
+.mp-c-sem{font-size:13.5px;font-weight:600;color:#3E4C59}
+.mp-c-nota-bloco>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.mp-c-nota-bloco>div>b{font:800 20px var(--titulo);color:#14324A}
+.mp-c-nota-bloco>div>span{font-size:13px;color:var(--calmo)}
+.mp-estrelas{position:relative;display:inline-block;font-size:19px;line-height:1;letter-spacing:1px}
+.mp-estrelas>span:first-child{color:#D8DEE3}
+.mp-estrelas>span+span{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#F2A93B}
+.mp-c-mov>div{display:flex;align-items:center;gap:8px}
+.mp-c-mov>div>b{font:800 16px var(--titulo);color:#14324A}
+.mp-c-mov>span{font-size:13.5px;font-weight:600;color:#3E4C59}
+.mp-c-mov>em{font-style:normal;font-size:11.5px;line-height:1.35;color:var(--calmo)}
+.mp-mov-barras{display:inline-flex;align-items:flex-end;gap:2px;height:16px}
+.mp-mov-barras u{display:block;width:5px;border-radius:2px;background:#CBD3DA}
+.mp-mov-barras u:nth-child(1){height:6px}.mp-mov-barras u:nth-child(2){height:11px}.mp-mov-barras u:nth-child(3){height:16px}
+.mp-c-mov.comecando .mp-mov-barras u:nth-child(1),.mp-c-mov.bom .mp-mov-barras u:nth-child(-n+2),.mp-c-mov.muito .mp-mov-barras u{background:#2E9E6E}
+.mp-c-selos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.mp-c-selos li{display:flex;align-items:center;gap:10px}
+.mp-c-selos li>span{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--cor);box-shadow:0 0 0 3px #fff,0 0 0 4px var(--cor)}
+.mp-c-selos li>span .ic{width:17px;height:17px;color:#fff}
+.mp-c-selos b{display:block;font:700 14px var(--titulo);color:#14324A}
+.mp-c-selos small{font-size:12px;color:var(--calmo)}
+.mp-c-selecao{background:linear-gradient(135deg,#FFF6DF,#FFEBC2)}
+.mp-c-selecao>div{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.mp-c-selecao .ic{width:18px;height:18px;color:#C27A1F}
+.mp-c-selecao b{font:800 14.5px var(--titulo);color:#6B4A00}
+.mp-c-selecao span{font-size:11.5px;font-weight:700;color:#6B4A00;background:#fff;border-radius:999px;padding:2px 8px}
+.mp-c-selecao q{font-size:13.5px;line-height:1.4;color:#5A4210;font-style:italic}
+.mp-c-acoes{grid-template-columns:1fr 1fr}
+.mp-c-abrir{grid-column:1/-1}
+.mp-cartao{overflow-x:hidden}
+.mp-c-abrir{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;border-radius:999px;background:#E8F2F6;color:#0B4F69;font:700 13.5px var(--titulo);text-decoration:none;text-align:center}
+.mp-c-abrir .ic{width:16px;height:16px}
+.mp-c-acoes button{font-size:13.5px;padding:0 8px}
+.mp-c-demo{display:flex;align-items:center;gap:7px;margin:0;padding:8px 10px;border-radius:10px;background:#FFF1C9;color:#6B4A00;font-size:12.5px;font-weight:600}
+.mp-c-demo .ic{flex:none;width:15px;height:15px}
+.mp-c-demo.forte{font-weight:800}
+/* pino: selo de Escolha do Boraí e dica ao passar o mouse */
+.mp-pino{position:relative}
+.mp-pino-selo{position:absolute;top:-8px;left:calc(50% + 7px);right:auto;z-index:2;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#FFD25E;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.mp-pino-selo .ic{width:11px;height:11px;color:#6B4A00}
+.mp-dica{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:8;flex-direction:column;gap:2px;min-width:150px;max-width:220px;padding:8px 10px;border-radius:10px;background:#14324A;color:#fff;font:600 12px var(--texto,inherit);text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.28);pointer-events:none}
+.mp-dica b{font:800 13px var(--titulo)}
+.mp-dica small{display:block;font:600 12px/1.35 var(--texto,inherit);color:#fff;background:none;padding:0;text-transform:none;letter-spacing:0}
+.mp-dica .mov.muito{color:#7FE0B0}.mp-dica .mov.bom{color:#BFEFD6}.mp-dica .mov.comecando{color:#D5DEE5}
+.mp-pino:hover .mp-dica,.mp-pino:focus-visible .mp-dica{display:flex}
+.mp-chip.escolhas span{background:#C27A1F}
+/* contraste alto (Windows ou Chrome): mapa, pinos e cartão continuam com as nossas cores e legíveis */
+@media (forced-colors:active){
+  .mp-mapa,.mp-mapa *{forced-color-adjust:none}
+  .mp-pino span,.mp-grupo{outline:2px solid CanvasText}
+  .mp-pino em,.mp-dica{outline:1px solid CanvasText}
+  .mp-cartao{outline:2px solid CanvasText}
+  .mp-c-acoes button,.mp-c-abrir{outline:2px solid CanvasText}
+}
+@media (prefers-contrast:more){
+  .mp-pino span{border-color:#000}
+  .mp-pino em{background:#fff;color:#000;outline:1px solid #000}
+  .mp-c-bloco,.mp-c-fatos>div{outline:1px solid #6B7785}
+  .mp-c-nota,.mp-c-mov>em,.mp-c-selos small{color:#2E3A45}
+}
