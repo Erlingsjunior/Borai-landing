@@ -980,37 +980,123 @@
     viajantes: { ic: "i-gente", nome: "Todos os viajantes", onde: "no app Boraí" },
     todos: { ic: "i-coroa", nome: "Todo mundo", onde: "nos dois apps" },
   };
+  // ── Recado para todos: escrever + livro de tudo o que o time mandou (só leitura) ──
+  var TIPO_DO_ENVIO = { geral: { nome: "Recado para todos", cor: "mare" }, parceiro: { nome: "A um parceiro", cor: "sol" }, lembrete: { nome: "Lembrete", cor: "" } };
+  function horaDeBrasilia(iso) {
+    return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+  }
+  function diaDeBrasilia(iso) {
+    return new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+  }
+  function nomeDoDia(dia) {
+    var hoje = diaDeBrasilia(new Date().toISOString());
+    var ontem = diaDeBrasilia(new Date(Date.now() - 86400000).toISOString());
+    if (dia === hoje) return "Hoje";
+    if (dia === ontem) return "Ontem";
+    var t = new Date(dia + "T12:00:00-03:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" });
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function fichaDoEnvio(x) {
+    var t = TIPO_DO_ENVIO[x.tipo] || { nome: x.tipoNome || "Envio", cor: "" };
+    var longo = String(x.texto || "").length > 220;
+    var lido = x.tipo === "parceiro" ? '<span class="ev-lido' + (x.lido ? " sim" : "") + '">' + ic(x.lido ? "i-check" : "i-balao") + (x.lido ? "Lido pelo parceiro" + (x.lidoEm ? " em " + dataHora(x.lidoEm) : "") : "Ainda não lido") + "</span>" : "";
+    var alcance = x.alcance == null ? "" : '<span class="ev-alcance">' + ic("i-gente") + (x.tipo === "parceiro" ? "1 parceiro" : "chegou a " + milhar(x.alcance) + (x.alcance === 1 ? " conta" : " contas")) + "</span>";
+    return '<li class="envio"><div class="ev-topo"><span class="tag ' + t.cor + '">' + esc(t.nome) + '</span><span class="ev-hora">' + horaDeBrasilia(x.em) + ' <small>Brasília</small></span></div>' +
+      "<b class=\"ev-titulo\">" + esc(x.titulo) + "</b>" +
+      (longo ? '<details class="ev-texto"><summary><span>' + esc(String(x.texto).slice(0, 220).trim()) + '…</span> <em>ler tudo</em></summary><p>' + esc(x.texto) + "</p></details>" : '<p class="ev-texto">' + esc(x.texto) + "</p>") +
+      '<div class="ev-pe"><span class="ev-para">' + ic(x.tipo === "parceiro" ? "i-lugar" : (PUBLICO[x.para] || {}).ic || "i-gente") + esc(x.paraNome || "") + "</span>" + alcance + lido +
+      '<span class="ev-autor"><i>' + inicial(x.autor) + "</i>" + esc(x.autor) + " <small>" + esc(x.autorArea || "Time") + "</small></span></div></li>";
+  }
   function telaAvisos() {
     carregando("avisos");
-    api("GET", "/admin/borai/avisos").then(function (a) {
+    var filtro = { tipo: "", autor: "", para: "", q: "", pagina: 1 };
+    Promise.all([api("GET", "/admin/borai/avisos"), api("GET", "/admin/borai/envios?tamanho=30")]).then(function (r) {
+      var a = r[0], primeiraLeva = r[1];
       var dono = estado.eu.papel === "dono";
       var al = a.alcance || {};
+      var quantos = function (k) {
+        if (k === "parceiros") return milhar(al.parceiros) + (al.parceiros === 1 ? " parceiro" : " parceiros");
+        if (k === "viajantes") return milhar(al.viajantes) + (al.viajantes === 1 ? " viajante" : " viajantes");
+        return milhar(al.todos) + " contas";
+      };
       var opcoes = ["parceiros", "viajantes", "todos"].map(function (k, i) {
         var p = PUBLICO[k];
-        return '<label class="publico"><input type="radio" name="para" value="' + k + '"' + (i === 0 ? " checked" : "") + '><span class="pub-caixa">' + ic(p.ic) + "<b>" + p.nome + "</b><small>" + milhar(al[k]) + " conhecidos hoje · " + p.onde + "</small></span></label>";
+        return '<label class="publico"><input type="radio" name="para" value="' + k + '"' + (i === 0 ? " checked" : "") + '><span class="pub-caixa">' + ic(p.ic) + "<b>" + p.nome + '</b><strong class="pub-n">' + quantos(k) + "</strong><small>aparece " + p.onde + "</small></span></label>";
       }).join("");
-      var enviados = a.itens.length ? a.itens.map(function (x) {
-        return '<li class="aviso-item"><div class="ai-topo"><span class="tag mare">' + esc(x.paraNome) + "</span><small>" + esc(x.autor) + " · " + dataHora(x.em) + "</small></div><b>" + esc(x.titulo) + "</b><p>" + esc(x.texto) + "</p></li>";
-      }).join("") : '<li class="vazio"><b>Nenhum recado geral ainda</b>O primeiro que você mandar aparece aqui, com quem mandou e a hora.</li>';
       var form = dono
-        ? '<form class="cartao aviso-form" id="f-aviso"><h2>Escrever o recado</h2><div class="publicos">' + opcoes + "</div>" +
+        ? '<form class="cartao aviso-form" id="f-aviso"><h2>Escrever um recado</h2>' +
+          '<p class="passo"><b>1</b>Para quem vai</p><div class="publicos">' + opcoes + "</div>" +
+          '<p class="quem-recebe">' + ic("i-alerta") + "<span>Recebe quem o motor conhece hoje: parceiros com conta e viajantes que já pediram, avaliaram, usaram desconto ou conversaram com o concierge com a conta. Visitante sem conta não recebe. Quem entrar no app nos próximos 90 dias também vê o recado.</span></p>" +
+          '<p class="passo"><b>2</b>O que dizer</p>' +
           '<label class="campo"><span>Título</span><input name="titulo" maxlength="80" required placeholder="Ex.: Feliz Natal do time Boraí!"></label>' +
-          '<label class="campo"><span>Recado <em class="contador" id="a-conta">0 / 1500</em></span><textarea name="texto" maxlength="1500" required rows="6" placeholder="Escreva como você falaria com cada um."></textarea></label>' +
-          '<div class="erro" hidden></div><button class="bt ouro largo" id="a-mandar">' + ic("i-enviar") + "Mandar para todos os parceiros</button></form>"
-        : '<div class="cartao aviso-form"><h2>Só o fundador manda o recado geral</h2><p class="calmo">Você vê aqui tudo o que já foi mandado para todos.</p></div>';
+          '<label class="campo"><span>Recado <em class="contador" id="a-conta">0 / 1500</em></span><textarea name="texto" maxlength="1500" required rows="7" placeholder="Escreva como você falaria com cada um."></textarea></label>' +
+          '<div class="erro" hidden></div><button class="bt agua largo" id="a-mandar"><span class="agua-onda" aria-hidden="true"></span><span class="agua-txt">' + ic("i-enviar") + "<span id=\"a-rotulo\">Mandar</span></span></button></form>"
+        : '<div class="cartao aviso-form"><h2>Só o fundador manda o recado geral</h2><p class="calmo">Você vê abaixo tudo o que o time já mandou.</p></div>';
+      var previa = '<div class="aviso-previa"><div class="tel"><div class="tel-topo"><img src="/assets/marca/borai-logo.svg?v=2" alt=""><span>agora</span></div><div class="tel-balao"><small>Time Boraí</small><b id="pv-titulo">Título do recado</b><p id="pv-texto">O texto aparece assim no app.</p></div></div><small class="calmo" id="pv-onde">Como aparece no app</small></div>';
+      var autores = (primeiraLeva.autores || []).map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("");
+      var cont = primeiraLeva.contagem || {};
+      var chips = [["", "Tudo"], ["geral", "Recado para todos"], ["parceiro", "A um parceiro"], ["lembrete", "Lembretes"]].map(function (c) {
+        var n = c[0] ? cont[c[0]] || 0 : (cont.geral || 0) + (cont.parceiro || 0) + (cont.lembrete || 0);
+        return '<button type="button" class="chip' + (c[0] === "" ? " ativo" : "") + '" data-tipo="' + c[0] + '">' + c[1] + " <small>" + milhar(n) + "</small></button>";
+      }).join("");
       casca("avisos",
-        '<div class="cabeca"><div><h1>Recado para todos</h1><p>Uma mensagem para parceiros, viajantes ou todos.</p></div></div>' +
-        '<div class="aviso-grade">' + form +
-        '<div class="aviso-previa"><div class="tel"><div class="tel-topo"><img src="/assets/marca/borai-logo.svg?v=2" alt=""><span>agora</span></div><div class="tel-balao"><small>Time Boraí</small><b id="pv-titulo">Título do recado</b><p id="pv-texto">O texto aparece assim no app.</p></div></div><small class="calmo">Como aparece no app</small></div>' +
-        "</div>" +
-        '<div class="secao"><h2>Recados já mandados</h2><ul class="avisos-lista">' + enviados + "</ul></div>");
+        '<div class="cabeca"><div><h1>Recado para todos</h1><p>Escreva para parceiros, viajantes ou todos. Abaixo fica tudo o que o time já mandou.</p></div></div>' +
+        '<div class="aviso-grade">' + form + previa + "</div>" +
+        '<div class="secao livro-envios"><div class="le-topo"><h2>Tudo o que o time já mandou</h2><span class="le-trava">' + ic("i-livro") + "Fica guardado: não se edita nem se apaga</span></div>" +
+        '<div class="le-filtros"><label class="campo le-busca"><span class="sr">Buscar</span>' + ic("i-lupa") + '<input id="le-q" type="search" placeholder="Buscar nos envios"></label>' +
+        '<label class="campo"><span class="sr">Quem mandou</span><select id="le-autor"><option value="">Quem mandou: todos</option>' + autores + "</select></label>" +
+        '<label class="campo"><span class="sr">Para quem</span><select id="le-para"><option value="">Para quem: todos</option><option value="parceiros">Todos os parceiros</option><option value="viajantes">Todos os viajantes</option><option value="todos">Todo mundo</option><option value="parceiro">Um parceiro</option></select></label></div>' +
+        '<div class="chips le-chips">' + chips + "</div>" +
+        '<div id="le-lista"></div></div>');
+
+      var lista = document.getElementById("le-lista");
+      var itens = [];
+      var desenhar = function (resp, somar) {
+        itens = somar ? itens.concat(resp.itens) : resp.itens;
+        if (!itens.length) {
+          lista.innerHTML = '<div class="vazio"><b>' + (filtro.q || filtro.tipo || filtro.autor || filtro.para ? "Nada com esse filtro" : "Nada mandado ainda") + "</b>" + (filtro.q || filtro.tipo || filtro.autor || filtro.para ? "Tente outra palavra ou tire um filtro." : "O primeiro recado aparece aqui, com quem mandou, para quem e a hora.") + "</div>";
+          return;
+        }
+        var porDia = [], atual = null;
+        itens.forEach(function (x) {
+          var d = diaDeBrasilia(x.em);
+          if (!atual || atual.dia !== d) porDia.push((atual = { dia: d, itens: [] }));
+          atual.itens.push(x);
+        });
+        lista.innerHTML = porDia.map(function (g) {
+          return '<section class="le-dia"><h3>' + esc(nomeDoDia(g.dia)) + " <small>" + g.itens.length + (g.itens.length === 1 ? " envio" : " envios") + '</small></h3><ul class="envios">' + g.itens.map(fichaDoEnvio).join("") + "</ul></section>";
+        }).join("") +
+          '<p class="le-conta">' + milhar(itens.length) + " de " + milhar(resp.total) + "</p>" +
+          (itens.length < resp.total ? '<div class="le-mais"><button type="button" class="bt claro" id="le-mais">Ver mais antigos</button></div>' : "");
+        var mais = document.getElementById("le-mais");
+        if (mais) mais.onclick = function () { filtro.pagina++; buscar(true); };
+      };
+      var buscar = function (somar) {
+        if (!somar) filtro.pagina = 1;
+        var qs = "?tamanho=30&pagina=" + filtro.pagina + ["tipo", "autor", "para", "q"].map(function (k) { return filtro[k] ? "&" + k + "=" + encodeURIComponent(filtro[k]) : ""; }).join("");
+        api("GET", "/admin/borai/envios" + qs).then(function (resp) { desenhar(resp, somar); }).catch(function (e) { lista.innerHTML = '<div class="vazio"><b>Não deu para carregar</b>' + esc(e.message || "") + "</div>"; });
+      };
+      desenhar(primeiraLeva, false);
+      var espera = null;
+      document.getElementById("le-q").oninput = function (e) { clearTimeout(espera); espera = setTimeout(function () { filtro.q = e.target.value.trim(); buscar(); }, 300); };
+      document.getElementById("le-autor").onchange = function (e) { filtro.autor = e.target.value; buscar(); };
+      document.getElementById("le-para").onchange = function (e) { filtro.para = e.target.value; buscar(); };
+      Array.prototype.forEach.call(document.querySelectorAll(".le-chips .chip"), function (b) {
+        b.onclick = function () {
+          Array.prototype.forEach.call(document.querySelectorAll(".le-chips .chip"), function (c) { c.classList.toggle("ativo", c === b); });
+          filtro.tipo = b.getAttribute("data-tipo");
+          buscar();
+        };
+      });
+
       if (!dono) return;
-      var f = document.getElementById("f-aviso"), bt = document.getElementById("a-mandar"), er = f.querySelector(".erro");
+      var f = document.getElementById("f-aviso"), er = f.querySelector(".erro");
       var atualizar = function () {
         var k = f.para.value;
-        bt.innerHTML = ic("i-enviar") + (k === "todos" ? "Mandar para todo mundo" : "Mandar para " + PUBLICO[k].nome.toLowerCase());
+        document.getElementById("a-rotulo").textContent = "Mandar para " + quantos(k);
         document.getElementById("pv-titulo").textContent = f.titulo.value.trim() || "Título do recado";
         document.getElementById("pv-texto").textContent = f.texto.value.trim() || "O texto aparece assim no app.";
+        document.getElementById("pv-onde").textContent = "Como aparece " + PUBLICO[k].onde;
         document.getElementById("a-conta").textContent = f.texto.value.length + " / 1500";
       };
       f.oninput = atualizar;
@@ -1019,8 +1105,13 @@
         e.preventDefault();
         er.hidden = true;
         var k = f.para.value, corpo = { para: k, titulo: f.titulo.value, texto: f.texto.value };
-        pedir({ titulo: "Mandar para " + PUBLICO[k].nome.toLowerCase() + "?", texto: "“" + corpo.titulo.trim() + "” aparece " + PUBLICO[k].onde + ". Depois de mandado, não dá para desfazer.", botao: "Mandar agora", ouro: true, html: "<span></span>" }, function () {
-          return api("POST", "/admin/borai/avisos", corpo).then(function () { avisar("Recado mandado para " + PUBLICO[k].nome.toLowerCase() + "."); telaAvisos(); });
+        var detalhe = k === "todos" ? " (" + quantos("parceiros") + " e " + quantos("viajantes") + ")" : "";
+        pedir({
+          titulo: "Mandar para " + quantos(k) + "?",
+          texto: "“" + corpo.titulo.trim() + "” vai para " + quantos(k) + detalhe + " e aparece " + PUBLICO[k].onde + ". Quem entrar nos próximos 90 dias também vê. Depois de mandado, não dá para desfazer nem apagar.",
+          botao: "Mandar agora", ouro: true, html: "<span></span>",
+        }, function () {
+          return api("POST", "/admin/borai/avisos", corpo).then(function () { avisar("Recado mandado para " + quantos(k) + "."); telaAvisos(); });
         });
       };
       atualizar();

@@ -735,3 +735,62 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(7,94,120,.35);bor
 .ini-grade+.ini-grade{align-items:stretch}
 .ini-grade+.ini-grade .ini-lado>.cartao:last-child{flex:1}
 .ig-topo h2{margin:0}.ig-topo{margin-bottom:10px}
+
+/* ── Recado para todos: formulário e livro de envios (24/12) ── */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.aviso-form .passo{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-family:var(--titulo);font-weight:700;font-size:15px}
+.aviso-form .passo:first-of-type{margin-top:6px}
+.aviso-form .passo b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--mare);color:#fff;font-size:13px}
+.pub-caixa{border:1.5px solid var(--contorno-campo)!important}
+.pub-n{display:block;font-family:var(--titulo);font-size:19px;color:var(--mare-funda);margin:2px 0}
+.quem-recebe{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:11px 14px;border-radius:var(--r-md);background:var(--mare-nevoa);border:1px solid var(--contorno);font-size:13.5px;color:var(--texto)}
+.quem-recebe svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--mare)}
+/* botão cheio de água: a água enche o botão inteiro e ondula; o texto fica sempre por cima, legível */
+.bt.agua{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#1590B4 0%,var(--mare) 55%,var(--mare-funda) 100%);margin-top:16px;min-height:52px;font-size:16px}
+.bt.agua .agua-txt{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;text-shadow:0 1px 2px rgba(0,40,55,.45)}
+.bt.agua .agua-onda{position:absolute;inset:0;z-index:1;pointer-events:none}
+.bt.agua .agua-onda::before,.bt.agua .agua-onda::after{content:"";position:absolute;left:-50%;width:200%;height:200%;top:-155%;border-radius:42%;background:rgba(255,255,255,.16);animation:agua-gira 7s linear infinite}
+.bt.agua .agua-onda::after{top:-150%;border-radius:45%;background:rgba(255,255,255,.10);animation-duration:11s}
+.bt.agua:hover .agua-onda::before{animation-duration:4s}
+@keyframes agua-gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.bt.agua .agua-onda::before,.bt.agua .agua-onda::after{animation:none}}
+.aviso-previa{position:sticky;top:20px}
+/* livro */
+.livro-envios .le-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.le-trava{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--apagado)}
+.le-trava svg{width:16px;height:16px}
+.le-filtros{display:grid;grid-template-columns:minmax(0,1fr) 220px 220px;gap:10px;margin:14px 0 10px}
+.le-filtros .campo{margin:0}
+.le-busca{position:relative}
+.le-busca svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--apagado);pointer-events:none}
+.le-busca input{padding-left:42px}
+.le-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.le-chips .chip{border:1px solid var(--contorno)}
+.le-chips .chip small{opacity:.75;font-weight:700}
+.le-dia h3{margin:22px 0 10px;font-family:var(--titulo);font-size:15px;color:var(--texto)}
+.le-dia h3 small{font-weight:500;color:var(--apagado);text-transform:none;margin-left:6px}
+.envios{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.envio{background:var(--cartao);border:1px solid var(--contorno);border-radius:var(--r-lg);padding:14px 18px}
+.ev-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ev-hora{font-weight:700;font-variant-numeric:tabular-nums}
+.ev-hora small{font-weight:500;color:var(--apagado)}
+.ev-titulo{display:block;font-family:var(--titulo);font-size:16.5px;margin:8px 0 4px;overflow-wrap:anywhere}
+.ev-texto{margin:0;color:var(--calmo);font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+details.ev-texto summary{cursor:pointer;list-style:none}
+details.ev-texto summary::-webkit-details-marker{display:none}
+details.ev-texto summary em{font-style:normal;font-weight:700;color:var(--mare);white-space:nowrap}
+details.ev-texto[open] summary{display:none}
+details.ev-texto p{margin:0}
+.ev-pe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:12px;padding-top:10px;border-top:1px solid var(--linha);font-size:13.5px;color:var(--texto)}
+.ev-pe>span{display:inline-flex;align-items:center;gap:6px}
+.ev-pe svg{width:16px;height:16px;color:var(--apagado)}
+.ev-lido{color:var(--apagado)}
+.ev-lido.sim{color:#1F7A4D}
+.ev-lido.sim svg{color:#1F7A4D}
+.ev-autor{margin-left:auto}
+.ev-autor i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--mare-nevoa);color:var(--mare-funda);font-style:normal;font-weight:700;font-size:12px}
+.ev-autor small{color:var(--apagado)}
+.le-conta{margin:14px 0 0;text-align:center;font-size:13px;color:var(--apagado)}
+.le-mais{display:flex;justify-content:center;margin-top:10px}
+@media (max-width:860px){.le-filtros{grid-template-columns:minmax(0,1fr)}.ev-autor{margin-left:0}.aviso-previa{position:static}}
+.publico input:checked+.pub-caixa{border:2px solid var(--mare)!important;background:var(--mare-nevoa);box-shadow:0 0 0 4px var(--mare-clara)}
