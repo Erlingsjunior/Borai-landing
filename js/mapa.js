@@ -225,7 +225,11 @@
       mapa.on("zoomend", function () { var p = mapa.getZoom() >= PERTO; if (p !== ultimo) { ultimo = p; atualizar(); } else conferirLogo(); });
       // se o serviço do mapa cair: aviso no lugar do mapa; "Voltar ao planeta" continua valendo
       var abriu = false;
-      mapa.on("load", function () { abriu = true; });
+      mapa.on("load", function () {
+        abriu = true;
+        var aviso = el(".mp-falhou");
+        if (aviso) aviso.remove(); // abriu depois do prazo: o aviso sai
+      });
       var falhou = function () {
         if (abriu || el(".mp-falhou")) return;
         var a = document.createElement("div");
@@ -233,7 +237,7 @@
         a.innerHTML = "<b>O mapa de ruas não abriu agora</b><span>O serviço do mapa não respondeu. Tente de novo em instantes ou volte ao planeta.</span>";
         el(".mp-mapa").appendChild(a);
       };
-      mapa.on("error", falhou);
+      // um erro isolado (um arquivo que falhou) não derruba o mapa: o aviso só aparece se ele não abrir no prazo
       setTimeout(function () { if (!abriu) falhou(); }, 12000);
     }).catch(function () {
       el(".mp-mapa").innerHTML = '<div class="mp-carregando">Não deu para abrir o mapa agora. Tente de novo em instantes.</div>';
