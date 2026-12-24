@@ -6,15 +6,16 @@
 (function () {
   "use strict";
   var ESTILO = "https://tiles.openfreemap.org/styles/liberty";
-  var CREDITO = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Dados do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+  var CREDITO = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
+  var icone = function (id) { return '<svg class="ic" aria-hidden="true"><use href="#' + id + '"/></svg>'; };
   var PERTO = 11; // a partir deste zoom, cada lugar aparece sozinho
   var GRUPOS = {
-    bar: { nome: "Bares", cor: "#E0892B", tipos: ["bar", "pub"], ic: "🍺" },
-    restaurante: { nome: "Restaurantes", cor: "#D2483A", tipos: ["restaurante"], ic: "🍽" },
-    hospedagem: { nome: "Hospedagem", cor: "#2F7FB8", tipos: ["pousada", "hotel", "casa"], ic: "🛏" },
-    passeio: { nome: "Passeios", cor: "#2E9E6E", tipos: ["passeio"], ic: "🧭" },
-    loja: { nome: "Lojas", cor: "#8A5CC2", tipos: ["loja"], ic: "🛍" },
-    outro: { nome: "Outros", cor: "#6B7280", tipos: ["servico", "transporte", "outro", ""], ic: "📍" },
+    bar: { nome: "Bares", cor: "#E0892B", tipos: ["bar", "pub"], ic: "i-copo" },
+    restaurante: { nome: "Restaurantes", cor: "#D2483A", tipos: ["restaurante"], ic: "i-talher" },
+    hospedagem: { nome: "Hospedagem", cor: "#2F7FB8", tipos: ["pousada", "hotel", "casa"], ic: "i-cama" },
+    passeio: { nome: "Passeios", cor: "#2E9E6E", tipos: ["passeio"], ic: "i-trilha" },
+    loja: { nome: "Lojas", cor: "#8A5CC2", tipos: ["loja"], ic: "i-sacola" },
+    outro: { nome: "Outros", cor: "#6B7280", tipos: ["servico", "transporte", "outro", ""], ic: "i-lugar" },
   };
   function grupoDe(tipo) {
     for (var k in GRUPOS) if (GRUPOS[k].tipos.indexOf(tipo || "") >= 0) return k;
@@ -69,16 +70,19 @@
     function pintarFiltros() {
       el(".mp-filtros").innerHTML = Object.keys(GRUPOS).map(function (k) {
         var g = GRUPOS[k], n = reais.filter(function (l) { return grupoDe(l.tipo) === k; }).length;
+        if (!n) return "";
         return '<button type="button" class="mp-chip' + (estado.grupos[k] ? " ativo" : "") + '" data-g="' + k + '"><i style="background:' + g.cor + '"></i>' + esc(g.nome) + " <b>" + n + "</b></button>";
       }).join("") +
         '<label class="mp-chave"><input type="checkbox"' + (estado.exemplos ? " checked" : "") + '> Mostrar exemplos <b>' + exemplos.length + "</b></label>";
       caixa.querySelectorAll(".mp-chip").forEach(function (b) {
         b.onclick = function () { estado.grupos[b.dataset.g] = !estado.grupos[b.dataset.g]; pintarFiltros(); atualizar(); };
       });
-      el(".mp-chave input").onchange = function (e) { estado.exemplos = e.target.checked; atualizar(); pintarLegenda(); };
+      el(".mp-chave input").onchange = function (e) { estado.exemplos = e.target.checked; atualizar(); pintarLegenda(); pintarAviso(); };
     }
+    var semEnd = dados.semEndereco || [];
     function pintarLegenda() {
-      el(".mp-legenda").innerHTML = '<span><i class="real"></i>' + reais.length + (reais.length === 1 ? " parceiro de verdade" : " parceiros de verdade") + "</span>" +
+      el(".mp-legenda").innerHTML = (reais.length ? '<span><i class="real"></i>' + reais.length + (reais.length === 1 ? " parceiro de verdade no mapa" : " parceiros de verdade no mapa") + "</span>" : "") +
+        (semEnd.length ? '<span><a href="#parceiros">' + semEnd.length + (semEnd.length === 1 ? " parceiro ainda sem endereço" : " parceiros ainda sem endereço") + "</a></span>" : "") +
         (estado.exemplos ? '<span><i class="exemplo"></i>' + exemplos.length + " de exemplo (não são parceiros)</span>" : "") +
         '<span class="mp-cred">' + CREDITO + "</span>";
     }
@@ -87,6 +91,20 @@
     pintarFiltros();
     pintarLegenda();
 
+    // sem nenhum parceiro de verdade com endereço: o mapa explica em vez de parecer vazio
+    function pintarAviso() {
+      var velho = el(".mp-vazio");
+      if (velho) velho.remove();
+      if (reais.length || estado.exemplos) return;
+      var a = document.createElement("div");
+      a.className = "mp-vazio";
+      a.innerHTML = "<b>" + (semEnd.length ? semEnd.length + (semEnd.length === 1 ? " parceiro de verdade ainda sem endereço" : " parceiros de verdade ainda sem endereço") : "Ainda nenhum parceiro de verdade no mapa") + "</b>" +
+        "<span>" + (semEnd.length ? esc(semEnd.slice(0, 3).map(function (x) { return x.nome; }).join(", ")) + (semEnd.length > 3 ? " e mais " + (semEnd.length - 3) : "") + ". " : "") + "O ponto aparece aqui no endereço exato assim que ele estiver na página do parceiro.</span>" +
+        '<div class="mp-vazio-bts"><a class="bt mini" href="#parceiros">Ver parceiros</a>' + (exemplos.length ? '<button type="button" class="bt mini claro">Mostrar os exemplos</button>' : "") + "</div>";
+      el(".mp-mapa").appendChild(a);
+      var b = a.querySelector("button");
+      if (b) b.onclick = function () { estado.exemplos = true; pintarFiltros(); pintarLegenda(); atualizar(); pintarAviso(); };
+    }
     function visiveis() {
       return dados.lugares.filter(function (l) { return (l.fake ? estado.exemplos : true) && estado.grupos[grupoDe(l.tipo)]; });
     }
@@ -138,11 +156,29 @@
         d.className = "mp-pino";
         d.style.setProperty("--cor", g.cor);
         d.setAttribute("aria-label", l.nome);
-        d.innerHTML = "<span><i>" + g.ic + "</i></span><em>" + esc(l.nome) + "</em>";
+        d.innerHTML = "<span><i>" + icone(g.ic) + "</i></span><em>" + esc(l.nome) + "</em>";
         var m = new window.maplibregl.Marker({ element: d, anchor: "bottom" }).setLngLat([l.lng, l.lat])
           .setPopup(new window.maplibregl.Popup({ offset: 30, closeButton: true, maxWidth: "260px" }).setHTML(popup(l)))
           .addTo(mapa);
         marcadores.push(m);
+      });
+      conferirLogo();
+    }
+    // nenhum nome cobre outro pino: o que bater some e aparece ao passar o mouse ou tocar
+    // os pinos só ficam no lugar depois que o mapa desenha: confere um instante depois de cada mudança
+    var espera = null;
+    function conferirLogo() { clearTimeout(espera); espera = setTimeout(semCobrir, 150); }
+    function semCobrir() {
+      var M = 4; // folga: nome encostado num pino também conta como cobrir
+      var bate = function (a, b) { return a.left - M < b.right && b.left - M < a.right && a.top - M < b.bottom && b.top - M < a.bottom; };
+      var pinos = marcadores.map(function (m) { var e = m.getElement(); return { e: e, pino: e.querySelector("span").getBoundingClientRect() }; });
+      var vistos = [];
+      pinos.forEach(function (p) {
+        var em = p.e.querySelector("em");
+        p.e.classList.remove("sem-nome");
+        var r = em.getBoundingClientRect();
+        var cobre = pinos.some(function (o) { return o !== p && bate(r, o.pino); }) || vistos.some(function (v) { return bate(r, v); });
+        if (cobre) p.e.classList.add("sem-nome"); else vistos.push(r);
       });
     }
 
@@ -181,9 +217,24 @@
         });
         mapa.flyTo({ center: [c.lng, c.lat], zoom: op.zoom || 7, duration: 1400, essential: true });
         atualizar();
+        pintarAviso();
       });
       var ultimo = null;
-      mapa.on("zoomend", function () { var p = mapa.getZoom() >= PERTO; if (p !== ultimo) { ultimo = p; atualizar(); } });
+      mapa.on("moveend", conferirLogo);
+      mapa.on("idle", function () { if (marcadores.length) conferirLogo(); });
+      mapa.on("zoomend", function () { var p = mapa.getZoom() >= PERTO; if (p !== ultimo) { ultimo = p; atualizar(); } else conferirLogo(); });
+      // se o serviço do mapa cair: aviso no lugar do mapa; "Voltar ao planeta" continua valendo
+      var abriu = false;
+      mapa.on("load", function () { abriu = true; });
+      var falhou = function () {
+        if (abriu || el(".mp-falhou")) return;
+        var a = document.createElement("div");
+        a.className = "mp-falhou";
+        a.innerHTML = "<b>O mapa de ruas não abriu agora</b><span>O serviço do mapa não respondeu. Tente de novo em instantes ou volte ao planeta.</span>";
+        el(".mp-mapa").appendChild(a);
+      };
+      mapa.on("error", falhou);
+      setTimeout(function () { if (!abriu) falhou(); }, 12000);
     }).catch(function () {
       el(".mp-mapa").innerHTML = '<div class="mp-carregando">Não deu para abrir o mapa agora. Tente de novo em instantes.</div>';
     });

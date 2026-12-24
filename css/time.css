@@ -1023,3 +1023,17 @@ a.hist-passo:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(
 .mp-pop .mp-aprox{color:#9A6A12}
 .mp-pop a{margin-top:6px;font-weight:700;color:#0E6E91}
 @media (max-width:600px){.mp-chave{margin-left:0}.mp-cred{margin-left:0}.mp-mapa{height:60vh}}
+/* mapa: ícones de linha, nomes que não cobrem pinos, avisos */
+.mp-pino span i{display:grid;place-items:center}
+.mp-pino span .ic{width:18px;height:18px;color:#fff}
+.mp-pino.sem-nome em{display:none}
+.mp-pino:hover em,.mp-pino:focus-visible em{display:block;position:relative;z-index:3}
+.mp-pino:hover,.mp-pino:focus-visible{z-index:5}
+.mp-falhou,.mp-vazio{position:absolute;left:16px;top:16px;right:16px;max-width:420px;display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:var(--sombra-alta);color:var(--texto);z-index:4}
+.mp-falhou b,.mp-vazio b{font-family:var(--titulo);font-size:15.5px}
+.mp-falhou span,.mp-vazio span{font-size:13.5px;color:var(--calmo)}
+.mp-vazio-bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.mp-legenda a{color:#FFD25E;font-weight:600}
+.mp-cred{white-space:nowrap;font-size:11.5px}
+@media (max-width:600px){.mp-legenda{gap:4px 14px}.mp-cred{font-size:10.5px}}
+.mp-legenda .mp-cred a{color:#BFE3F2;font-weight:500}
