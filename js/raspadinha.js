@@ -505,7 +505,7 @@
           var textos = {
             ligada: ["Ligar “" + t.nome + "”?", (travaFechada() ? "Ela fica marcada como ligada e começa a valer no lançamento, " : "Ela passa a valer ") + "nos lugares e dias escolhidos."],
             pausada: ["Pausar “" + t.nome + "”?", "Para de dar carimbo e raspadinha por ela. O que já foi ganho continua valendo."],
-            encerrada: ["Encerrar “" + t.nome + "”?", "Encerrada não volta: para recomeçar, copie. O que já foi ganho continua valendo até vencer." + (esperandoDe(t) ? " Atenção: há " + esperandoTxt(c, esperandoDe(t)) + " por falta de limite." : "")],
+            encerrada: ["Encerrar “" + t.nome + "”?", "Encerrada não volta: para recomeçar, copie. O que já foi ganho continua valendo até vencer." + (esperandoDe(t) ? " Há " + esperandoTxt(c, esperandoDe(t)) + " por falta de limite. Ao encerrar, elas são fechadas e não serão entregues." : "")],
           }[nova];
           c.pedir({ titulo: textos[0], texto: textos[1], html: " ", botao: a === "ligar" ? (t.situacao === "pausada" ? "Retomar" : "Ligar") : a === "pausar" ? "Pausar" : "Encerrar", ouro: a === "ligar", perigo: a === "encerrar" }, function () {
             return salvar("POST", "/admin/borai/raspadinha/temporadas/" + encodeURIComponent(t.id) + "/situacao", { situacao: nova }, function () { t.situacao = nova; });
