@@ -172,7 +172,7 @@
   var CONVERSAS_NO_AR = false;
   var NAV = [
     ["inicio", "Início", "i-casa"], ["central", "Central Boraí", "i-lupa-casa"], ["uso", "Quem está usando", "i-raio"]].concat(CONVERSAS_NO_AR ? [["conversas", "Conversas", "i-balao", null, "dono"]] : []).concat([["parceiros", "Parceiros", "i-lugar"], ["selos", "Selos", "i-joia"], ["indicacao", "Indicação do time", "i-selo", "convitesAbertos"],
-    ["selecoes", "Boraí Seleções", "i-guia", "candidatosSelecoes"], ["especiais", "Especiais", "i-coroa"], ["raspadinha", "Raspadinha", "i-raspa"], ["time", "Time", "i-gente"], ["chegadas", "Enviados x chegadas", "i-carro"], ["avisos", "Recado para todos", "i-enviar"], ["historico", "Histórico", "i-livro"],
+    ["selecoes", "Boraí Seleções", "i-guia", "candidatosSelecoes"], ["especiais", "Especiais", "i-coroa"], ["raspadinha", "Raspadinha", "i-raspa", "revisoesRepasse"], ["time", "Time", "i-gente"], ["chegadas", "Enviados x chegadas", "i-carro"], ["avisos", "Recado para todos", "i-enviar"], ["historico", "Histórico", "i-livro"],
   ]);
   function casca(rota, html) {
     var r = estado.resumo || {};
@@ -384,7 +384,7 @@
   function respostaDeExemplo(caminho) {
     var m = /^\/admin\/borai\/inicio\?dias=(\d+)/.exec(caminho);
     if (m) return exemploDoInicio(Number(m[1]));
-    if (caminho === "/admin/borai/resumo") return { convitesAbertos: 0, candidatosSelecoes: 0 };
+    if (caminho === "/admin/borai/resumo") return { convitesAbertos: 0, candidatosSelecoes: 0, revisoesRepasse: 2 };
     return null;
   }
   function faixaDaDemo() {
@@ -541,12 +541,14 @@
             (l.recomendados.length ? '<p class="pequeno calmo">Recomendado: ' + l.recomendados.map(function (r) { return esc({ slots: "horários prontos", publico: "público", bairro: "bairro", maisFotos: "6 fotos ou mais" }[r] || r); }).join(", ") + ".</p>" : "")) +
         '</div><div class="cartao"><h2>Nota</h2><div style="margin:8px 0">' + estrelas(l) + (l.notaBaixa ? ' <span class="tag ruim">Abaixo de 4: aparece menos</span>' : "") + "</div>" + (l.fake ? '<p class="calmo pequeno">Nota de exemplo do catálogo.</p>' : dist) + "</div></div>" +
         blocoNumeros(l) +
+        (l.fake ? "" : '<div class="secao" id="rp-repasse-lugar"></div>') +
         '<div class="grade g2 secao">' + blocoRecados(l) +
         (l.fake ? "" : '<div class="cartao"><h2>Reservas e idas por mês</h2><div class="kv"><div><b>' + l.reservas.pedidos + "</b><span>pedidos</span></div><div><b>" + l.reservas.aceitos + "</b><span>aceitos</span></div><div><b>" + l.reservas.idas + "</b><span>idas com QR</span></div><div><b>" + l.reservas.chegou + "</b><span>chegou</span></div><div><b>" + l.reservas.faltou + "</b><span>faltou</span></div><div><b>" + (l.respostaMedianaMin == null ? "—" : l.respostaMedianaMin + " min") + "</b><span>tempo de resposta</span></div></div>" + meses + "</div>") + "</div>" +
         '<div class="grade g2 secao"><div class="cartao"><h2 style="margin-bottom:12px">Selos</h2>' + cartaoSelo("respondeRapido") + cartaoSelo("achadinho") + cartaoSelo("indicacao") + sel + "</div>" +
         '<div class="cartao"><h2 style="margin-bottom:6px">Histórico deste lugar</h2>' + livro(l.historico, "Nenhuma ação do time neste lugar ainda.") + "</div></div>");
 
       ligarRecados(l);
+      if (!l.fake && window.BoraiRaspadinha && window.BoraiRaspadinha.repasseDoLugar) window.BoraiRaspadinha.repasseDoLugar({ api: api, esc: esc, ic: ic, reais: reais, data: data, demo: !!estado.demo }, l, document.getElementById("rp-repasse-lugar"));
       app.querySelectorAll("[data-dar]").forEach(function (b) {
         b.onclick = function () {
           var k = b.dataset.dar;
@@ -653,7 +655,8 @@
       var bt = f.querySelector("button:not([data-x])");
       bt.disabled = true;
       var valor = o.html ? f : (f.v.value || "").trim();
-      Promise.resolve(fazer(valor)).then(fecha).catch(function (err) { er.hidden = false; er.textContent = err.message; bt.disabled = false; });
+      // erro jogado na hora também aparece na janela (antes travava o botão)
+      new Promise(function (ok) { ok(fazer(valor)); }).then(fecha).catch(function (err) { er.hidden = false; er.textContent = err.message; bt.disabled = false; });
     };
   }
 
@@ -1849,7 +1852,18 @@
   // ── Raspadinha Boraí: a promoção do Boraí (a tela fica em js/raspadinha.js) ──
   function telaRaspadinha() {
     if (!window.BoraiRaspadinha) return falhou("raspadinha", new Error("A tela da raspadinha não carregou. Recarregue a página."));
-    window.BoraiRaspadinha({ casca: casca, carregando: carregando, falhou: falhou, api: api, esc: esc, ic: ic, avisar: avisar, pedir: pedir, faixa: faixa, milhar: milhar, reais: reais, data: data, eu: estado.eu, demo: !!estado.demo });
+    window.BoraiRaspadinha({ casca: casca, carregando: carregando, falhou: falhou, api: api, esc: esc, ic: ic, avisar: avisar, pedir: pedir, faixa: faixa, milhar: milhar, reais: reais, data: data, eu: estado.eu, demo: !!estado.demo, contar: contarRevisoes });
+  }
+  // contador de pedidos de revisão do repasse no menu (o motor manda em /resumo como revisoesRepasse)
+  function contarRevisoes(n) {
+    estado.resumo = estado.resumo || {};
+    estado.resumo.revisoesRepasse = n;
+    var a = document.querySelector('.nav a[href="#raspadinha"]');
+    if (!a) return;
+    var s = a.querySelector(".conta");
+    if (!n) { if (s) s.remove(); return; }
+    if (!s) { s = document.createElement("span"); s.className = "conta"; a.appendChild(s); }
+    s.textContent = n;
   }
 
   // ── rotas ──────────────────────────────────────────────────────────

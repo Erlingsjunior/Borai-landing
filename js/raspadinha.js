@@ -32,34 +32,64 @@
       return x;
     };
     var base = {
-      restaurante: { primeira: p("item", null, "Sobremesa da casa", 16), aCada5: p("percentual", 15, "", 24) },
+      restaurante: { primeira: p("item", null, "Sobremesa da casa", 12), aCada5: p("percentual", 15, "", 24) },
       loja: { primeira: p("percentual", 10, "", 12), aCada5: p("valor", 30, "", 30) },
       passeio: { primeira: p("valor", 20, "", 20), aCada5: p("percentual", 20, "", 38) },
-      hospedagem: { primeira: p("item", null, "Café da manhã especial", 35), aCada5: p("percentual", 10, "", 60) },
+      hospedagem: { primeira: p("item", null, "Café da manhã especial", 25), aCada5: p("percentual", 10, "", 60) },
     };
+    var agora = new Date().toISOString();
     return {
       exemplo: true,
       travaDoMotor: true,
       ligada: false,
       temporadas: [
-        { id: "ex-base", nome: "Raspadinha Boraí", situacao: "rascunho", inicio: hojeMais(12), fim: null, onde: { tipos: [], cidades: [], lugares: [] }, premios: base, validadeDias: 30, limiteBRL: 12000, gastoBRL: 4980, reservadoBRL: 1340, criadaEm: new Date().toISOString() },
-        { id: "ex-verao", nome: "Verão no Litoral Norte", situacao: "rascunho", inicio: hojeMais(17), fim: hojeMais(66), onde: { tipos: ["restaurante", "passeio"], cidades: ["Ubatuba", "Caraguatatuba", "Ilhabela", "São Sebastião"], lugares: [] },
-          premios: { restaurante: { primeira: p("item", null, "Caipirinha da casa", 14), aCada5: p("percentual", 20, "", 32) }, passeio: { primeira: p("valor", 30, "", 30), aCada5: p("item", null, "Foto oficial do passeio", 25) } }, validadeDias: 30, limiteBRL: 5000, gastoBRL: 2440, reservadoBRL: 610, criadaEm: new Date().toISOString() },
+        { id: "ex-base", nome: "Raspadinha Boraí", situacao: "rascunho", inicio: hojeMais(12), fim: null, onde: { tipos: [], cidades: [], lugares: [] }, premios: base, validadeDias: 30, limiteBRL: 12000, gastoBRL: 4980, reservadoBRL: 1340, criadaEm: agora },
+        { id: "ex-verao", nome: "Verão no Litoral Norte", situacao: "ligada", inicio: hojeMais(17), fim: hojeMais(66), onde: { tipos: ["restaurante", "passeio"], cidades: ["Ubatuba", "Caraguatatuba", "Ilhabela", "São Sebastião"], lugares: [] },
+          premios: { restaurante: { primeira: p("item", null, "Caipirinha", 8), aCada5: p("percentual", 20, "", 32) }, passeio: { primeira: p("valor", 30, "", 30), aCada5: p("item", null, "Foto oficial do passeio", 15) } }, validadeDias: 30, limiteBRL: 5000, gastoBRL: 3480, reservadoBRL: 690, criadaEm: agora },
+        { id: "ex-camarao", nome: "Festival do Camarão em Ilhabela", situacao: "pausada", pausadaPorLimite: true, inicio: hojeMais(20), fim: hojeMais(34), onde: { tipos: ["restaurante"], cidades: ["Ilhabela"], lugares: [] },
+          premios: { restaurante: { primeira: p("item", null, "Chopp", 10), aCada5: p("percentual", 15, "", 35) } }, validadeDias: 15, limiteBRL: 2000, gastoBRL: 1860, reservadoBRL: 140, criadaEm: agora },
         { id: "ex-carnaval", nome: "Carnaval no Circuito das Águas", situacao: "rascunho", inicio: hojeMais(50), fim: hojeMais(56), onde: { tipos: [], cidades: ["Serra Negra", "Águas de Lindóia", "Socorro", "Amparo"], lugares: [] },
-          premios: { restaurante: { primeira: p("percentual", 20, "", 28), aCada5: p("percentual", 25, "", 40) }, loja: { primeira: p("percentual", 15, "", 18), aCada5: p("valor", 40, "", 40) }, hospedagem: { primeira: p("item", null, "Late checkout até 15h", 0), aCada5: p("percentual", 15, "", 90) } }, validadeDias: 15, limiteBRL: null, gastoBRL: 0, reservadoBRL: 0, criadaEm: new Date().toISOString() },
+          premios: { restaurante: { primeira: p("percentual", 20, "", 28), aCada5: p("percentual", 25, "", 40) }, loja: { primeira: p("percentual", 15, "", 18), aCada5: p("valor", 40, "", 40) }, hospedagem: { primeira: p("item", null, "Late checkout até 15h", 0), aCada5: p("percentual", 15, "", 90) } }, validadeDias: 15, limiteBRL: null, gastoBRL: 0, reservadoBRL: 0, criadaEm: agora },
       ],
       // números de exemplo, para ver como a tela fica depois do lançamento
-      numeros: { carimbos: 1284, liberadas: 412, raspadas: 389, usadas: 301, vencidas: 12, custoBRL: 7420 },
+      numeros: { carimbos: 1462, liberadas: 471, raspadas: 446, usadas: 352, vencidas: 12, custoBRL: 10320 },
       porTemporada: [
         { id: "ex-base", nome: "Raspadinha Boraí", carimbos: 902, liberadas: 288, raspadas: 271, usadas: 210, custoBRL: 4980 },
-        { id: "ex-verao", nome: "Verão no Litoral Norte", carimbos: 382, liberadas: 124, raspadas: 118, usadas: 91, custoBRL: 2440 },
+        { id: "ex-verao", nome: "Verão no Litoral Norte", carimbos: 382, liberadas: 124, raspadas: 118, usadas: 91, custoBRL: 3480 },
+        { id: "ex-camarao", nome: "Festival do Camarão em Ilhabela", carimbos: 178, liberadas: 59, raspadas: 57, usadas: 51, custoBRL: 1860 },
       ],
       porLugar: [
         { id: "x1", nome: "Quiosque Pé na Areia", cidade: "Ubatuba", tipo: "restaurante", carimbos: 214, liberadas: 66, raspadas: 63, usadas: 52, custoBRL: 1210 },
         { id: "x2", nome: "Passeio de Escuna Ilha Anchieta", cidade: "Ubatuba", tipo: "passeio", carimbos: 176, liberadas: 52, raspadas: 50, usadas: 41, custoBRL: 1150 },
         { id: "x3", nome: "Bar do Mirante", cidade: "Serra Negra", tipo: "restaurante", carimbos: 158, liberadas: 49, raspadas: 47, usadas: 36, custoBRL: 760 },
         { id: "x4", nome: "Hotel Mirante Toninhas", cidade: "Ubatuba", tipo: "hospedagem", carimbos: 131, liberadas: 41, raspadas: 38, usadas: 30, custoBRL: 1320 },
+        { id: "x6", nome: "Bar Gaivota", cidade: "Ilhabela", tipo: "restaurante", carimbos: 112, liberadas: 37, raspadas: 36, usadas: 33, custoBRL: 640 },
         { id: "x5", nome: "Ateliê de Cerâmica Barro Vivo", cidade: "Cunha", tipo: "loja", carimbos: 97, liberadas: 31, raspadas: 29, usadas: 22, custoBRL: 410 },
+      ],
+    };
+  }
+  // tabela de repasse de exemplo: o Boraí paga o custo do item, não o preço de venda (Erling, 24/12)
+  function exemploRepasses() {
+    return {
+      exemplo: true,
+      itens: [
+        { item: "Caipirinha", valorBRL: 8 }, { item: "Chopp", valorBRL: 10 }, { item: "Sobremesa da casa", valorBRL: 12 },
+        { item: "Café da manhã especial", valorBRL: 25 }, { item: "Foto oficial do passeio", valorBRL: 15 }, { item: "Late checkout até 15h", valorBRL: 0 },
+      ],
+      porLugar: [
+        { lugarId: "x1", nome: "Quiosque Pé na Areia", cidade: "Ubatuba", tipo: "restaurante", itens: [{ item: "Caipirinha", valorBRL: 9, origem: "revisão ajustada", em: hojeMais(-6) }] },
+        { lugarId: "x3", nome: "Bar do Mirante", cidade: "Serra Negra", tipo: "restaurante", itens: [{ item: "Chopp", valorBRL: 11, origem: "revisão aprovada", em: hojeMais(-12) }] },
+      ],
+    };
+  }
+  function exemploRevisoes() {
+    var dia = function (n) { return new Date(Date.now() - n * 36e5).toISOString(); };
+    return {
+      exemplo: true,
+      revisoes: [
+        { id: "rv-2", lugarId: "x6", lugar: { nome: "Bar Gaivota", cidade: "Ilhabela", tipo: "restaurante" }, item: "Caipirinha", valorAtualBRL: 8, valorSugeridoBRL: 12, motivo: "Nossa caipirinha é de cachaça artesanal da ilha; só a dose sai por mais de R$ 10.", entregues: 34, situacao: "aberta", criadaEm: dia(5) },
+        { id: "rv-3", lugarId: "x4", lugar: { nome: "Hotel Mirante Toninhas", cidade: "Ubatuba", tipo: "hospedagem" }, item: "Café da manhã especial", valorAtualBRL: 25, valorSugeridoBRL: 32, motivo: "O café especial leva frutas da estação e pães feitos aqui; o custo por pessoa ficou em R$ 30.", entregues: 18, situacao: "aberta", criadaEm: dia(28) },
+        { id: "rv-1", lugarId: "x1", lugar: { nome: "Quiosque Pé na Areia", cidade: "Ubatuba", tipo: "restaurante" }, item: "Caipirinha", valorAtualBRL: 8, valorSugeridoBRL: 10, motivo: "Usamos limão e cachaça de primeira.", entregues: 41, situacao: "ajustada", valorFinalBRL: 9, resposta: "Analisamos e ajustamos para R$ 9 por caipirinha. Obrigado por avisar!", criadaEm: dia(190), decididaEm: dia(150) },
       ],
     };
   }
@@ -81,18 +111,24 @@
     var dono = c.eu && c.eu.papel === "dono";
     var d = null;
 
+    var rep = null, rev = null, aba = "temporadas", pintado = false;
+    var ehFalta = function (e) { return /404|not found|não encontr/i.test(e.message || ""); };
+    // três pedidos: a raspadinha, a tabela de repasse e os pedidos de revisão; o que o motor ainda não tem vira exemplo
+    function pegarTudo() {
+      var um = function (caminho, ex) { return c.demo ? Promise.resolve(ex()) : c.api("GET", caminho).catch(function (e) { if (ehFalta(e)) return ex(); throw e; }); };
+      return Promise.all([um("/admin/borai/raspadinha", exemplo), um("/admin/borai/raspadinha/repasses", exemploRepasses), um("/admin/borai/raspadinha/repasses/revisoes", exemploRevisoes)])
+        .then(function (r) { d = r[0]; rep = r[1] || { itens: [], porLugar: [] }; rev = r[2] || { revisoes: [] }; contar(); });
+    }
+    function abertas() { return ((rev && rev.revisoes) || []).filter(function (x) { return x.situacao === "aberta"; }); }
+    // contador do menu: de verdade, ou do exemplo só no modo apresentação (fora dele o exemplo não mexe no menu)
+    function contar() { if (c.contar && (!rev.exemplo || c.demo)) c.contar(abertas().length); }
     c.carregando("raspadinha");
-    var pegar = c.demo ? Promise.resolve(exemplo()) : c.api("GET", "/admin/borai/raspadinha").catch(function (e) {
-      // o motor ainda não tem a raspadinha: mostra o exemplo (outro erro aparece como erro)
-      if (/404|not found|não encontr/i.test(e.message || "")) return exemplo();
-      throw e;
-    });
-    pegar.then(function (r) { d = r; pintar(); }).catch(function (e) { c.falhou("raspadinha", e); });
+    pegarTudo().then(pintar).catch(function (e) { c.falhou("raspadinha", e); });
 
     function travaFechada() { return d.travaDoMotor === true || d.travaDoMotor === "fechada"; }
-    function salvar(metodo, caminho, corpo, mudarLocal) {
-      if (d.exemplo) { mudarLocal(); c.avisar("Exemplo: mudou só nesta tela, nada foi salvo."); pintar(); return Promise.resolve(); }
-      return c.api(metodo, caminho, corpo).then(function () { return c.api("GET", "/admin/borai/raspadinha"); }).then(function (r) { d = r; pintar(); });
+    function salvar(metodo, caminho, corpo, mudarLocal, de) {
+      if ((de || d).exemplo) { mudarLocal(); contar(); c.avisar("Exemplo: mudou só nesta tela, nada foi salvo."); pintar(); return Promise.resolve(); }
+      return c.api(metodo, caminho, corpo).then(pegarTudo).then(pintar);
     }
 
     function dataCurta(iso) { return iso ? c.data(iso) : ""; }
@@ -109,6 +145,7 @@
 
     // ── a tela ──
     function pintar() {
+      var y = pintado ? window.scrollY : 0;
       var n = d.numeros || {};
       var ligada = !!d.ligada;
       var trava = travaFechada();
@@ -122,12 +159,14 @@
         (dono ? "" : '<p class="rp-so-dono">' + ic("i-coroa") + "Só o dono liga e desliga. Você vê tudo.</p>") + "</div>" +
         '<button type="button" class="rp-interruptor' + (ligada ? " on" : "") + '" role="switch" aria-checked="' + (ligada ? "true" : "false") + '" aria-label="Raspadinha ' + (ligada ? "ligada" : "desligada") + '"' + (dono ? "" : " disabled") + '><span class="rp-bola"></span><em>' + (ligada ? "Ligada" : "Desligada") + "</em></button>" +
         "</section>";
-      var aviso = d.exemplo ? '<div class="rp-exemplo">' + ic("i-raio") + "<div><b>Dados de exemplo</b><span>" + (c.demo ? "Modo apresentação: nada aqui é real e nada é salvo." : "A raspadinha ainda está chegando ao motor. Dá para ver e testar tudo; nada é salvo.") + "</span></div></div>" : "";
+      var parteExemplo = d.exemplo ? "" : [rep.exemplo ? "a tabela de repasse" : "", rev.exemplo ? "os pedidos de revisão" : ""].filter(Boolean).join(" e ");
+      var aviso = d.exemplo || parteExemplo ? '<div class="rp-exemplo">' + ic("i-raio") + "<div><b>Dados de exemplo</b><span>" +
+        (c.demo ? "Modo apresentação: nada aqui é real e nada é salvo." : d.exemplo ? "A raspadinha ainda está chegando ao motor. Dá para ver e testar tudo; nada é salvo." : "Ainda chegando ao motor: " + parteExemplo + ". Essa parte é exemplo e nada nela é salvo.") + "</span></div></div>" : "";
       var comoFunciona = '<section class="rp-como">' + [
         ["i-carro", "Chegou com o QR", "1 carimbo por pessoa na cartela de quem reservou"],
         ["i-raspa", "1ª visita", "Já libera a primeira raspadinha"],
         ["i-estrela", "A cada 5 carimbos", "Mais uma raspadinha, no mesmo lugar"],
-        ["i-check", "Toda raspadinha tem prêmio", "Igual para todos na mesma etapa e temporada"],
+        ["i-check", "Toda raspadinha tem prêmio", "Pago pelo Boraí, abatido da comissão do lugar"],
       ].map(function (x, i) { return '<div class="rp-passo"><span class="rp-passo-n">' + (i + 1) + "</span>" + ic(x[0]) + "<b>" + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></div>"; }).join("") + "</section>";
 
       var nums = c.faixa([
@@ -135,7 +174,7 @@
         ["i-raspa", "Raspadinhas liberadas", c.milhar(n.liberadas), "na 1ª visita e a cada 5 carimbos"],
         ["i-estrela", "Raspadas", c.milhar(n.raspadas), n.liberadas ? Math.round((100 * (n.raspadas || 0)) / n.liberadas) + "% das liberadas" : "o viajante raspa no app"],
         ["i-check", "Prêmios usados", c.milhar(n.usadas), (n.vencidas ? c.milhar(n.vencidas) + " venceram sem uso" : "confirmados no lugar")],
-        ["i-joia", "Custo dos prêmios", c.reais(n.custoBRL), "soma dos prêmios usados", "ouro"],
+        ["i-joia", "Abatido da comissão", c.reais(n.custoBRL), "prêmios pagos pelo Boraí", "ouro"],
       ]);
 
       var ts = d.temporadas || [];
@@ -146,26 +185,109 @@
         '<p class="calmo rp-sec-diz">Uma temporada sem fim é a base. Eventos com data passam por cima dela nos lugares e dias em que valem.</p>' +
         '<div class="rp-temporadas">' + (ts.length ? ts.map(cartaoTemporada).join("") : vazioTemporadas()) + "</div></section>";
 
+      var nAbertas = abertas().length;
+      var ABAS = [["temporadas", "Temporadas", ts.length], ["repasse", "Tabela de repasse", itensRep().length], ["pedidos", "Pedidos de revisão", nAbertas], ["numeros", "Números", null]];
+      var barra = '<nav class="rp-abas" role="tablist" aria-label="Partes da raspadinha">' + ABAS.map(function (a) {
+        return '<button type="button" role="tab" data-aba="' + a[0] + '" aria-selected="' + (aba === a[0]) + '" class="' + (aba === a[0] ? "on" : "") + (a[0] === "pedidos" && a[2] ? " espera" : "") + '">' + esc(a[1]) + (a[2] != null ? "<span>" + a[2] + "</span>" : "") + "</button>";
+      }).join("") + "</nav>";
+      var painel = function (k, html) { return '<div class="rp-painel" role="tabpanel" data-painel="' + k + '"' + (aba === k ? "" : " hidden") + ">" + html + "</div>"; };
+
+      c.casca("raspadinha", '<div class="cabeca"><div><h1>Raspadinha Boraí</h1><p>A promoção do Boraí: carimbo a cada visita com QR e raspadinha com prêmio na 1ª visita e a cada 5 carimbos. Prêmios pagos pelo Boraí, abatidos da comissão.</p></div></div>' +
+        aviso + chave + alertasHtml(ts) + nums + barra +
+        painel("temporadas", comoFunciona + temporadas) + painel("repasse", repasseHtml()) + painel("pedidos", pedidosHtml()) + painel("numeros", numerosHtml()));
+      ligar();
+      if (y) window.scrollTo(0, y);
+      pintado = true;
+    }
+
+    function numerosHtml() {
       var lugares = (d.porLugar || []).slice().sort(function (a, b) { return (b.carimbos || 0) - (a.carimbos || 0); });
       var porTemp = d.porTemporada || [];
+      var abatido = function (x) { return x.abatidoBRL != null ? x.abatidoBRL : x.custoBRL; };
       var tabela = function (titulo, linhas, comCidade) {
         return '<div class="cartao rp-tabela"><h3>' + esc(titulo) + "</h3>" +
-          '<div class="rp-linha cab"><span>' + (comCidade ? "Lugar" : "Temporada") + "</span><span>Carimbos</span><span>Liberadas</span><span>Raspadas</span><span>Usadas</span><span>Custo</span></div>" +
+          '<div class="rp-linha cab"><span>' + (comCidade ? "Lugar" : "Temporada") + "</span><span>Carimbos</span><span>Liberadas</span><span>Raspadas</span><span>Usadas</span><span>Abatido</span></div>" +
           linhas.map(function (x) {
             var t = TIPOS[x.tipo];
             return '<div class="rp-linha"><span class="rp-quem">' + (comCidade && t ? '<i style="--cor:' + t.cor + '">' + ic(t.ic) + "</i>" : "") + "<b>" + esc(x.nome) + "</b>" + (comCidade && x.cidade ? "<small>" + esc(x.cidade) + "</small>" : "") + "</span>" +
-              '<span data-r="Carimbos">' + c.milhar(x.carimbos) + '</span><span data-r="Liberadas">' + c.milhar(x.liberadas) + '</span><span data-r="Raspadas">' + c.milhar(x.raspadas) + '</span><span data-r="Usadas">' + c.milhar(x.usadas) + '</span><span data-r="Custo">' + c.reais(x.custoBRL) + "</span></div>";
+              '<span data-r="Carimbos">' + c.milhar(x.carimbos) + '</span><span data-r="Liberadas">' + c.milhar(x.liberadas) + '</span><span data-r="Raspadas">' + c.milhar(x.raspadas) + '</span><span data-r="Usadas">' + c.milhar(x.usadas) + '</span><span data-r="Abatido" class="rp-abatido">' + c.reais(abatido(x)) + "</span></div>";
           }).join("") + "</div>";
       };
-      var numerosSec = '<section class="secao"><h2>' + ic("i-raio") + "Números da raspadinha</h2>" +
+      return '<section class="secao"><h2>' + ic("i-raio") + "Números da raspadinha</h2>" +
+        '<p class="calmo rp-sec-diz">Só contagens: ninguém é identificado. “Abatido” é o que o Boraí pagou em prêmios, descontado da comissão de cada lugar.</p>' +
         (porTemp.length || lugares.length
           ? '<div class="rp-tabelas">' + (porTemp.length ? tabela("Por temporada", porTemp, false) : "") + (lugares.length ? tabela("Por lugar", lugares.slice(0, 20), true) : "") + "</div>"
-          : '<div class="cartao rp-numeros-logo">' + ic("i-raspa") + "<div><b>Os números aparecem aqui desde o primeiro carimbo</b><span>Carimbos, raspadinhas, prêmios usados e o custo, por temporada e por lugar. Só contagens: ninguém é identificado.</span></div></div>") +
+          : '<div class="cartao rp-numeros-logo">' + ic("i-raspa") + "<div><b>Os números aparecem aqui desde o primeiro carimbo</b><span>Carimbos, raspadinhas, prêmios usados e o abatido da comissão, por temporada e por lugar.</span></div></div>") +
         "</section>";
+    }
 
-      c.casca("raspadinha", '<div class="cabeca"><div><h1>Raspadinha Boraí</h1><p>A promoção do Boraí: carimbo a cada visita com QR e raspadinha com prêmio na 1ª visita e a cada 5 carimbos.</p></div></div>' +
-        aviso + chave + nums + comoFunciona + temporadas + numerosSec);
-      ligar();
+    // ── tabela de repasse: quanto o Boraí paga por item grátis (o custo, não o preço de venda) ──
+    function itensRep() { return (rep && rep.itens) || []; }
+    function valorDaTabela(nome) { var x = itensRep().filter(function (i) { return i.item === nome; })[0]; return x ? Number(x.valorBRL) : null; }
+    function usosDoItem(nome) {
+      return (d.temporadas || []).filter(function (t) {
+        return t.situacao !== "encerrada" && Object.keys(t.premios || {}).some(function (k) { var p = t.premios[k]; return [p.primeira, p.aCada5].some(function (x) { return x && x.tipo === "item" && x.item === nome; }); });
+      }).length;
+    }
+    function icTipo(tipo) { var T = TIPOS[tipo]; return T ? '<i style="--cor:' + T.cor + '">' + ic(T.ic) + "</i>" : ""; }
+    function repasseHtml() {
+      var its = itensRep().slice().sort(function (a, b) { return a.item.localeCompare(b.item, "pt-BR"); });
+      var proprios = (rep && rep.porLugar) || [];
+      var tabela = '<div class="cartao rp-rep"><div class="rp-sec-topo"><h3>' + ic("i-moeda") + "Tabela de repasse</h3>" + (dono ? '<button type="button" class="bt mini" data-rep-novo>' + ic("i-mais") + "Novo item</button>" : "") + "</div>" +
+        '<p class="calmo pequeno">No prêmio de item grátis, o Boraí paga ao parceiro o custo do item, não o preço de venda, abatendo da comissão. O parceiro vê o valor antes.</p>' +
+        (its.length ? '<ul class="rp-rep-lista">' + its.map(function (x) {
+          var u = usosDoItem(x.item);
+          return '<li><span class="rp-rep-item"><b>' + esc(x.item) + "</b><small>" + (u ? "em " + u + (u === 1 ? " temporada" : " temporadas") : "em nenhuma temporada ainda") + '</small></span><b class="rp-rep-valor">' + c.reais(x.valorBRL) + "</b>" +
+            (dono ? '<button type="button" class="bt mini claro" data-rep-editar="' + esc(x.item) + '">Editar</button>' : "") + "</li>";
+        }).join("") + "</ul>"
+          : '<div class="rp-numeros-logo">' + ic("i-moeda") + "<div><b>Comece pelos itens mais pedidos</b><span>Ex.: caipirinha R$ 8, chopp R$ 10. Cada item grátis dos prêmios vem desta lista.</span></div></div>") +
+        (dono ? "" : '<p class="rp-so-dono">' + ic("i-coroa") + "Só o dono muda a tabela. Você vê tudo.</p>") + "</div>";
+      var linhasProprias = [];
+      proprios.forEach(function (l) {
+        (l.itens || []).forEach(function (x) {
+          var g = valorDaTabela(x.item);
+          linhasProprias.push('<li><a class="rp-quem" href="#lugar/' + encodeURIComponent(l.lugarId) + '">' + icTipo(l.tipo) + "<b>" + esc(l.nome) + "</b><small>" + esc([l.cidade, x.item].filter(Boolean).join(" · ")) + "</small></a>" +
+            '<span class="rp-rep-de">' + (g != null ? "<s>tabela " + c.reais(g) + "</s>" : "fora da tabela") + (x.origem ? "<small>" + esc(x.origem) + (x.em ? " em " + esc(c.data(x.em)) : "") + "</small>" : "") + '</span><b class="rp-rep-valor proprio">' + c.reais(x.valorBRL) + "</b></li>");
+        });
+      });
+      var prop = '<div class="cartao rp-rep"><h3>' + ic("i-lugar") + "Valores próprios por lugar</h3>" +
+        '<p class="calmo pequeno">Quando o dono aprova ou ajusta um pedido de revisão, aquele lugar passa a ter o valor dele, nas entregas feitas depois. Também aparece na ficha do lugar.</p>' +
+        (linhasProprias.length ? '<ul class="rp-rep-lista">' + linhasProprias.join("") + "</ul>"
+          : '<div class="rp-numeros-logo">' + ic("i-check") + "<div><b>Todos os lugares usam a tabela geral</b><span>Os valores próprios aparecem aqui e na ficha de cada lugar.</span></div></div>") + "</div>";
+      return '<div class="rp-rep-grade">' + tabela + prop + "</div>";
+    }
+
+    // ── pedidos de revisão do repasse, feitos pelo parceiro no app ──
+    var DECISAO = { aprovada: ["Aprovado", "certo"], ajustada: ["Ajustado", "mare"], mantida: ["Mantido", "calmo"] };
+    function pedidosHtml() {
+      var todas = (rev && rev.revisoes) || [];
+      var ab = abertas().slice().sort(function (a, b) { return String(a.criadaEm).localeCompare(String(b.criadaEm)); });
+      var feitas = todas.filter(function (x) { return x.situacao !== "aberta"; }).sort(function (a, b) { return String(b.decididaEm || "").localeCompare(String(a.decididaEm || "")); }).slice(0, 12);
+      var cartao = function (x) {
+        var l = x.lugar || {};
+        var dif = Number(x.valorSugeridoBRL || 0) - Number(x.valorAtualBRL || 0);
+        var b = function (dec, txt, cls) { return '<button type="button" class="bt mini ' + cls + '" data-rev="' + dec + '" data-id="' + esc(x.id) + '">' + txt + "</button>"; };
+        return '<article class="cartao rp-pedido"><header><a class="rp-quem" href="#lugar/' + encodeURIComponent(x.lugarId) + '">' + icTipo(l.tipo) + "<b>" + esc(l.nome || "Parceiro") + "</b><small>" + esc(l.cidade || "") + "</small></a>" +
+          '<span class="tag selo">' + esc(x.item) + "</span></header>" +
+          '<div class="rp-pedido-nums"><span><small>Pagamos hoje</small><b>' + c.reais(x.valorAtualBRL) + '</b></span><span class="rp-seta" aria-hidden="true">→</span>' +
+          "<span><small>Ele sugere</small><b>" + c.reais(x.valorSugeridoBRL) + "</b><em>" + (dif > 0 ? "+ " : dif < 0 ? "− " : "") + c.reais(Math.abs(dif)) + "</em></span>" +
+          "<span><small>Prêmios entregues</small><b>" + c.milhar(x.entregues || 0) + "</b><em>deste item</em></span></div>" +
+          '<blockquote class="rp-pedido-motivo">“' + esc(x.motivo || "") + "”</blockquote>" +
+          '<p class="calmo pequeno">Pedido em ' + esc(c.data(x.criadaEm)) + ". A decisão vale para as entregas feitas depois dela.</p>" +
+          (dono ? '<footer class="rp-t-bts">' + b("aprovar", "Aprovar " + esc(c.reais(x.valorSugeridoBRL)), "ouro") + b("ajustar", "Ajustar valor", "claro") + b("manter", "Manter " + esc(c.reais(x.valorAtualBRL)), "claro") + "</footer>"
+            : '<p class="rp-so-dono">' + ic("i-coroa") + "Só o dono decide. Você vê tudo.</p>") + "</article>";
+      };
+      var feita = function (x) {
+        var s = DECISAO[x.situacao] || ["Respondido", "calmo"], l = x.lugar || {};
+        return '<li><a class="rp-quem" href="#lugar/' + encodeURIComponent(x.lugarId) + '">' + icTipo(l.tipo) + "<b>" + esc(l.nome || "Parceiro") + "</b><small>" + esc(x.item + (x.decididaEm ? " · " + c.data(x.decididaEm) : "")) + "</small></a>" +
+          '<span class="tag ' + s[1] + '">' + s[0] + " " + esc(c.reais(x.valorFinalBRL != null ? x.valorFinalBRL : x.valorAtualBRL)) + "</span>" +
+          (x.resposta ? '<p class="rp-resposta">“' + esc(x.resposta) + "”</p>" : "") + "</li>";
+      };
+      return '<section class="secao"><div class="rp-sec-topo"><h2>' + ic("i-balao") + "Pedidos de revisão " + (ab.length ? '<span class="tag ouro">' + ab.length + " esperando</span>" : "") + "</h2></div>" +
+        '<p class="calmo rp-sec-diz">O parceiro que achar o repasse baixo pede pelo app: item, valor sugerido e motivo. A resposta chega a ele no app.</p>' +
+        (ab.length ? '<div class="rp-pedidos">' + ab.map(cartao).join("") + "</div>"
+          : '<div class="cartao rp-numeros-logo">' + ic("i-check") + "<div><b>Nenhum pedido esperando</b><span>Quando um parceiro pedir para rever o valor de um item, o pedido aparece aqui e no menu.</span></div></div>") +
+        (feitas.length ? '<div class="cartao rp-respondidos"><h3>Respondidos</h3><ul>' + feitas.map(feita).join("") + "</ul></div>" : "") + "</section>";
     }
 
     function vazioTemporadas() {
@@ -187,7 +309,7 @@
           '<span class="rp-premio-etapa"><small>A cada 5 carimbos</small><b>' + esc(p.aCada5 ? p.aCada5.texto || textoDoPremio(p.aCada5) : "—") + "</b>" + custoTxt(p.aCada5) + "</span></div>";
       }).join("") : '<p class="calmo">Sem prêmio escolhido ainda: a temporada não vale em nenhum lugar.</p>';
       var nt = numerosDa(t);
-      var nums = nt ? '<div class="rp-t-nums"><span><b>' + c.milhar(nt.carimbos) + "</b>carimbos</span><span><b>" + c.milhar(nt.liberadas) + "</b>liberadas</span><span><b>" + c.milhar(nt.usadas) + "</b>usadas</span><span><b>" + c.reais(nt.custoBRL) + "</b>custo</span></div>" : "";
+      var nums = nt ? '<div class="rp-t-nums"><span><b>' + c.milhar(nt.carimbos) + "</b>carimbos</span><span><b>" + c.milhar(nt.liberadas) + "</b>liberadas</span><span><b>" + c.milhar(nt.usadas) + "</b>usadas</span><span><b>" + c.reais(nt.custoBRL) + "</b>abatido</span></div>" : "";
       var bts = "";
       if (dono) {
         var b = function (acao, txt, cls) { return '<button type="button" class="bt mini ' + (cls || "claro") + '" data-acao="' + acao + '" data-t="' + esc(t.id) + '">' + esc(txt) + "</button>"; };
@@ -211,16 +333,57 @@
     function custoTxt(p) {
       if (!p) return "";
       var v = custoDe(p);
-      return "<em>" + (v ? "custo máximo " + c.reais(v) : "sem custo") + "</em>";
+      return "<em>" + (v ? (p.tipo === "percentual" ? "abate até " : "abate ") + c.reais(v) : "sem custo") + "</em>";
+    }
+    // limite da temporada: usado + reservado para raspadinhas ainda valendo; sem saldo, a temporada pausa
+    function usoDe(t) { var lim = Number(t.limiteBRL) || 0; return lim ? (Number(t.gastoBRL || 0) + Number(t.reservadoBRL || 0)) / lim : 0; }
+    function disponivelDe(t) { return Math.max(0, Number(t.limiteBRL || 0) - Number(t.gastoBRL || 0) - Number(t.reservadoBRL || 0)); }
+    function pausouNoLimite(t) { return t.situacao === "pausada" && (t.pausadaPorLimite === true || t.motivoPausa === "limite"); }
+    function quaseNoLimite(t) { return t.situacao === "ligada" && t.limiteBRL != null && usoDe(t) >= 0.8; }
+    function botaoLimite(t, mini) { return '<button type="button" class="bt ' + (mini ? "mini " : "") + 'ouro" data-acao="limite" data-t="' + esc(t.id) + '">' + ic("i-mais") + "Aumentar limite</button>"; }
+    function alertasHtml(ts) {
+      var lista = ts.filter(function (t) { return pausouNoLimite(t) || quaseNoLimite(t); });
+      if (!lista.length) return "";
+      return '<section class="rp-alertas">' + lista.map(function (t) {
+        var p = pausouNoLimite(t);
+        return '<div class="rp-alerta ' + (p ? "parou" : "quase") + '">' + ic(p ? "i-alerta" : "i-raio") + "<div><b>" + esc(t.nome) + (p ? ": pausou ao chegar no limite" : ": passou de 80% do limite") + "</b><span>" +
+          (p ? "Ninguém ganha raspadinha nova por ela. As já ganhas valem até vencer." : Math.round(usoDe(t) * 100) + "% de " + c.reais(t.limiteBRL) + " usado ou reservado · disponível " + c.reais(disponivelDe(t))) + "</span></div>" +
+          (dono ? botaoLimite(t) : '<em class="rp-so-dono-mini">Só o dono aumenta</em>') + "</div>";
+      }).join("") + "</section>";
     }
     function limiteHtml(t) {
       if (t.limiteBRL == null || t.limiteBRL === "") return '<div class="rp-limite falta">' + ic("i-raio") + "<span><b>Falta o limite de gasto</b> · ele é preciso para ligar a temporada</span></div>";
       var gasto = Number(t.gastoBRL || 0), res = Number(t.reservadoBRL || 0), lim = Number(t.limiteBRL) || 1;
       var pg = Math.min(100, (100 * gasto) / lim), pr = Math.min(100 - pg, (100 * res) / lim);
-      var sobra = Math.max(0, lim - gasto - res);
-      return '<div class="rp-limite"><div class="rp-limite-topo"><b>Limite de gasto ' + c.reais(lim) + "</b><span>sobram " + c.reais(sobra) + "</span></div>" +
-        '<div class="rp-barra" role="img" aria-label="' + esc("Usado " + c.reais(gasto) + ", reservado " + c.reais(res) + ", sobra " + c.reais(sobra)) + '"><i class="usado" style="width:' + pg.toFixed(1) + '%"></i><i class="reservado" style="width:' + pr.toFixed(1) + '%"></i></div>' +
-        '<div class="rp-limite-leg"><span><i class="usado"></i>Usado ' + c.reais(gasto) + '</span><span><i class="reservado"></i>Reservado para raspadinhas valendo ' + c.reais(res) + "</span></div></div>";
+      var disp = disponivelDe(t), parou = pausouNoLimite(t), quase = quaseNoLimite(t);
+      return '<div class="rp-limite' + (parou ? " parou" : quase ? " quase" : "") + '"><div class="rp-limite-topo"><b>Limite de gasto ' + c.reais(lim) + "</b><span>" + Math.round(usoDe(t) * 100) + "% em uso</span></div>" +
+        '<div class="rp-barra" role="img" aria-label="' + esc("Usado " + c.reais(gasto) + ", reservado " + c.reais(res) + ", disponível " + c.reais(disp)) + '"><i class="usado" style="width:' + pg.toFixed(1) + '%"></i><i class="reservado" style="width:' + pr.toFixed(1) + '%"></i></div>' +
+        '<div class="rp-limite-leg"><span><i class="usado"></i>Usado ' + c.reais(gasto) + '</span><span><i class="reservado"></i>Reservado para raspadinhas ainda valendo ' + c.reais(res) + '</span><span><i class="livre"></i>Disponível ' + c.reais(disp) + "</span></div>" +
+        (parou || quase ? '<div class="rp-limite-aviso"><span>' + ic(parou ? "i-alerta" : "i-raio") + (parou ? "Pausou ao chegar no limite." : "Passou de 80% do limite.") + "</span>" + (dono ? botaoLimite(t, true) : "") + "</div>" : "") + "</div>";
+    }
+
+    function aumentarLimite(t) {
+      var atual = Number(t.limiteBRL) || 0, ocupado = Number(t.gastoBRL || 0) + Number(t.reservadoBRL || 0);
+      var sug = Math.ceil((Math.max(atual, ocupado) * 1.5) / 500) * 500;
+      var parou = pausouNoLimite(t);
+      c.pedir({
+        titulo: "Aumentar o limite de “" + t.nome + "”",
+        texto: "Hoje: " + c.reais(atual) + ". Usado e reservado para raspadinhas ainda valendo: " + c.reais(ocupado) + ".",
+        html: '<label class="campo"><span>Novo limite (R$)</span><input name="limite" type="number" min="0" step="any" required value="' + sug + '"></label>' +
+          (parou ? '<label class="rp-ed-marca"><input type="checkbox" name="retomar" checked> Retomar a temporada agora</label>' : "") +
+          '<label class="campo"><span>Por que? (fica no histórico)</span><textarea name="motivo" rows="2" maxlength="300" required></textarea></label>',
+        botao: "Aumentar limite", ouro: true,
+      }, function (f) {
+        var novo = Number(f.querySelector("[name=limite]").value), motivo = f.querySelector("[name=motivo]").value.trim(), r = f.querySelector("[name=retomar]");
+        if (!(novo > atual)) throw new Error("O novo limite precisa passar de " + c.reais(atual) + ".");
+        if (!motivo) throw new Error("Escreva o motivo: ele fica no histórico.");
+        var retomar = !!(r && r.checked);
+        var caminho = "/admin/borai/raspadinha/temporadas/" + encodeURIComponent(t.id);
+        if (d.exemplo) return salvar("PUT", caminho, {}, function () { t.limiteBRL = novo; if (retomar) { t.situacao = "ligada"; t.pausadaPorLimite = false; } });
+        return c.api("PUT", caminho, { limiteBRL: novo, motivo: motivo })
+          .then(function () { if (retomar) return c.api("POST", caminho + "/situacao", { situacao: "ligada" }); })
+          .then(pegarTudo).then(pintar).then(function () { c.avisar("Limite aumentado para " + c.reais(novo) + (retomar ? ". Temporada retomada." : ".")); });
+      });
     }
 
     // ── botões da tela ──
@@ -250,6 +413,8 @@
           var t = (d.temporadas || []).find(function (x) { return x.id === b.dataset.t; });
           if (!t) return;
           var a = b.dataset.acao;
+          if (a === "limite") return aumentarLimite(t);
+          if (a === "ligar" && pausouNoLimite(t) && disponivelDe(t) <= 0) { c.avisar("Ela parou no limite: aumente o limite antes de retomar.", true); return; }
           if (a === "editar") return editor(t);
           if (a === "copiar") return editor(Object.assign(JSON.parse(JSON.stringify(t)), { id: null, nome: t.nome + " (cópia)", situacao: "rascunho" }));
           var nova = a === "ligar" ? "ligada" : a === "pausar" ? "pausada" : "encerrada";
@@ -261,6 +426,76 @@
           }[nova];
           c.pedir({ titulo: textos[0], texto: textos[1], html: " ", botao: a === "ligar" ? (t.situacao === "pausada" ? "Retomar" : "Ligar") : a === "pausar" ? "Pausar" : "Encerrar", ouro: a === "ligar", perigo: a === "encerrar" }, function () {
             return salvar("POST", "/admin/borai/raspadinha/temporadas/" + encodeURIComponent(t.id) + "/situacao", { situacao: nova }, function () { t.situacao = nova; });
+          });
+        };
+      });
+      // abas
+      app.querySelectorAll("[data-aba]").forEach(function (b) {
+        b.onclick = function () {
+          aba = b.dataset.aba;
+          app.querySelectorAll("[data-aba]").forEach(function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on ? "true" : "false"); });
+          app.querySelectorAll("[data-painel]").forEach(function (p) { p.hidden = p.dataset.painel !== aba; });
+        };
+      });
+      if (!dono) return;
+      // tabela de repasse
+      var editarItem = function (atual) {
+        c.pedir({
+          titulo: atual ? "Editar “" + atual.item + "”" : "Novo item na tabela de repasse",
+          texto: "Quanto o Boraí paga ao parceiro por este item grátis: o custo, não o preço de venda.",
+          html: '<label class="campo"><span>Item</span><input name="item" maxlength="50" required placeholder="Ex.: Caipirinha" value="' + esc(atual ? atual.item : "") + '"></label>' +
+            '<label class="campo"><span>Quanto pagamos (R$)</span><input name="valor" type="number" min="0" step="0.5" required placeholder="Ex.: 8" value="' + (atual ? esc(atual.valorBRL) : "") + '"></label>' +
+            '<p class="calmo pequeno">Vale para as entregas feitas depois. Lugares com valor próprio continuam com o deles.</p>',
+          botao: "Salvar", ouro: true,
+        }, function (f) {
+          var nome = f.querySelector("[name=item]").value.trim(), v = Number(f.querySelector("[name=valor]").value);
+          if (!nome) throw new Error("Escreva o nome do item.");
+          if (!(v >= 0)) throw new Error("Escreva quanto pagamos.");
+          var lista = itensRep().map(function (x) { return { item: x.item, valorBRL: Number(x.valorBRL) }; });
+          var igual = lista.filter(function (x) { return x.item.toLowerCase() === nome.toLowerCase() && (!atual || x.item !== atual.item); })[0];
+          if (igual) throw new Error("“" + igual.item + "” já está na tabela.");
+          if (atual) lista.forEach(function (x) { if (x.item === atual.item) { x.item = nome; x.valorBRL = v; } });
+          else lista.push({ item: nome, valorBRL: v });
+          return salvar("PUT", "/admin/borai/raspadinha/repasses", { itens: lista }, function () { rep.itens = lista; }, rep)
+            .then(function () { if (!rep.exemplo) c.avisar(atual ? "Item atualizado na tabela." : "Item posto na tabela."); });
+        });
+      };
+      var rn = app.querySelector("[data-rep-novo]");
+      if (rn) rn.onclick = function () { editarItem(null); };
+      app.querySelectorAll("[data-rep-editar]").forEach(function (b) { b.onclick = function () { editarItem(itensRep().filter(function (x) { return x.item === b.dataset.repEditar; })[0]); }; });
+      // pedidos de revisão: aprovar, ajustar ou manter, sempre com resposta ao parceiro
+      app.querySelectorAll("[data-rev]").forEach(function (b) {
+        b.onclick = function () {
+          var x = abertas().filter(function (y) { return y.id === b.dataset.id; })[0];
+          if (!x) return;
+          var dec = b.dataset.rev, lugar = (x.lugar && x.lugar.nome) || "o parceiro";
+          var atual = Number(x.valorAtualBRL || 0), sug = Number(x.valorSugeridoBRL || 0);
+          var resp = {
+            aprovar: "Oi! Analisamos o seu pedido e aprovamos: a partir de agora pagamos " + c.reais(sug) + " por " + x.item + ". Obrigado por avisar!",
+            ajustar: "Oi! Analisamos o seu pedido e ajustamos o repasse de " + x.item + ". Obrigado por avisar!",
+            manter: "Oi! Analisamos o seu pedido e, por enquanto, mantemos " + c.reais(atual) + " por " + x.item + ". Obrigado por avisar!",
+          }[dec];
+          c.pedir({
+            titulo: { aprovar: "Aprovar " + c.reais(sug) + "?", ajustar: "Ajustar o valor de " + x.item, manter: "Manter " + c.reais(atual) + "?" }[dec],
+            texto: lugar + " · " + x.item + ". Vale para este lugar, nas entregas feitas depois. Fica no histórico.",
+            html: (dec === "ajustar" ? '<label class="campo"><span>Novo valor (R$)</span><input name="valor" type="number" min="0" step="0.5" required value="' + Math.round((atual + sug) / 2) + '"></label>' : "") +
+              '<label class="campo"><span>Resposta ao parceiro (chega no app dele)</span><textarea name="resposta" rows="3" maxlength="500" required>' + esc(resp) + "</textarea></label>",
+            botao: { aprovar: "Aprovar", ajustar: "Ajustar", manter: "Manter" }[dec], ouro: dec !== "manter",
+          }, function (f) {
+            var valor = dec === "aprovar" ? sug : dec === "manter" ? atual : Number(f.querySelector("[name=valor]").value);
+            var resposta = f.querySelector("[name=resposta]").value.trim();
+            if (!(valor >= 0)) throw new Error("Escreva o novo valor.");
+            if (!resposta) throw new Error("Escreva a resposta ao parceiro.");
+            return salvar("POST", "/admin/borai/raspadinha/repasses/revisoes/" + encodeURIComponent(x.id), { decisao: dec, valorBRL: valor, resposta: resposta }, function () {
+              x.situacao = { aprovar: "aprovada", ajustar: "ajustada", manter: "mantida" }[dec];
+              x.valorFinalBRL = valor; x.resposta = resposta; x.decididaEm = new Date().toISOString();
+              if (dec !== "manter") {
+                rep.porLugar = rep.porLugar || [];
+                var l = rep.porLugar.filter(function (y) { return y.lugarId === x.lugarId; })[0];
+                if (!l) { l = { lugarId: x.lugarId, nome: lugar, cidade: x.lugar && x.lugar.cidade, tipo: x.lugar && x.lugar.tipo, itens: [] }; rep.porLugar.push(l); }
+                l.itens = l.itens.filter(function (y) { return y.item !== x.item; }).concat([{ item: x.item, valorBRL: valor, origem: dec === "aprovar" ? "revisão aprovada" : "revisão ajustada", em: x.decididaEm }]);
+              }
+            }, rev).then(function () { if (!rev.exemplo) c.avisar("Resposta enviada ao parceiro."); });
           });
         };
       });
@@ -325,17 +560,23 @@
           '<div class="rp-ed-lugares">' + t.onde.lugares.map(function (x, i) { return '<span class="chip ativo">' + esc(x) + ' <button type="button" aria-label="Tirar" data-tira-lugar="' + i + '">×</button></span>'; }).join("") +
           '<label class="rp-ed-outra"><input name="lugar" placeholder="Nome ou código do parceiro" maxlength="80"><button type="button" class="bt mini claro" data-lugar>Pôr</button></label></div>';
       }
+      function seletorDeItem(p) {
+        var lista = itensRep().slice();
+        if (p.item && !lista.some(function (x) { return x.item === p.item; })) lista.push({ item: p.item, valorBRL: p.custoBRL, fora: true });
+        return '<label class="campo"><span>Item da tabela de repasse</span><select name="item">' + (p.item ? "" : '<option value="">Escolha o item</option>') +
+          lista.map(function (o) { return '<option value="' + esc(o.item) + '" data-v="' + esc(o.valorBRL) + '"' + (o.item === p.item ? " selected" : "") + ">" + esc(o.item) + (o.fora ? " (fora da tabela)" : "") + "</option>"; }).join("") + "</select></label>";
+      }
       function editorPremio(k, etapa, p) {
         p = p || { tipo: "percentual", valor: 10, item: "", custoBRL: 0 };
         var nm = k + "-" + etapa;
         return '<div class="rp-ed-premio" data-k="' + k + '" data-etapa="' + etapa + '"><small>' + (etapa === "primeira" ? "1ª visita" : "A cada 5 carimbos") + "</small>" +
           '<div class="rp-ed-seg" role="radiogroup">' + [["percentual", "% na conta"], ["valor", "R$ de desconto"], ["item", "Item grátis"]].map(function (o) { return '<label' + (p.tipo === o[0] ? ' class="on"' : "") + '><input type="radio" name="' + nm + '" value="' + o[0] + '"' + (p.tipo === o[0] ? " checked" : "") + ">" + o[1] + "</label>"; }).join("") + "</div>" +
           '<div class="rp-ed-duas">' +
-          (p.tipo === "item" ? '<label class="campo"><span>Qual item</span><input name="item" maxlength="50" placeholder="Ex.: Caipirinha da casa" value="' + esc(p.item || "") + '"></label>' : '<label class="campo"><span>' + (p.tipo === "percentual" ? "Desconto (%)" : "Desconto (R$)") + '</span><input name="valor" type="number" min="1" max="' + (p.tipo === "percentual" ? 100 : 5000) + '" step="1" value="' + esc(p.valor == null ? "" : p.valor) + '"></label>') +
+          (p.tipo === "item" ? seletorDeItem(p) : '<label class="campo"><span>' + (p.tipo === "percentual" ? "Desconto (%)" : "Desconto (R$)") + '</span><input name="valor" type="number" min="1" max="' + (p.tipo === "percentual" ? 100 : 5000) + '" step="1" value="' + esc(p.valor == null ? "" : p.valor) + '"></label>') +
           (p.tipo === "percentual" ? '<label class="campo"><span>Até quanto (R$)</span><input name="teto" type="number" min="1" step="1" placeholder="Ex.: 30" value="' + esc(p.tetoBRL == null ? "" : p.tetoBRL) + '"></label>'
-            : p.tipo === "item" ? '<label class="campo"><span>Valor do item (R$)</span><input name="custo" type="number" min="0" step="1" value="' + esc(p.custoBRL == null ? "" : p.custoBRL) + '"></label>'
+            : p.tipo === "item" ? '<label class="campo"><span>Abatido do parceiro (R$)</span><input name="custo" type="number" min="0" step="1" value="' + esc(p.custoBRL == null ? "" : p.custoBRL) + '"></label>'
             : '<div class="campo rp-ed-custo"><span>Custo máximo</span><b>' + rs(p.valor) + "</b></div>") + "</div>" +
-          '<p class="rp-ed-diz">O viajante vê: <b>' + esc(textoDoPremio(p)) + "</b></p></div>";
+          '<p class="rp-ed-diz">O viajante vê: <b>' + esc(textoDoPremio(p)) + "</b></p>" + (p.tipo === "item" ? '<p class="rp-ed-diz rp-ed-rep">Valor da tabela de repasse; lugar com valor próprio usa o dele. Item novo: ponha antes na tabela.</p>' : "") + "</div>";
       }
       function passoPremios() {
         var ks = tiposAtivos();
@@ -403,7 +644,7 @@
             if (!erro && p.tipo === "percentual" && !(p.tetoBRL > 0)) erro = TIPOS[k].curto + ": desconto em % precisa de um teto em reais (ex.: 10%, até R$ 30).";
             if (!erro && p.tipo !== "item" && !(p.valor > 0)) erro = TIPOS[k].curto + ": escreva o valor do desconto.";
             if (!erro && p.tipo === "percentual" && p.valor > 100) erro = TIPOS[k].curto + ": o desconto vai até 100%.";
-            if (!erro && p.tipo === "item" && !p.item) erro = TIPOS[k].curto + ": diga qual é o item grátis.";
+            if (!erro && p.tipo === "item" && !p.item) erro = TIPOS[k].curto + ": escolha o item grátis da tabela de repasse.";
             if (!erro && p.custoBRL < 0) erro = "O custo não pode ser negativo.";
           });
           if (erro) return erro;
@@ -433,10 +674,19 @@
           // trocar o jeito do prêmio redesenha só aquele bloco; o texto do viajante acompanha o que se digita
           var guarda = function () { f.querySelectorAll(".rp-ed-premio").forEach(function (b) { var k = b.dataset.k, e = b.dataset.etapa, p = t.premios[k][e]; var v = b.querySelector("[name=valor]"), it = b.querySelector("[name=item]"), te = b.querySelector("[name=teto]"), cu = b.querySelector("[name=custo]"); if (v) p.valor = Number(v.value); if (it) p.item = it.value; if (te) p.tetoBRL = Number(te.value) || null; if (cu) p.custoBRL = Number(cu.value || 0); }); };
           f.querySelectorAll(".rp-ed-premio input[type=radio]").forEach(function (r) {
-            r.onchange = function () { guarda(); var b = r.closest(".rp-ed-premio"), p = t.premios[b.dataset.k][b.dataset.etapa]; p.tipo = r.value; if (p.tipo !== "item" && !(p.valor > 0)) p.valor = p.tipo === "percentual" ? 10 : 20; if (p.tipo === "percentual" && !p.tetoBRL) p.tetoBRL = 30; b.outerHTML = editorPremio(b.dataset.k, b.dataset.etapa, p); ligarPasso(); };
+            r.onchange = function () { guarda(); var b = r.closest(".rp-ed-premio"), p = t.premios[b.dataset.k][b.dataset.etapa]; p.tipo = r.value; if (p.tipo !== "item" && !(p.valor > 0)) p.valor = p.tipo === "percentual" ? 10 : 20; if (p.tipo === "percentual" && !p.tetoBRL) p.tetoBRL = 30; if (p.tipo === "item" && !p.item && itensRep()[0]) { p.item = itensRep()[0].item; p.custoBRL = Number(itensRep()[0].valorBRL); } b.outerHTML = editorPremio(b.dataset.k, b.dataset.etapa, p); ligarPasso(); };
           });
           f.querySelectorAll(".rp-ed-premio [name=valor], .rp-ed-premio [name=item], .rp-ed-premio [name=teto]").forEach(function (i) {
             i.oninput = function () { var b = i.closest(".rp-ed-premio"), p = t.premios[b.dataset.k][b.dataset.etapa]; if (i.name === "valor") p.valor = Number(i.value); else if (i.name === "teto") p.tetoBRL = Number(i.value) || null; else p.item = i.value.trim(); b.querySelector(".rp-ed-diz b").textContent = textoDoPremio(p); var cm = b.querySelector(".rp-ed-custo b"); if (cm) cm.textContent = rs(p.valor); };
+          });
+          f.querySelectorAll(".rp-ed-premio select[name=item]").forEach(function (sel) {
+            sel.onchange = function () {
+              var b = sel.closest(".rp-ed-premio"), p = t.premios[b.dataset.k][b.dataset.etapa], o = sel.selectedOptions[0];
+              p.item = sel.value;
+              var v = o && o.dataset.v != null && o.dataset.v !== "" ? Number(o.dataset.v) : NaN;
+              if (!isNaN(v)) { p.custoBRL = v; var cu = b.querySelector("[name=custo]"); if (cu) cu.value = v; }
+              b.querySelector(".rp-ed-diz b").textContent = textoDoPremio(p);
+            };
           });
           f.querySelectorAll("[data-fora]").forEach(function (x) {
             x.onchange = function () { guarda(); var k = x.dataset.fora; if (x.checked) delete t.premios[k]; else t.premios[k] = { primeira: premioVazio(k), aCada5: { tipo: "percentual", valor: 15, tetoBRL: 40, item: "", custoBRL: 40 } }; mostrar(); };
@@ -462,4 +712,31 @@
     }
   };
   window.BoraiRaspadinha.textoDoPremio = textoDoPremio;
+  // ficha do lugar: quanto o Boraí paga a este lugar por item grátis (valor próprio ou o da tabela) e pedido aberto
+  window.BoraiRaspadinha.repasseDoLugar = function (c, lugar, caixa) {
+    if (!caixa) return;
+    var esc = c.esc, ic = c.ic;
+    var falta = function (e) { return /404|not found|não encontr/i.test(e.message || ""); };
+    var um = function (caminho, ex) { return c.demo ? Promise.resolve(ex()) : c.api("GET", caminho).catch(function (e) { if (falta(e)) return ex(); throw e; }); };
+    Promise.all([um("/admin/borai/raspadinha/repasses", exemploRepasses), um("/admin/borai/raspadinha/repasses/revisoes", exemploRevisoes)]).then(function (r) {
+      var rep = r[0] || { itens: [] }, rev = r[1] || { revisoes: [] };
+      var meu = ((rep.porLugar || []).filter(function (x) { return x.lugarId === lugar.id; })[0] || {}).itens || [];
+      // no exemplo, a ficha mostra um valor próprio de exemplo, para ver como fica
+      if (rep.exemplo && !meu.length) meu = [{ item: "Caipirinha", valorBRL: 9, origem: "revisão ajustada (exemplo)" }];
+      var pedidos = (rev.revisoes || []).filter(function (x) { return x.lugarId === lugar.id && x.situacao === "aberta"; });
+      var nomes = (rep.itens || []).map(function (x) { return x.item; });
+      var linhas = (rep.itens || []).map(function (x) {
+        var p = meu.filter(function (y) { return y.item === x.item; })[0];
+        return '<li><span class="rp-rep-item"><b>' + esc(x.item) + "</b><small>" + (p ? "tabela " + esc(c.reais(x.valorBRL)) + (p.origem ? " · " + esc(p.origem) : "") : "tabela geral") + "</small></span>" +
+          (p ? '<span class="tag mare">valor próprio</span>' : "") + '<b class="rp-rep-valor' + (p ? " proprio" : "") + '">' + esc(c.reais(p ? p.valorBRL : x.valorBRL)) + "</b></li>";
+      }).concat(meu.filter(function (y) { return nomes.indexOf(y.item) < 0; }).map(function (p) {
+        return '<li><span class="rp-rep-item"><b>' + esc(p.item) + "</b><small>só deste lugar" + (p.origem ? " · " + esc(p.origem) : "") + '</small></span><span class="tag mare">valor próprio</span><b class="rp-rep-valor proprio">' + esc(c.reais(p.valorBRL)) + "</b></li>";
+      }));
+      caixa.innerHTML = '<div class="cartao rp-ficha"><div class="rp-sec-topo"><h2>' + ic("i-raspa") + 'Raspadinha: repasse deste lugar</h2><a class="bt mini claro" href="#raspadinha">Abrir a Raspadinha</a></div>' +
+        '<p class="calmo pequeno">Prêmios pagos pelo Boraí, abatidos da comissão. No item grátis, pagamos o custo, não o preço de venda.' + (rep.exemplo ? " <b>Valores de exemplo: a tabela ainda está chegando ao motor.</b>" : "") + "</p>" +
+        (linhas.length ? '<ul class="rp-rep-lista">' + linhas.join("") + "</ul>" : '<p class="pequeno">A tabela de repasse ainda não tem itens.</p>') +
+        (meu.length ? "" : '<p class="pequeno calmo">Sem valor próprio: usa a tabela geral em todos os itens.</p>') +
+        pedidos.map(function (x) { return '<div class="rp-ficha-pedido">' + ic("i-balao") + "<span><b>Pedido de revisão esperando</b>" + esc(x.item) + ": pagamos " + esc(c.reais(x.valorAtualBRL)) + ", sugere " + esc(c.reais(x.valorSugeridoBRL)) + '.</span><a class="bt mini" href="#raspadinha">Ver pedido</a></div>'; }).join("") + "</div>";
+    }).catch(function () { caixa.innerHTML = ""; });
+  };
 })();
