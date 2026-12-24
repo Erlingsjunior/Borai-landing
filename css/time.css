@@ -980,3 +980,46 @@ a.hist-passo:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(
 @media (max-width:600px){.filtros-u.uma-linha select,.filtros-u.uma-linha select#s-ordem{flex:1 1 calc(50% - 8px);max-width:none}}
 .pc-chips .tag{padding-top:2px;padding-bottom:2px}
 .filtros-u.uma-linha .busca{flex:1 1 160px;min-width:150px}
+/* Central: zoom do globo e mapa de ruas */
+.ct-globo{position:relative}
+.globo-zoom{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.globo-zoom button,.mp-zoom button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font:700 20px/1 var(--titulo);cursor:pointer;backdrop-filter:blur(6px)}
+.globo-zoom button:hover{background:rgba(255,255,255,.22)}
+.globo-bts{display:flex;gap:8px;flex-wrap:wrap}
+.bt.vidro.ouro{background:rgba(255,210,94,.18);border-color:rgba(255,210,94,.45);color:#FFD25E}
+.globo-dica-zoom{margin:8px 0 0;font-size:12.5px;color:rgba(255,255,255,.6);text-align:center}
+.mapa-cheio{margin-top:16px;border-radius:26px;overflow:hidden;background:#0B2236;box-shadow:var(--sombra-alta);display:flex;flex-direction:column}
+.mapa-cheio[hidden]{display:none}
+.mp-topo{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#0E2A40;flex-wrap:wrap}
+.mp-voltar{border:0;border-radius:999px;padding:10px 16px;background:#FFD25E;color:#2A1D00;font:700 14px var(--titulo);cursor:pointer}
+.mp-busca{flex:1 1 220px}
+.mp-busca input{width:100%;min-height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;padding:0 16px;font-size:14.5px}
+.mp-busca input::placeholder{color:rgba(255,255,255,.6)}
+.mp-zoom{display:flex;gap:6px}
+.mp-filtros{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px;background:#0E2A40}
+.mp-chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;color:rgba(255,255,255,.65);padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.mp-chip.ativo{background:rgba(255,255,255,.14);color:#fff}
+.mp-chip i{width:10px;height:10px;border-radius:50%}
+.mp-chip b{font-variant-numeric:tabular-nums}
+.mp-chave{display:inline-flex;align-items:center;gap:7px;margin-left:auto;color:rgba(255,255,255,.8);font-size:13px;font-weight:600}
+.mp-mapa{position:relative;height:min(70vh,640px);min-height:380px;background:#DDE6EA}
+.mp-carregando{display:grid;place-items:center;height:100%;min-height:200px;color:#506070;font-weight:600}
+.mapa-cheio>.mp-carregando{color:rgba(255,255,255,.8)}
+.mp-legenda{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px 16px;background:#0E2A40;font-size:12.5px;color:rgba(255,255,255,.75)}
+.mp-legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.mp-legenda i.real{background:#F2A93B}
+.mp-legenda i.exemplo{background:#9AA3AD}
+.mp-cred{margin-left:auto}
+.mp-cred a{color:#BFE3F2}
+.mp-pino{display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0;cursor:pointer}
+.mp-pino span{display:grid;place-items:center;width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--cor);border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25);font-size:16px}
+.mp-pino span{line-height:1}
+.mp-pino span i{transform:rotate(45deg);font-style:normal}
+.mp-pino em{margin-top:4px;font:700 12px var(--titulo);font-style:normal;color:#14324A;background:rgba(255,255,255,.92);padding:2px 7px;border-radius:8px;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.mp-pop{display:flex;flex-direction:column;gap:3px;font-family:var(--texto-fonte,inherit)}
+.mp-pop img{width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:6px}
+.mp-pop b{font-size:14.5px}
+.mp-pop small{color:#5B6470;font-size:12.5px}
+.mp-pop .mp-aprox{color:#9A6A12}
+.mp-pop a{margin-top:6px;font-weight:700;color:#0E6E91}
+@media (max-width:600px){.mp-chave{margin-left:0}.mp-cred{margin-left:0}.mp-mapa{height:60vh}}

@@ -1006,6 +1006,27 @@
       if (k < 1) requestAnimationFrame(passo);
     })(t0);
   }
+  // zoom até a rua: o planeta passa para o mapa de ruas (js/mapa.js), que só carrega quando abre
+  function abrirMapa(centro) {
+    var caixa = document.getElementById("c-mapa-caixa");
+    if (!caixa || !window.BoraiMapa) return;
+    if (central.mapa) { if (centro) central.mapa.ir(centro.lat, centro.lng, 7); caixa.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    caixa.hidden = false;
+    caixa.innerHTML = '<div class="mp-carregando">Abrindo o mapa…</div>';
+    caixa.scrollIntoView({ behavior: "smooth", block: "start" });
+    api("GET", "/admin/borai/mapa").then(function (d) {
+      central.mapa = window.BoraiMapa(caixa, d, {
+        centro: centro || { lat: -22.9, lng: -46.4 },
+        zoom: 7,
+        aoVoltar: function () {
+          if (central.mapa) central.mapa.fechar();
+          central.mapa = null;
+          caixa.hidden = true;
+          document.querySelector(".central-topo").scrollIntoView({ behavior: "smooth", block: "start" });
+        },
+      });
+    }).catch(function (e) { caixa.innerHTML = '<div class="mp-carregando">' + esc(e.message) + "</div>"; });
+  }
   function feedHtml(limite) {
     var c = central.dados;
     var itens = c.aoVivo.filter(function (e) { return !central.filtro || e.tipo === central.filtro; }).slice(0, limite || 14);
@@ -1056,6 +1077,7 @@
   function telaCentral() {
     clearInterval(central.timer);
     central.vistos = null;
+    if (central.mapa) { central.mapa.fechar(); central.mapa = null; }
     carregando("central");
     api("GET", "/admin/borai/central").then(function (c) {
       central.dados = c;
@@ -1076,8 +1098,10 @@
         '<a class="imp" href="#momentos"><b id="ci-momentos">0</b><span>férias e momentos de vida incríveis</span><small id="ci-momentos-det"></small><i class="ver">Ver os momentos →</i></a>' +
         "</div></div>" +
         '<div class="ct-globo"><canvas id="c-globo" aria-label="Globo com os lugares do Boraí"></canvas><div class="globo-dica" id="c-dica" hidden></div>' +
-        '<div class="globo-pe"><div class="globo-legenda" id="c-legenda"></div><button type="button" class="bt mini vidro" id="c-brasil">' + ic("i-lugar") + "Ver o Brasil</button></div></div>" +
+        '<div class="globo-zoom"><button type="button" id="c-mais" aria-label="Aproximar">+</button><button type="button" id="c-menos" aria-label="Afastar">−</button></div>' +
+        '<div class="globo-pe"><div class="globo-legenda" id="c-legenda"></div><div class="globo-bts"><button type="button" class="bt mini vidro" id="c-brasil">' + ic("i-lugar") + 'Ver o Brasil</button><button type="button" class="bt mini vidro ouro" id="c-mapa">' + ic("i-lupa") + 'Ver as ruas</button></div></div><p class="globo-dica-zoom">Role, faça pinça ou use + para chegar até a rua.</p></div>' +
         "</section>" +
+        '<section class="mapa-cheio" id="c-mapa-caixa" hidden></section>' +
         '<div class="central-baixo">' +
         '<div class="cartao feed"><div class="feed-topo"><div><h2>Agora no Boraí</h2><p class="calmo pequeno">Pedidos, reservas, chegadas e comentários, na hora em que acontecem. Sem o nome de quem viaja. <a href="#momentos?tipo=">Ver tudo →</a></p></div><div class="chips">' + filtros + "</div></div><ul id=\"c-feed\" class=\"feed-lista\"></ul></div>" +
         '<div class="central-lado"><div class="cartao hoje" id="c-hoje"></div>' +
@@ -1090,8 +1114,11 @@
         dica.style.left = x + "px";
         dica.style.top = y + "px";
         dica.innerHTML = "<b>" + esc(p.cidade || "Boraí") + "</b>" + (p.reais ? p.reais + (p.reais > 1 ? " parceiros" : " parceiro") : "") + (p.reais && p.fakes ? " · " : "") + (p.fakes ? p.fakes + " de exemplo" : "");
-      }) : null;
+      }, function (c) { abrirMapa(c); }) : null;
       document.getElementById("c-brasil").onclick = function () { if (central.globo) central.globo.brasil(); };
+      document.getElementById("c-mais").onclick = function () { if (central.globo) central.globo.mais(); };
+      document.getElementById("c-menos").onclick = function () { if (central.globo) central.globo.menos(); };
+      document.getElementById("c-mapa").onclick = function () { abrirMapa(null); };
       app.querySelectorAll("[data-feed]").forEach(function (b) {
         b.onclick = function () {
           central.filtro = b.dataset.feed;

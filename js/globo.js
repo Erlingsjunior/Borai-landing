@@ -17,7 +17,9 @@
     return terraCache;
   }
 
-  window.BoraiGlobo = function (canvas, aoPassar) {
+  window.BoraiGlobo = function (canvas, aoPassar, aoChegarPerto) {
+    // zoom: roda do mouse, pinça e botões; passou de PERTO, a Central troca o planeta pelo mapa de ruas
+    var zoom = 1, zoomAlvo = 1, PERTO = 3.2, toques = {}, pinca = null;
     var ctx = canvas.getContext("2d");
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var lon = BRASIL.lon + 70, lat = BRASIL.lat; // começa longe e gira até o Brasil
@@ -56,7 +58,10 @@
       var dt = Math.min(64, agora - antes);
       antes = agora;
       medir();
-      var W = canvas.width, H = canvas.height, R = Math.min(W, H) * 0.43, cx = W / 2, cy = H / 2;
+      zoom += (zoomAlvo - zoom) * (calmo ? 1 : 0.18);
+      if (Math.abs(zoomAlvo - zoom) < 0.002) zoom = zoomAlvo;
+      if (zoomAlvo >= PERTO && zoom > PERTO - 0.15 && aoChegarPerto) { var cb = aoChegarPerto; zoomAlvo = 1; zoom = 1; cb({ lat: lat, lng: lon }); }
+      var W = canvas.width, H = canvas.height, R = Math.min(W, H) * 0.43 * zoom, cx = W / 2, cy = H / 2;
 
       if (!arrasto) {
         if (alvo) {
@@ -64,7 +69,7 @@
           lon += d * Math.min(1, dt * 0.0022);
           lat += (alvo.lat - lat) * Math.min(1, dt * 0.0022);
           if (Math.abs(d) < 0.05 && Math.abs(alvo.lat - lat) < 0.05) alvo = null;
-        } else if (!calmo && agora - ultimoToque > 5000) {
+        } else if (!calmo && zoomAlvo === 1 && agora - ultimoToque > 5000) {
           lon += dt * 0.0035; // uma volta a cada ~100 s
         }
       }
@@ -138,15 +143,38 @@
       requestAnimationFrame(quadro);
     }
 
+    function mudarZoom(z) { zoomAlvo = Math.max(1, Math.min(PERTO, z)); alvo = null; ultimoToque = performance.now(); }
+    canvas.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      mudarZoom(zoomAlvo * (e.deltaY < 0 ? 1.18 : 1 / 1.18));
+    }, { passive: false });
+    // pinça (dois dedos)
+    canvas.addEventListener("pointerdown", function (e) {
+      toques[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(toques);
+      if (ids.length === 2) { var a = toques[ids[0]], b = toques[ids[1]]; pinca = { d: Math.hypot(a.x - b.x, a.y - b.y), z: zoomAlvo }; arrasto = null; }
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!toques[e.pointerId]) return;
+      toques[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(toques);
+      if (pinca && ids.length === 2) { var a = toques[ids[0]], b = toques[ids[1]]; mudarZoom(pinca.z * (Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, pinca.d))); }
+    });
+    var tirarToque = function (e) { delete toques[e.pointerId]; if (Object.keys(toques).length < 2) pinca = null; };
+    canvas.addEventListener("pointerup", tirarToque);
+    canvas.addEventListener("pointercancel", tirarToque);
+
     // arrastar para girar
     canvas.addEventListener("pointerdown", function (e) {
+      if (pinca) return;
       var r = canvas.getBoundingClientRect();
-      arrasto = { x: e.clientX, y: e.clientY, lon: lon, lat: lat, R: Math.min(r.width, r.height) * 0.43 };
+      arrasto = { x: e.clientX, y: e.clientY, lon: lon, lat: lat, R: Math.min(r.width, r.height) * 0.43 * zoom };
       alvo = null;
       canvas.setPointerCapture(e.pointerId);
       canvas.classList.add("arrastando");
     });
     canvas.addEventListener("pointermove", function (e) {
+      if (pinca) return;
       if (arrasto) {
         lon = arrasto.lon - ((e.clientX - arrasto.x) / arrasto.R) * 57.3;
         lat = Math.max(-75, Math.min(75, arrasto.lat + ((e.clientY - arrasto.y) / arrasto.R) * 57.3));
@@ -167,6 +195,10 @@
     return {
       pontos: function (p) { pontos = p || []; },
       brasil: function () { alvo = { lon: BRASIL.lon, lat: BRASIL.lat }; ultimoToque = performance.now(); },
+      mais: function () { mudarZoom(zoomAlvo * 1.45); },
+      menos: function () { mudarZoom(zoomAlvo / 1.45); },
+      ir: function (la, lo) { alvo = { lon: lo, lat: la }; ultimoToque = performance.now(); },
+      zoom: function () { return zoomAlvo; },
       parar: function () { vivo = false; },
     };
   };
