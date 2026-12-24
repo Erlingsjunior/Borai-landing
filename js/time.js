@@ -160,7 +160,7 @@
   // ── casca ──────────────────────────────────────────────────────────
   // A tela Conversas só vai ao ar junto com o texto novo de privacidade (decisão do Erling, 24/12).
   // "Quem está usando" não depende dela: com false, ela some do menu, dos botões e do endereço.
-  var CONVERSAS_NO_AR = true;
+  var CONVERSAS_NO_AR = false;
   var NAV = [
     ["inicio", "Início", "i-casa"], ["central", "Central Boraí", "i-lupa-casa"], ["uso", "Quem está usando", "i-raio"]].concat(CONVERSAS_NO_AR ? [["conversas", "Conversas", "i-balao", null, "dono"]] : []).concat([["parceiros", "Parceiros", "i-lugar"], ["selos", "Selos", "i-joia"], ["indicacao", "Indicação do time", "i-selo", "convitesAbertos"],
     ["selecoes", "Boraí Seleções", "i-guia", "candidatosSelecoes"], ["especiais", "Especiais", "i-coroa"], ["time", "Time", "i-gente"], ["avisos", "Recado para todos", "i-enviar"], ["historico", "Histórico", "i-livro"],
