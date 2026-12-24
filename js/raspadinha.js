@@ -9,9 +9,10 @@
     restaurante: { nome: "Restaurantes, bares e cafés", curto: "Restaurante", ic: "i-talher", cor: "#D2483A" },
     loja: { nome: "Lojas", curto: "Loja", ic: "i-sacola", cor: "#8A5CC2" },
     passeio: { nome: "Passeios", curto: "Passeio", ic: "i-trilha", cor: "#2E9E6E" },
+    servico: { nome: "Serviços (spa, aulas, beleza)", curto: "Serviço", ic: "i-joia", cor: "#C27A1F" },
     hospedagem: { nome: "Hospedagem", curto: "Hospedagem", ic: "i-cama", cor: "#2F7FB8" },
   };
-  var ORDEM_TIPOS = ["restaurante", "loja", "passeio", "hospedagem"];
+  var ORDEM_TIPOS = ["restaurante", "loja", "passeio", "servico", "hospedagem"];
   var CIDADES = ["Serra Negra", "Águas de Lindóia", "Lindóia", "Socorro", "Amparo", "Monte Alegre do Sul", "Holambra", "Ubatuba", "Caraguatatuba", "Ilhabela", "São Sebastião", "São Paulo"];
   var SIT = {
     rascunho: { nome: "Rascunho", cls: "pausa", diz: "Pronta para ligar" },
@@ -35,6 +36,7 @@
       restaurante: { primeira: p("item", null, "Sobremesa da casa", 12), aCada5: p("percentual", 15, "", 24) },
       loja: { primeira: p("percentual", 10, "", 12), aCada5: p("valor", 30, "", 30) },
       passeio: { primeira: p("valor", 20, "", 20), aCada5: p("percentual", 20, "", 38) },
+      servico: { primeira: p("percentual", 10, "", 20), aCada5: p("valor", 40, "", 40) },
       hospedagem: { primeira: p("item", null, "Café da manhã especial", 25), aCada5: p("percentual", 10, "", 60) },
     };
     var agora = new Date().toISOString();
@@ -43,16 +45,20 @@
       travaDoMotor: true,
       ligada: false,
       temporadas: [
-        { id: "ex-base", nome: "Raspadinha Boraí", situacao: "rascunho", inicio: hojeMais(12), fim: null, onde: { tipos: [], cidades: [], lugares: [] }, premios: base, validadeDias: 30, limiteBRL: 12000, gastoBRL: 4980, reservadoBRL: 1340, criadaEm: agora },
-        { id: "ex-verao", nome: "Verão no Litoral Norte", situacao: "ligada", inicio: hojeMais(17), fim: hojeMais(66), onde: { tipos: ["restaurante", "passeio"], cidades: ["Ubatuba", "Caraguatatuba", "Ilhabela", "São Sebastião"], lugares: [] },
+        { id: "ex-base", nome: "Raspadinha Boraí", situacao: "ligada", inicio: hojeMais(-60), fim: null, onde: { tipos: [], cidades: [], lugares: [] }, premios: base, validadeDias: 30, limiteBRL: 12000, gastoBRL: 4980, reservadoBRL: 1340, criadaEm: agora },
+        { id: "ex-verao", nome: "Verão no Litoral Norte", situacao: "ligada", inicio: hojeMais(-20), fim: hojeMais(40), onde: { tipos: ["restaurante", "passeio"], cidades: ["Ubatuba", "Caraguatatuba", "Ilhabela", "São Sebastião"], lugares: [] },
           premios: { restaurante: { primeira: p("item", null, "Caipirinha", 8), aCada5: p("percentual", 20, "", 32) }, passeio: { primeira: p("valor", 30, "", 30), aCada5: p("item", null, "Foto oficial do passeio", 15) } }, validadeDias: 30, limiteBRL: 5000, gastoBRL: 3480, reservadoBRL: 690, criadaEm: agora },
-        { id: "ex-camarao", nome: "Festival do Camarão em Ilhabela", situacao: "pausada", pausadaPorLimite: true, inicio: hojeMais(20), fim: hojeMais(34), onde: { tipos: ["restaurante"], cidades: ["Ilhabela"], lugares: [] },
+        { id: "ex-camarao", nome: "Festival do Camarão em Ilhabela", situacao: "pausada", pausadaPorLimite: true, inicio: hojeMais(-12), fim: hojeMais(8), onde: { tipos: ["restaurante"], cidades: ["Ilhabela"], lugares: [] },
           premios: { restaurante: { primeira: p("item", null, "Chopp", 10), aCada5: p("percentual", 15, "", 35) } }, validadeDias: 15, limiteBRL: 2000, gastoBRL: 1860, reservadoBRL: 140, criadaEm: agora },
         { id: "ex-carnaval", nome: "Carnaval no Circuito das Águas", situacao: "rascunho", inicio: hojeMais(50), fim: hojeMais(56), onde: { tipos: [], cidades: ["Serra Negra", "Águas de Lindóia", "Socorro", "Amparo"], lugares: [] },
           premios: { restaurante: { primeira: p("percentual", 20, "", 28), aCada5: p("percentual", 25, "", 40) }, loja: { primeira: p("percentual", 15, "", 18), aCada5: p("valor", 40, "", 40) }, hospedagem: { primeira: p("item", null, "Late checkout até 15h", 0), aCada5: p("percentual", 15, "", 90) } }, validadeDias: 15, limiteBRL: null, gastoBRL: 0, reservadoBRL: 0, criadaEm: agora },
       ],
       // números de exemplo, para ver como a tela fica depois do lançamento
       numeros: { carimbos: 1462, liberadas: 471, raspadas: 446, usadas: 352, vencidas: 12, custoBRL: 10320 },
+      paraConferir: [
+        { id: "pc-1", tipo: "pessoas_acima_da_reserva", lugarId: "x1", lugarNome: "Quiosque Pé na Areia", dia: hojeMais(-1), em: new Date(Date.now() - 20 * 36e5).toISOString(), reservadas: 2, confirmadas: 8, chegadas: null, raspadinhas: 2, custoBRL: 24 },
+        { id: "pc-2", tipo: "muitas_chegadas_no_dia", lugarId: "x3", lugarNome: "Bar do Mirante", dia: hojeMais(-3), em: new Date(Date.now() - 70 * 36e5).toISOString(), reservadas: null, confirmadas: null, chegadas: 4, raspadinhas: 1, custoBRL: 10 },
+      ],
       porTemporada: [
         { id: "ex-base", nome: "Raspadinha Boraí", carimbos: 902, liberadas: 288, raspadas: 271, usadas: 210, custoBRL: 4980 },
         { id: "ex-verao", nome: "Verão no Litoral Norte", carimbos: 382, liberadas: 124, raspadas: 118, usadas: 91, custoBRL: 3480 },
@@ -94,11 +100,43 @@
     };
   }
 
-  var rs = function (n) { return "R$ " + Number(n || 0).toLocaleString("pt-BR"); };
+  // o motor manda alguns nomes diferentes: tudo vira um formato só para a tela
+  function ultimaPausa(t) { var p = t.pausas || []; return p.length ? p[p.length - 1] : null; }
+  function normRasp(r) {
+    r = r || {};
+    (r.temporadas || []).forEach(function (t) { if (t.situacao === "pausada" && t.pausadaPorLimite == null) { var u = ultimaPausa(t); t.pausadaPorLimite = !!(u && u.motivo === "limite"); } });
+    r.porLugar = (r.porLugar || []).map(function (x) { return Object.assign({}, x, { id: x.id || x.lugarId }); });
+    r.paraConferir = r.paraConferir || [];
+    return r;
+  }
+  function normRep(r) {
+    r = r || {};
+    if (!r.itens && r.tabela) r.itens = r.tabela;
+    r.itens = r.itens || [];
+    r.porLugar = (r.porLugar || []).map(function (l) {
+      return Object.assign({}, l, { itens: (l.itens || []).map(function (x) { return Object.assign({ origem: x.revisaoId ? "pedido de revisão" : "valor do time", em: x.desde }, x); }) });
+    });
+    return r;
+  }
+  function normRev(r) {
+    r = r || {};
+    var lista = r.revisoes && r.revisoes.length ? r.revisoes : r.itens || [];
+    r.revisoes = lista.map(function (v) {
+      return Object.assign({}, v, {
+        lugar: v.lugar || { nome: v.lugarNome },
+        valorAtualBRL: v.valorAtualBRL != null ? v.valorAtualBRL : v.valorAntesBRL,
+        valorFinalBRL: v.valorFinalBRL != null ? v.valorFinalBRL : v.valorBRL,
+      });
+    });
+    return r;
+  }
+
+
+  var rs = function (n) { return "R$\u00a0" + Number(n || 0).toLocaleString("pt-BR"); };
   function textoDoPremio(p) {
     if (!p) return "";
     if (p.tipo === "percentual") return (p.valor || 0) + "% de desconto na conta" + (p.tetoBRL ? ", até " + rs(p.tetoBRL) : "");
-    if (p.tipo === "valor") return "R$ " + Number(p.valor || 0).toLocaleString("pt-BR") + " de desconto";
+    if (p.tipo === "valor") return rs(p.valor) + " de desconto";
     return p.item ? p.item + " grátis" : "Item grátis";
   }
 
@@ -117,7 +155,7 @@
     function pegarTudo() {
       var um = function (caminho, ex) { return c.demo ? Promise.resolve(ex()) : c.api("GET", caminho).catch(function (e) { if (ehFalta(e)) return ex(); throw e; }); };
       return Promise.all([um("/admin/borai/raspadinha", exemplo), um("/admin/borai/raspadinha/repasses", exemploRepasses), um("/admin/borai/raspadinha/repasses/revisoes", exemploRevisoes)])
-        .then(function (r) { d = r[0]; rep = r[1] || { itens: [], porLugar: [] }; rev = r[2] || { revisoes: [] }; contar(); });
+        .then(function (r) { d = normRasp(r[0]); rep = normRep(r[1]); rev = normRev(r[2]); contar(); });
     }
     function abertas() { return ((rev && rev.revisoes) || []).filter(function (x) { return x.situacao === "aberta"; }); }
     // contador do menu: de verdade, ou do exemplo só no modo apresentação (fora dele o exemplo não mexe no menu)
@@ -186,15 +224,15 @@
         '<div class="rp-temporadas">' + (ts.length ? ts.map(cartaoTemporada).join("") : vazioTemporadas()) + "</div></section>";
 
       var nAbertas = abertas().length;
-      var ABAS = [["temporadas", "Temporadas", ts.length], ["repasse", "Tabela de repasse", itensRep().length], ["pedidos", "Pedidos de revisão", nAbertas], ["numeros", "Números", null]];
+      var ABAS = [["temporadas", "Temporadas", ts.length], ["repasse", "Tabela de repasse", itensRep().length], ["pedidos", "Pedidos de revisão", nAbertas], ["conferir", "Para conferir", (d.paraConferir || []).length], ["numeros", "Números", null]];
       var barra = '<nav class="rp-abas" role="tablist" aria-label="Partes da raspadinha">' + ABAS.map(function (a) {
-        return '<button type="button" role="tab" data-aba="' + a[0] + '" aria-selected="' + (aba === a[0]) + '" class="' + (aba === a[0] ? "on" : "") + (a[0] === "pedidos" && a[2] ? " espera" : "") + '">' + esc(a[1]) + (a[2] != null ? "<span>" + a[2] + "</span>" : "") + "</button>";
+        return '<button type="button" role="tab" data-aba="' + a[0] + '" aria-selected="' + (aba === a[0]) + '" class="' + (aba === a[0] ? "on" : "") + ((a[0] === "pedidos" || a[0] === "conferir") && a[2] ? " espera" : "") + '">' + esc(a[1]) + (a[2] != null ? "<span>" + a[2] + "</span>" : "") + "</button>";
       }).join("") + "</nav>";
       var painel = function (k, html) { return '<div class="rp-painel" role="tabpanel" data-painel="' + k + '"' + (aba === k ? "" : " hidden") + ">" + html + "</div>"; };
 
-      c.casca("raspadinha", '<div class="cabeca"><div><h1>Raspadinha Boraí</h1><p>A promoção do Boraí: carimbo a cada visita com QR e raspadinha com prêmio na 1ª visita e a cada 5 carimbos. Prêmios pagos pelo Boraí, abatidos da comissão.</p></div></div>' +
+      c.casca("raspadinha", '<div class="cabeca"><div><h1>Raspadinha Boraí</h1><p>A promoção do Boraí: um carimbo por pessoa em cada visita com QR e raspadinha com prêmio na 1ª visita e a cada 5 carimbos. Prêmios pagos pelo Boraí, abatidos da comissão.</p></div></div>' +
         aviso + chave + alertasHtml(ts) + nums + barra +
-        painel("temporadas", comoFunciona + temporadas) + painel("repasse", repasseHtml()) + painel("pedidos", pedidosHtml()) + painel("numeros", numerosHtml()));
+        painel("temporadas", comoFunciona + temporadas) + painel("repasse", repasseHtml()) + painel("pedidos", pedidosHtml()) + painel("conferir", conferirHtml()) + painel("numeros", numerosHtml()));
       ligar();
       if (y) window.scrollTo(0, y);
       pintado = true;
@@ -257,6 +295,25 @@
       return '<div class="rp-rep-grade">' + tabela + prop + "</div>";
     }
 
+    // ── para conferir: o motor só avisa (a visita vale); nunca quem é a pessoa ──
+    function conferirHtml() {
+      var lista = d.paraConferir || [];
+      var linha = function (x) {
+        var acima = x.tipo === "pessoas_acima_da_reserva";
+        var diz = acima
+          ? "Confirmou " + c.milhar(x.confirmadas) + " pessoas numa reserva de " + c.milhar(x.reservadas)
+          : c.milhar(x.chegadas) + " chegadas da mesma pessoa no mesmo dia";
+        return '<li class="rp-conf ' + (acima ? "acima" : "muitas") + '"><span class="rp-conf-ic">' + ic(acima ? "i-gente" : "i-carro") + "</span>" +
+          '<div class="rp-conf-txt"><b>' + esc(diz) + "</b><span>" + (x.lugarId ? '<a href="#lugar/' + encodeURIComponent(x.lugarId) + '">' + esc(x.lugarNome || "Parceiro") + "</a>" : esc(x.lugarNome || "Parceiro")) + " · " + esc(c.data(x.dia || x.em)) + "</span></div>" +
+          '<div class="rp-conf-num"><b>' + c.milhar(x.raspadinhas || 0) + "</b><small>" + ((x.raspadinhas || 0) === 1 ? "raspadinha" : "raspadinhas") + "</small></div>" +
+          '<div class="rp-conf-num"><b>' + c.reais(x.custoBRL || 0) + "</b><small>custo máximo</small></div></li>";
+      };
+      return '<section class="secao"><div class="rp-sec-topo"><h2>' + ic("i-lupa") + "Para conferir " + (lista.length ? '<span class="tag ouro">' + lista.length + "</span>" : "") + "</h2></div>" +
+        '<p class="calmo rp-sec-diz">O motor marca o que foge do comum: 3 pessoas ou mais acima da reserva, ou 3 chegadas ou mais da mesma pessoa no mesmo lugar e dia. Só avisa: a visita vale. Ninguém é identificado.</p>' +
+        (lista.length ? '<ul class="cartao rp-confs">' + lista.map(linha).join("") + "</ul>"
+          : '<div class="cartao rp-numeros-logo">' + ic("i-check") + "<div><b>Nada fora do comum</b><span>Visitas com muito mais gente que a reserva ou muitas chegadas no mesmo dia aparecem aqui.</span></div></div>") + "</section>";
+    }
+
     // ── pedidos de revisão do repasse, feitos pelo parceiro no app ──
     var DECISAO = { aprovada: ["Aprovado", "certo"], ajustada: ["Ajustado", "mare"], mantida: ["Mantido", "calmo"] };
     function pedidosHtml() {
@@ -269,9 +326,9 @@
         var b = function (dec, txt, cls) { return '<button type="button" class="bt mini ' + cls + '" data-rev="' + dec + '" data-id="' + esc(x.id) + '">' + txt + "</button>"; };
         return '<article class="cartao rp-pedido"><header><a class="rp-quem" href="#lugar/' + encodeURIComponent(x.lugarId) + '">' + icTipo(l.tipo) + "<b>" + esc(l.nome || "Parceiro") + "</b><small>" + esc(l.cidade || "") + "</small></a>" +
           '<span class="tag selo">' + esc(x.item) + "</span></header>" +
-          '<div class="rp-pedido-nums"><span><small>Pagamos hoje</small><b>' + c.reais(x.valorAtualBRL) + '</b></span><span class="rp-seta" aria-hidden="true">→</span>' +
+          '<div class="rp-pedido-nums' + (x.entregues != null ? "" : " tres") + '"><span><small>Pagamos hoje</small><b>' + c.reais(x.valorAtualBRL) + '</b></span><span class="rp-seta" aria-hidden="true">→</span>' +
           "<span><small>Ele sugere</small><b>" + c.reais(x.valorSugeridoBRL) + "</b><em>" + (dif > 0 ? "+ " : dif < 0 ? "− " : "") + c.reais(Math.abs(dif)) + "</em></span>" +
-          "<span><small>Prêmios entregues</small><b>" + c.milhar(x.entregues || 0) + "</b><em>deste item</em></span></div>" +
+          (x.entregues != null ? "<span><small>Prêmios entregues</small><b>" + c.milhar(x.entregues) + "</b><em>deste item</em></span>" : "") + "</div>" +
           '<blockquote class="rp-pedido-motivo">“' + esc(x.motivo || "") + "”</blockquote>" +
           '<p class="calmo pequeno">Pedido em ' + esc(c.data(x.criadaEm)) + ". A decisão vale para as entregas feitas depois dela.</p>" +
           (dono ? '<footer class="rp-t-bts">' + b("aprovar", "Aprovar " + esc(c.reais(x.valorSugeridoBRL)), "ouro") + b("ajustar", "Ajustar valor", "claro") + b("manter", "Manter " + esc(c.reais(x.valorAtualBRL)), "claro") + "</footer>"
@@ -454,9 +511,11 @@
           var lista = itensRep().map(function (x) { return { item: x.item, valorBRL: Number(x.valorBRL) }; });
           var igual = lista.filter(function (x) { return x.item.toLowerCase() === nome.toLowerCase() && (!atual || x.item !== atual.item); })[0];
           if (igual) throw new Error("“" + igual.item + "” já está na tabela.");
+          var mudou = [{ item: nome, valorBRL: v }];
+          if (atual && atual.item !== nome) mudou.push({ item: atual.item, valorBRL: null });
           if (atual) lista.forEach(function (x) { if (x.item === atual.item) { x.item = nome; x.valorBRL = v; } });
           else lista.push({ item: nome, valorBRL: v });
-          return salvar("PUT", "/admin/borai/raspadinha/repasses", { itens: lista }, function () { rep.itens = lista; }, rep)
+          return salvar("PUT", "/admin/borai/raspadinha/repasses", { itens: mudou }, function () { rep.itens = lista; }, rep)
             .then(function () { if (!rep.exemplo) c.avisar(atual ? "Item atualizado na tabela." : "Item posto na tabela."); });
         });
       };
@@ -574,7 +633,7 @@
           '<div class="rp-ed-duas">' +
           (p.tipo === "item" ? seletorDeItem(p) : '<label class="campo"><span>' + (p.tipo === "percentual" ? "Desconto (%)" : "Desconto (R$)") + '</span><input name="valor" type="number" min="1" max="' + (p.tipo === "percentual" ? 100 : 5000) + '" step="1" value="' + esc(p.valor == null ? "" : p.valor) + '"></label>') +
           (p.tipo === "percentual" ? '<label class="campo"><span>Até quanto (R$)</span><input name="teto" type="number" min="1" step="1" placeholder="Ex.: 30" value="' + esc(p.tetoBRL == null ? "" : p.tetoBRL) + '"></label>'
-            : p.tipo === "item" ? '<label class="campo"><span>Abatido do parceiro (R$)</span><input name="custo" type="number" min="0" step="1" value="' + esc(p.custoBRL == null ? "" : p.custoBRL) + '"></label>'
+            : p.tipo === "item" ? '<label class="campo"><span>Quanto pagamos (custo, R$)</span><input name="custo" type="number" min="0" step="1" value="' + esc(p.custoBRL == null ? "" : p.custoBRL) + '"></label>'
             : '<div class="campo rp-ed-custo"><span>Custo máximo</span><b>' + rs(p.valor) + "</b></div>") + "</div>" +
           '<p class="rp-ed-diz">O viajante vê: <b>' + esc(textoDoPremio(p)) + "</b></p>" + (p.tipo === "item" ? '<p class="rp-ed-diz rp-ed-rep">Valor da tabela de repasse; lugar com valor próprio usa o dele. Item novo: ponha antes na tabela.</p>' : "") + "</div>";
       }
@@ -590,7 +649,7 @@
       function passoPrevia() {
         var ks = tiposAtivos().filter(function (k) { return t.premios[k]; });
         var k = ks[0] || "restaurante", pr = t.premios[k] || { primeira: premioVazio(k), aCada5: premioVazio(k) }, T = TIPOS[k];
-        var exemploLugar = { restaurante: "Quiosque Pé na Areia", loja: "Ateliê de Cerâmica", passeio: "Passeio de Escuna", hospedagem: "Pousada Praia do Itaguá" }[k];
+        var exemploLugar = { restaurante: "Quiosque Pé na Areia", loja: "Ateliê de Cerâmica", passeio: "Passeio de Escuna", servico: "Spa Águas Claras", hospedagem: "Pousada Praia do Itaguá" }[k];
         var custo = ks.reduce(function (s, x) { var p = t.premios[x]; return s + (p.primeira ? custoDe(p.primeira) : 0) + (p.aCada5 ? custoDe(p.aCada5) : 0); }, 0);
         return '<p class="calmo pequeno">Assim o viajante vê no app' + (ks.length > 1 ? ", num " + esc(T.curto.toLowerCase()) + " (os outros tipos seguem o mesmo jeito)" : "") + ".</p>" +
           '<div class="rp-previa">' +
@@ -719,7 +778,7 @@
     var falta = function (e) { return /404|not found|não encontr/i.test(e.message || ""); };
     var um = function (caminho, ex) { return c.demo ? Promise.resolve(ex()) : c.api("GET", caminho).catch(function (e) { if (falta(e)) return ex(); throw e; }); };
     Promise.all([um("/admin/borai/raspadinha/repasses", exemploRepasses), um("/admin/borai/raspadinha/repasses/revisoes", exemploRevisoes)]).then(function (r) {
-      var rep = r[0] || { itens: [] }, rev = r[1] || { revisoes: [] };
+      var rep = normRep(r[0]), rev = normRev(r[1]);
       var meu = ((rep.porLugar || []).filter(function (x) { return x.lugarId === lugar.id; })[0] || {}).itens || [];
       // no exemplo, a ficha mostra um valor próprio de exemplo, para ver como fica
       if (rep.exemplo && !meu.length) meu = [{ item: "Caipirinha", valorBRL: 9, origem: "revisão ajustada (exemplo)" }];
