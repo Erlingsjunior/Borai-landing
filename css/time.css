@@ -567,3 +567,49 @@ mark{background:#FFE29A;color:inherit;border-radius:3px;padding:0 2px}
 .fala.meio small{align-self:center}
 @media (max-width:1400px){.linha-uso .lu-num:nth-of-type(n+6){display:block}.linha-uso .lu-num:nth-of-type(6){display:none}.linha-uso{grid-template-columns:56px minmax(200px,2fr) minmax(150px,1.4fr) repeat(3,minmax(90px,.8fr)) 170px}.linha-conv{grid-template-columns:56px minmax(200px,2fr) repeat(3,minmax(90px,.8fr)) 150px}}
 @media (max-width:860px){.linha-uso,.linha-conv{grid-template-columns:48px 1fr auto}.linha-uso .lu-chips{display:flex;grid-column:2/-1;flex-wrap:wrap;gap:6px}.linha-uso .lu-num:nth-of-type(n){display:none}.linha-uso .so-cel{display:inline-flex}.linha-uso .lu-acao{grid-column:1/-1;justify-content:flex-end}.linha-uso .lu-nome b{white-space:normal}.linha-conv .lu-num{display:none}.linha-conv .lu-num:nth-of-type(3){display:block;text-align:right}.uso-pl .valor{font-size:30px}.fala{max-width:92%}.conversa{padding:14px 10px}.uso-placar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ── 24/12: largura de leitura, contraste e cartões visíveis (pedido do Erling: "layout puxado, distorcido") ── */
+:root{--fundo:#EEEDE8;--linha:#DAD8D0;--calmo:#41474D;--apagado:#666B70;--sombra:0 1px 2px rgba(16,24,32,.06),0 8px 24px -14px rgba(8,86,110,.30)}
+html,body{background:var(--fundo)}
+.conteudo{max-width:1280px;width:100%;margin:0 auto;padding:32px 40px 64px}
+.conteudo.largo{max-width:1680px}
+.cartao,.linha-u,.filtros-u,.aba-u,.chip-dia{border:1px solid var(--linha)}
+.cartao.numero.mare{border-color:transparent}
+::placeholder{color:var(--apagado);opacity:1}
+input,select,textarea{color:var(--texto)}
+.lado{box-shadow:1px 0 0 var(--linha)}
+.nav a{padding:11px 12px 11px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:1900px){html,body{font-size:16px}.conteudo{max-width:1320px}.conteudo.largo{max-width:1760px}}
+@media (max-width:860px){.conteudo{padding:20px 16px 50px}}
+
+/* selos: um cartão por selo */
+.sel-atalhos{margin-bottom:16px}
+.sel-atalhos .chip{background:var(--cartao);border:1px solid var(--linha)}
+.sel-atalhos .chip .ic{width:18px;height:18px;color:var(--mare)}
+.selos-lista{display:flex;flex-direction:column;gap:20px}
+.selo-card{padding:0;overflow:hidden}
+.sel-topo{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;padding:22px 24px}
+.sel-nome h2{font-size:21px}
+.sel-nome p{margin:4px 0 2px;color:var(--texto)}
+.sel-nome small{font-weight:600;color:var(--calmo)}
+.sel-quantos{text-align:right;line-height:1}
+.sel-quantos b{display:block;font:800 44px/1 var(--titulo)}
+.sel-quantos span{font-size:13px;font-weight:600;color:var(--calmo)}
+.sel-corpo{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;padding:20px 24px 24px;border-top:1px solid var(--linha)}
+.sel-col h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--calmo);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sel-col h3:not(:first-child){margin-top:18px}
+.sel-col .regras{margin:0;flex-direction:column;align-items:flex-start}
+.sel-col .regras li{background:var(--certo-claro);color:#1D5E3A}
+.sel-col .passos{margin:0}
+.sozinho{display:flex;gap:8px;align-items:center;margin:0;font-weight:600;color:var(--mare-funda)}
+.sozinho .ic{color:var(--mare)}
+.ninguem{margin:0;padding:14px 16px;border-radius:var(--r-md);background:var(--fundo);color:var(--calmo)}
+.mini-lista{display:flex;flex-direction:column;gap:6px}
+.mini-lugar{display:flex;align-items:center;gap:12px;padding:8px;border-radius:var(--r-md);text-decoration:none;color:inherit;transition:background .15s}
+.mini-lugar:hover{background:var(--fundo)}
+.mini-lugar .mf{width:44px;height:44px;border-radius:10px;background:var(--mare-clara) center/cover;display:grid;place-items:center;color:var(--mare);flex:none}
+.mini-lugar .mt{flex:1;min-width:0}
+.mini-lugar b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-lugar small{color:var(--calmo);font-size:12.5px}
+.mais-link{display:inline-block;margin-top:8px;font-weight:600;font-size:14px}
+@media (max-width:700px){.sel-topo{grid-template-columns:auto 1fr;padding:18px}.sel-quantos{grid-column:1/-1;text-align:left;display:flex;align-items:baseline;gap:8px}.sel-quantos b{font-size:32px}.sel-corpo{padding:16px 18px 20px}.disco.grande{width:56px;height:56px}}

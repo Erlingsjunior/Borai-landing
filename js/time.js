@@ -170,7 +170,7 @@
       '<nav class="nav">' + nav + "</nav>" +
       '<div class="eu"><span class="av ' + (eu.papel === "dono" ? "dono" : "") + '">' + inicial(primeiro(eu.nome, eu.email)) + '</span><span class="quem"><b>' + esc(primeiro(eu.nome, eu.email)) + "</b><small>" + esc(eu.area || PAPEL[eu.papel] || eu.papel) + "</small></span>" +
       '<button type="button" id="b-sair" title="Sair">' + ic("i-sair") + "</button></div>" +
-      '</aside><main class="conteudo" id="conteudo">' + html + "</main></div>";
+      '</aside><main class="conteudo' + (rota === "central" ? " largo" : "") + '" id="conteudo">' + html + "</main></div>";
     document.getElementById("b-sair").onclick = function () { sair(false); };
     document.getElementById("b-menu").onclick = function () { document.getElementById("lado").classList.toggle("aberto"); };
     window.scrollTo(0, 0);
@@ -490,31 +490,31 @@
     indicacao: { quem: "A escolha do time, depois da visita da curadoria", regras: ["Nota 4,7 ou mais", "20 avaliações com QR nos últimos 12 meses", "Visita da curadoria com nota boa", "Vale 12 meses"], passos: ["Abra o convite pela ficha", "A curadoria agenda e visita", "O time aprova e o selo sai"] },
     respondeRapido: { quem: "Automático: o motor dá e tira sozinho", regras: ["Responde em até 15 minutos (mediana)", "Pelo menos 5 pedidos respondidos em 30 dias", "80% dos pedidos respondidos", "Pedido de madrugada conta a partir das 8h"], passos: [] },
   };
+  function miniLugar(l) {
+    var url = fotoDe(l);
+    return '<a class="mini-lugar" href="#lugar/' + encodeURIComponent(l.id) + '"><span class="mf"' + (url ? ' style="background-image:url(&quot;' + esc(url) + '&quot;)"' : "") + ">" + (url ? "" : ic(ICONE_TIPO[l.tipo] || "i-lugar")) + '</span><span class="mt"><b>' + esc(l.nome) + "</b><small>" + esc(NOME_TIPO[l.tipo] || l.tipo || "") + (l.cidade ? " · " + esc(l.cidade) : "") + "</small></span>" + (l.fake ? '<span class="tag fake">Exemplo</span>' : l.nota != null ? '<span class="nota-ev">' + ic("i-estrela") + num(l.nota) + "</span>" : "") + "</a>";
+  }
   function telaSelos() {
     carregando("selos");
     var ks = ["achadinho", "indicacao", "respondeRapido"];
     Promise.all(ks.map(function (s) { return api("GET", "/admin/borai/lugares?tamanho=200&ordem=nome&selo=" + s); }).concat([api("GET", "/admin/borai/lugares?tamanho=200&ordem=nota&fake=false")])).then(function (rs) {
       var reaisL = rs[3].itens;
-      var medalha = function (k, r) {
+      var cartaoSelo = function (k, r) {
         var c = COMO[k];
-        return '<a class="medalha-selo m-' + k + '" href="#selo-' + k + '"><span class="disco">' + ic(SELO[k].ic) + "</span><b>" + SELO[k].nome + '</b><span class="quantos">' + r.total + '</span><span class="quem-da">' + esc(c.quem) + "</span></a>";
-      };
-      var bloco = function (k, r) {
-        var c = COMO[k];
-        var candidatos = k === "achadinho" ? reaisL.filter(function (l) { return l.apareceNoBorai && !l.notaBaixa && !(l.selos || []).some(function (s) { return s.selo === "achadinho"; }); }).slice(0, 8) : [];
+        var candidatos = k === "achadinho" ? reaisL.filter(function (l) { return l.apareceNoBorai && !l.notaBaixa && !(l.selos || []).some(function (s) { return s.selo === "achadinho"; }); }) : [];
         var regras = '<ul class="regras">' + c.regras.map(function (x) { return "<li>" + ic("i-check") + esc(x) + "</li>"; }).join("") + "</ul>";
-        var passos = c.passos.length ? '<ol class="passos">' + c.passos.map(function (x, i) { return "<li><span>" + (i + 1) + "</span>" + esc(x) + "</li>"; }).join("") + "</ol>" : '<p class="pequeno calmo" style="margin:10px 0 0">Ninguém dá nem tira à mão: é a conta do motor, refeita todo dia.</p>';
-        var tem = r.itens.length ? '<div class="lugares">' + r.itens.map(cartaoLugar).join("") + "</div>"
-          : '<div class="sem-ninguem m-' + k + '"><span class="disco">' + ic(SELO[k].ic) + "</span><div><b>Ninguém tem este selo ainda</b><p>" +
-            (k === "respondeRapido" ? "Assim que um parceiro de verdade responder rápido por 30 dias, ele aparece aqui sozinho." : k === "indicacao" ? "A primeira Indicação sai quando a curadoria visitar um parceiro com notas muito boas." : "Seja quem dá o primeiro: escolha um lugar que só se acha no Boraí.") + "</p></div></div>";
-        var sug = candidatos.length ? '<div class="secao"><h3 style="margin-bottom:10px">Já podem ganhar</h3><div class="lugares">' + candidatos.map(cartaoLugar).join("") + "</div></div>" : "";
-        return '<section class="secao bloco-selo" id="selo-' + k + '"><div class="cartao topo-selo m-' + k + '"><span class="disco grande">' + ic(SELO[k].ic) + '</span><div class="txt"><h2>' + SELO[k].nome + ' <span class="tag">' + r.total + "</span></h2><p>" + esc(SELO[k].desc) + "</p>" + regras + '</div><div class="como"><h3>Como dar</h3>' + passos + "</div></div>" +
-          '<div style="margin-top:14px">' + tem + "</div>" + sug + "</section>";
+        var passos = c.passos.length ? '<ol class="passos">' + c.passos.map(function (x, i) { return "<li><span>" + (i + 1) + "</span>" + esc(x) + "</li>"; }).join("") + "</ol>" : '<p class="sozinho">' + ic("i-raio") + "Ninguém dá nem tira à mão: o motor refaz a conta todo dia.</p>";
+        var vazio = k === "respondeRapido" ? "Assim que um parceiro de verdade responder rápido por 30 dias, ele entra aqui sozinho." : k === "indicacao" ? "A primeira Indicação sai quando a curadoria visitar um parceiro com notas muito boas." : "Seja quem dá o primeiro: escolha um lugar que só se acha no Boraí.";
+        var tem = r.itens.length ? '<div class="mini-lista">' + r.itens.map(miniLugar).join("") + "</div>" : '<p class="ninguem">' + esc(vazio) + "</p>";
+        var sug = candidatos.length ? '<div class="sel-col"><h3>Já podem ganhar <span class="tag mare">' + candidatos.length + '</span></h3><div class="mini-lista">' + candidatos.slice(0, 6).map(miniLugar).join("") + "</div>" + (candidatos.length > 6 ? '<a class="mais-link" href="#usuarios/parceiros">Ver todos os ' + candidatos.length + "</a>" : "") + "</div>" : "";
+        return '<section class="cartao selo-card" id="selo-' + k + '">' +
+          '<header class="sel-topo m-' + k + '"><span class="disco grande">' + ic(SELO[k].ic) + '</span><div class="sel-nome"><h2>' + SELO[k].nome + "</h2><p>" + esc(SELO[k].desc) + '</p></div><div class="sel-quantos"><b>' + r.total + "</b><span>" + (r.total === 1 ? "lugar tem" : "lugares têm") + "</span></div></header>" +
+          '<div class="sel-corpo"><div class="sel-col"><h3>Regra</h3>' + regras + "<h3>Como dar</h3>" + passos + '</div><div class="sel-col"><h3>Quem tem</h3>' + tem + "</div>" + sug + "</div></section>";
       };
       casca("selos", '<div class="cabeca"><div><h1>Selos</h1><p>Os selos que o viajante vê no app. Cada um tem a sua regra; dar e tirar fica na ficha do parceiro, com o seu nome e a hora.</p></div></div>' +
-        '<div class="medalhas">' + ks.map(function (k, i) { return medalha(k, rs[i]); }).join("") + "</div>" +
-        ks.map(function (k, i) { return bloco(k, rs[i]); }).join(""));
-      app.querySelectorAll(".medalha-selo").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); }; });
+        '<nav class="chips sel-atalhos">' + ks.map(function (k, i) { return '<a class="chip" href="#selo-' + k + '">' + ic(SELO[k].ic) + SELO[k].nome + " <b>" + rs[i].total + "</b></a>"; }).join("") + "</nav>" +
+        '<div class="selos-lista">' + ks.map(function (k, i) { return cartaoSelo(k, rs[i]); }).join("") + "</div>");
+      app.querySelectorAll(".sel-atalhos a").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); }; });
     }).catch(function (e) { falhou("selos", e); });
   }
 
