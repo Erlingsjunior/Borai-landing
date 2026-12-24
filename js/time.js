@@ -1018,6 +1018,11 @@
       central.mapa = window.BoraiMapa(caixa, d, {
         centro: centro || { lat: -22.9, lng: -46.4 },
         zoom: 7,
+        // cartão do mapa: conversa e promoção pelo mesmo caminho dos recados da ficha
+        api: api,
+        balao: balao,
+        avisar: avisar,
+        haQuanto: haQuanto,
         aoVoltar: function () {
           if (central.mapa) central.mapa.fechar();
           central.mapa = null;
