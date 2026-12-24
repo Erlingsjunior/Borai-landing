@@ -794,3 +794,57 @@ details.ev-texto p{margin:0}
 .le-mais{display:flex;justify-content:center;margin-top:10px}
 @media (max-width:860px){.le-filtros{grid-template-columns:minmax(0,1fr)}.ev-autor{margin-left:0}.aviso-previa{position:static}}
 .publico input:checked+.pub-caixa{border:2px solid var(--mare)!important;background:var(--mare-nevoa);box-shadow:0 0 0 4px var(--mare-clara)}
+
+/* ── Enviados x chegadas (24/12) ── */
+.chg-periodo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--cartao);border:1px solid var(--contorno);border-radius:999px;padding:4px}
+.chg-periodo .pilula.ativo{background:var(--mare);color:#fff}
+.chg-periodo .campo{margin:0}
+.chg-periodo select{min-height:40px;border-radius:999px!important;padding:0 14px;font-weight:600}
+.chg-resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.chg-card{padding:16px 18px}
+.chg-card small{display:block;font-size:13px;font-weight:600;color:var(--apagado)}
+.chg-card b{display:block;font-family:var(--titulo);font-size:clamp(24px,2vw,32px);margin:4px 0;white-space:nowrap}
+.chg-card span{font-size:13px;color:var(--calmo)}
+.chg-card.lido b{color:#1F7A4D}
+.chg-card.sem b{color:var(--ouro-escuro)}
+.chg-nota{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:var(--r-md);background:var(--mare-nevoa);border:1px solid var(--contorno);font-size:13.5px;margin:0 0 12px}
+.chg-nota svg{flex:none;width:18px;height:18px;color:var(--mare);margin-top:1px}
+.chg-legenda{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--calmo);margin:0 0 10px}
+.chg-legenda span{display:inline-flex;align-items:center;gap:6px}
+.chg-legenda i{width:14px;height:10px;border-radius:3px;display:inline-block}
+.lido{--c:#2E9B63}.sem{--c:#E9A23B}.faltou{--c:#8A9096}
+.chg-legenda i,.chg-barra i{background:var(--c)}
+.chg-lista{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.chg-linha{padding:16px 18px}
+.chg-linha.atencao{border-left:5px solid var(--sol)}
+.chg-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.chg-nome{font-family:var(--titulo);font-weight:700;font-size:17px;color:var(--texto);text-decoration:none}
+.chg-nome:hover{color:var(--mare)}
+.chg-cab small{display:block;color:var(--apagado);font-size:13px;margin-top:2px}
+.chg-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chg-comp{font-size:13.5px;color:var(--calmo)}
+.chg-comp b{font-family:var(--titulo);font-size:16px;color:var(--texto)}
+.chg-barra{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--fundo);border:1px solid var(--contorno)}
+.chg-barra i{display:block;height:100%}
+.chg-barra.vazia{height:auto;padding:4px 12px;font-size:12.5px;color:var(--apagado);background:var(--fundo)}
+.chg-nums{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13.5px;color:var(--calmo)}
+.chg-n b{font-family:var(--titulo);font-size:17px;color:var(--texto);margin-right:5px}
+.chg-n.lido b{color:#1F7A4D}
+.chg-n.sem b{color:var(--ouro-escuro)}
+.chg-sep{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;padding-top:10px;border-top:1px solid var(--linha);font-size:13px;color:var(--apagado)}
+.chg-pistas{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.chg-pistas li{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:8px 12px;border-radius:var(--r-md);background:#FFF6E6;border:1px solid #E8CD96}
+.chg-pistas svg{flex:none;width:16px;height:16px;color:var(--ouro-escuro);margin-top:2px}
+.chg-acoes{display:flex;justify-content:flex-end;margin-top:12px}
+.chg-acoes-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.chg-acao{padding:16px 18px;display:flex;flex-direction:column}
+.chg-acao h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-family:var(--titulo);font-size:16px}
+.chg-acao h3 svg{width:20px;height:20px;color:var(--mare)}
+.chg-acao p{margin:0 0 10px;font-size:13.5px;color:var(--calmo)}
+.chg-acao .bt{align-self:flex-start;margin-top:auto}
+.chg-acao textarea:disabled,.chg-acao .bt:disabled{opacity:.55;cursor:not-allowed}
+.chg-hist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.chg-hist li{background:var(--cartao);border:1px solid var(--contorno);border-radius:var(--r-lg);padding:14px 18px}
+@media (max-width:1100px){.chg-resumo{grid-template-columns:repeat(2,minmax(0,1fr))}.chg-acoes-grade{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.chg-resumo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.chg-periodo{border-radius:18px;width:100%}.chg-periodo .pilula{flex:1}.chg-periodo .campo{flex:1 1 100%}.chg-periodo select{width:100%}}

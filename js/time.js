@@ -48,6 +48,7 @@
   function semFoto(l) { return '<span class="sem-foto">' + ic(ICONE_TIPO[l.tipo] || "i-lugar") + "<small>" + (l.fake ? "Sem foto de exemplo" : "Ainda sem foto") + "</small></span>"; }
   function reais(n) { return "R$ " + Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   var ACAO = {
+    chegadas_recado_qr: "mandou recado sobre o QR para", chegadas_lembrete_viajantes: "mandou lembrete aos viajantes de", chegadas_cliente_oculto: "anotou cliente oculto em", chegadas_fechar: "fechou o caso de chegadas de",
     selo_dado: "deu o selo", selo_tirado: "tirou o selo", convite_aberto: "abriu o convite da Indicação para", convite_agendado: "agendou a visita em",
     convite_visitado: "registrou a visita em", convite_recusado: "recusou a Indicação de", convite_cancelado: "cancelou o convite de",
     selecoes_entrou: "colocou nas Seleções", selecoes_saiu: "tirou das Seleções", time_entrou: "colocou no time", time_saiu: "tirou do time", time_papel: "mudou o papel de",
@@ -163,14 +164,14 @@
   var CONVERSAS_NO_AR = true;
   var NAV = [
     ["inicio", "Início", "i-casa"], ["central", "Central Boraí", "i-lupa-casa"], ["uso", "Quem está usando", "i-raio"]].concat(CONVERSAS_NO_AR ? [["conversas", "Conversas", "i-balao", null, "dono"]] : []).concat([["parceiros", "Parceiros", "i-lugar"], ["selos", "Selos", "i-joia"], ["indicacao", "Indicação do time", "i-selo", "convitesAbertos"],
-    ["selecoes", "Boraí Seleções", "i-guia", "candidatosSelecoes"], ["especiais", "Especiais", "i-coroa"], ["time", "Time", "i-gente"], ["avisos", "Recado para todos", "i-enviar"], ["historico", "Histórico", "i-livro"],
+    ["selecoes", "Boraí Seleções", "i-guia", "candidatosSelecoes"], ["especiais", "Especiais", "i-coroa"], ["time", "Time", "i-gente"], ["chegadas", "Enviados x chegadas", "i-carro"], ["avisos", "Recado para todos", "i-enviar"], ["historico", "Histórico", "i-livro"],
   ]);
   function casca(rota, html) {
     var r = estado.resumo || {};
     var eu = estado.eu;
     var nav = NAV.filter(function (n) { return !n[4] || n[4] === eu.papel; }).map(function (n) {
       var c = n[3] && r[n[3]] ? '<span class="conta">' + r[n[3]] + "</span>" : "";
-      return '<a href="#' + n[0] + '" class="' + ((rota === "usuarios" ? "central" : rota) === n[0] ? "ativo" : "") + '">' + ic(n[2]) + esc(n[1]) + c + "</a>";
+      return '<a href="#' + n[0] + '" class="' + ((rota === "usuarios" ? "central" : rota.split("/")[0]) === n[0] ? "ativo" : "") + '">' + ic(n[2]) + esc(n[1]) + c + "</a>";
     }).join("");
     app.innerHTML =
       '<div class="topo-cel"><button type="button" id="b-menu" aria-label="Menu">' + ic("i-menu") + '</button><img src="/assets/marca/borai-logo.svg?v=2" alt="Boraí"></div>' +
@@ -980,6 +981,118 @@
     viajantes: { ic: "i-gente", nome: "Todos os viajantes", onde: "no app Boraí" },
     todos: { ic: "i-coroa", nome: "Todo mundo", onde: "nos dois apps" },
   };
+  // ── Enviados x chegadas: pistas para o time olhar, nunca acusação; nada sai sem clique ──
+  var chg = { dias: 30, mes: "" };
+  function pct(x) { return x == null ? "—" : Math.round(x * 100) + "%"; }
+  function qsChegadas() { return chg.mes ? "mes=" + chg.mes : "dias=" + chg.dias; }
+  function nomeDoPeriodo(p) {
+    if (p.mes) { var t = new Date(p.mes + "-15T12:00:00-03:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" }); return t.charAt(0).toUpperCase() + t.slice(1); }
+    return "Últimos " + p.dias + " dias";
+  }
+  function controlesDoPeriodo() {
+    var meses = [];
+    var d = new Date();
+    for (var i = 0; i < 6; i++) {
+      var m = new Date(d.getFullYear(), d.getMonth() - i, 15);
+      var v = m.getFullYear() + "-" + String(m.getMonth() + 1).padStart(2, "0");
+      var t = m.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      meses.push('<option value="' + v + '"' + (chg.mes === v ? " selected" : "") + ">" + t.charAt(0).toUpperCase() + t.slice(1) + "</option>");
+    }
+    return '<div class="chg-periodo">' + [7, 30, 90].map(function (n) { return '<button type="button" class="pilula' + (!chg.mes && chg.dias === n ? " ativo" : "") + '" data-dias="' + n + '">' + n + " dias</button>"; }).join("") +
+      '<label class="campo"><span class="sr">Mês</span><select id="chg-mes"><option value="">Um mês…</option>' + meses.join("") + "</select></label></div>";
+  }
+  function ligarPeriodo(refazer) {
+    app.querySelectorAll("[data-dias]").forEach(function (bt) { bt.onclick = function () { chg.dias = Number(bt.dataset.dias); chg.mes = ""; refazer(); }; });
+    var s = document.getElementById("chg-mes");
+    if (s) s.onchange = function () { if (s.value) { chg.mes = s.value; refazer(); } };
+  }
+  function barraDasDevidas(c) {
+    if (!c.devidas) return '<div class="chg-barra vazia"><span>Nenhuma visita passou do dia ainda</span></div>';
+    var w = function (n) { return (n / c.devidas * 100).toFixed(1) + "%"; };
+    return '<div class="chg-barra" role="img" aria-label="' + c.qrLido + " com QR lido, " + c.semLeitura + " sem leitura, " + c.faltou + ' faltas">' +
+      (c.qrLido ? '<i class="lido" style="width:' + w(c.qrLido) + '"></i>' : "") + (c.semLeitura ? '<i class="sem" style="width:' + w(c.semLeitura) + '"></i>' : "") + (c.faltou ? '<i class="faltou" style="width:' + w(c.faltou) + '"></i>' : "") + "</div>";
+  }
+  function numerosDaVisita(c) {
+    var n = function (v, r, cls) { return '<span class="chg-n' + (cls ? " " + cls : "") + '"><b>' + milhar(v) + "</b>" + r + "</span>"; };
+    return '<div class="chg-nums">' + n(c.enviados, "enviados") + n(c.confirmados, "confirmados") + n(c.cancelados + c.recusados, "cancelados ou recusados") + n(c.semResposta + c.emConversa, "sem resposta") + n(c.aAcontecer, "a acontecer") + n(c.qrLido, "QR lido", "lido") + n(c.semLeitura, "sem leitura", c.semLeitura ? "sem" : "") + (c.faltou ? n(c.faltou, "faltas marcadas") : "") + "</div>";
+  }
+  function telaChegadas() {
+    carregando("chegadas");
+    api("GET", "/admin/borai/chegadas?" + qsChegadas()).then(function (r) {
+      var g = r.geral, t = g.total;
+      var resumo = '<div class="chg-resumo">' +
+        '<div class="cartao chg-card"><small>Enviados pelo Boraí</small><b>' + milhar(t.enviados) + "</b><span>" + milhar(t.pessoasEnviadas) + " pessoas · " + milhar(g.reservas.enviados) + " reservas e " + milhar(g.borai.enviados) + " Boraí!</span></div>" +
+        '<div class="cartao chg-card"><small>Já deviam ter acontecido</small><b>' + milhar(t.devidas) + "</b><span>" + milhar(t.aAcontecer) + " ainda vão acontecer</span></div>" +
+        '<div class="cartao chg-card lido"><small>Chegadas com QR lido</small><b>' + pct(g.taxas && g.taxas.qrLido) + "</b><span>" + milhar(t.qrLido) + " visitas · " + milhar(t.pessoasQr) + " pessoas</span></div>" +
+        '<div class="cartao chg-card sem"><small>Sem leitura do QR</small><b>' + pct(g.taxas && g.taxas.semLeitura) + "</b><span>" + milhar(t.semLeitura) + " visitas passaram do dia sem o QR</span></div></div>";
+      var linhas = r.itens.length ? r.itens.map(function (x) {
+        var c = x.total;
+        var comp = x.poucosDados ? '<span class="tag">Poucos dados</span>' : '<span class="chg-comp"><b>' + pct(x.taxas.semLeitura) + "</b> sem leitura" + (x.media ? " · média do tipo " + pct(x.media.semLeitura) : "") + "</span>";
+        var caso = x.caso && x.caso.aberto ? '<span class="tag sol">Caso aberto</span>' : x.caso ? '<span class="tag">Caso fechado</span>' : "";
+        var sep = '<div class="chg-sep"><span>Reservas: ' + milhar(x.reservas.enviados) + " enviadas, " + milhar(x.reservas.qrLido) + " com QR</span><span>Boraí!: " + milhar(x.borai.enviados) + " enviados, " + milhar(x.borai.qrLido) + " com QR</span></div>";
+        return '<li class="cartao chg-linha' + (!x.poucosDados && x.atencao > 0.1 ? " atencao" : "") + '"><div class="chg-cab"><div><a class="chg-nome" href="#chegadas/' + encodeURIComponent(x.id) + '">' + esc(x.nome) + "</a><small>" + esc([x.cidade, x.tipo].filter(Boolean).join(" · ")) + "</small></div><div class=\"chg-tags\">" + caso + comp + "</div></div>" +
+          barraDasDevidas(c) + numerosDaVisita(c) + sep +
+          (x.pistas.length ? '<ul class="chg-pistas">' + x.pistas.map(function (p) { return "<li>" + ic("i-alerta") + "<span>" + esc(p) + "</span></li>"; }).join("") + "</ul>" : "") +
+          '<div class="chg-acoes"><a class="bt claro" href="#chegadas/' + encodeURIComponent(x.id) + '">Ver e agir</a></div></li>';
+      }).join("") : '<li class="vazio"><b>Nenhum parceiro de verdade ainda</b>Quando o Boraí mandar pedidos aos parceiros, eles aparecem aqui.</li>';
+      casca("chegadas",
+        '<div class="cabeca"><div><h1>Enviados x chegadas</h1><p>' + esc(nomeDoPeriodo(r.periodo)) + ": o que o Boraí mandou a cada parceiro e o que chegou com o QR lido.</p></div>" + controlesDoPeriodo() + "</div>" +
+        resumo +
+        '<p class="chg-nota">' + ic("i-alerta") + "<span>São pistas para o time olhar, nunca conclusão. A porcentagem conta só as visitas que já deviam ter acontecido. Abaixo de " + r.poucos + " visitas, aparece “poucos dados”. Primeiro vem quem está mais acima da média do mesmo tipo de negócio. Nada é mandado sem o seu clique.</span></p>" +
+        '<div class="chg-legenda"><span><i class="lido"></i>QR lido</span><span><i class="sem"></i>Sem leitura</span><span><i class="faltou"></i>Falta marcada pelo parceiro</span></div>' +
+        '<ul class="chg-lista">' + linhas + "</ul>");
+      ligarPeriodo(telaChegadas);
+    }).catch(function (e) { falhou("chegadas", e); });
+  }
+  var ACOES_CHG = {
+    recado_qr: { ic: "i-balao", nome: "Recado ao parceiro sobre o QR", diz: "Vai para o app parceiro, na conversa com o time.", botao: "Mandar o recado" },
+    lembrete_viajantes: { ic: "i-gente", nome: "Lembrete aos viajantes", diz: "Vai só para quem tem visita marcada neste parceiro.", botao: "Mandar o lembrete" },
+    cliente_oculto: { ic: "i-lupa", nome: "Cliente oculto", diz: "Só anota no caso. Ninguém recebe nada.", botao: "Anotar no caso" },
+    fechar: { ic: "i-check", nome: "Fechar o caso", diz: "Só anota no caso. Ninguém recebe nada.", botao: "Fechar o caso" },
+  };
+  function telaUmaChegada(id) {
+    carregando("chegadas");
+    Promise.all([api("GET", "/admin/borai/chegadas?" + qsChegadas() + "&parceiro=" + encodeURIComponent(id)), api("GET", "/admin/borai/chegadas/" + encodeURIComponent(id))]).then(function (r) {
+      var x = r[0].itens[0], caso = r[1];
+      var podeAgir = estado.eu.papel === "dono" || estado.eu.papel === "time";
+      var bloco = x ? '<div class="cartao chg-linha">' + barraDasDevidas(x.total) + numerosDaVisita(x.total) +
+        '<div class="chg-sep"><span>Reservas: ' + milhar(x.reservas.enviados) + " enviadas, " + milhar(x.reservas.qrLido) + " com QR</span><span>Boraí!: " + milhar(x.borai.enviados) + " enviados, " + milhar(x.borai.qrLido) + " com QR</span><span>" + (x.poucosDados ? "Poucos dados para comparar" : pct(x.taxas.semLeitura) + " sem leitura · média do tipo " + pct(x.media && x.media.semLeitura)) + "</span></div>" +
+        (x.pistas.length ? '<ul class="chg-pistas">' + x.pistas.map(function (p) { return "<li>" + ic("i-alerta") + "<span>" + esc(p) + "</span></li>"; }).join("") + "</ul>" : "") + "</div>" : '<div class="vazio"><b>Sem pedidos no período</b></div>';
+      var acoes = Object.keys(ACOES_CHG).map(function (k) {
+        var a = ACOES_CHG[k];
+        var semGente = k === "lembrete_viajantes" && !caso.viajantesComVisita;
+        var diz = k === "lembrete_viajantes" ? (caso.viajantesComVisita ? "Vai para " + caso.viajantesComVisita + (caso.viajantesComVisita === 1 ? " viajante" : " viajantes") + " com visita marcada aqui." : "Ninguém com visita marcada aqui agora.") : a.diz;
+        return '<form class="cartao chg-acao" data-acao="' + k + '"><h3>' + ic(a.ic) + esc(a.nome) + "</h3><p>" + esc(diz) + "</p>" +
+          '<label class="campo"><span>Texto (pode editar)</span><textarea name="texto" rows="5" maxlength="1500"' + (podeAgir && !semGente ? "" : " disabled") + ">" + esc(caso.textos[k] || "") + "</textarea></label>" +
+          '<div class="erro" hidden></div><button class="bt' + (k === "fechar" ? " claro" : "") + '"' + (podeAgir && !semGente ? "" : " disabled") + ">" + esc(a.botao) + "</button></form>";
+      }).join("");
+      var hist = caso.historico.length ? '<ul class="chg-hist">' + caso.historico.map(function (h) {
+        return '<li><div class="ev-topo"><span class="tag ' + (h.acao === "fechar" ? "" : "mare") + '">' + esc(h.acaoNome || h.acao) + '</span><span class="ev-hora">' + dataHora(h.em) + "</span></div>" + (h.texto ? '<p class="ev-texto">' + esc(h.texto) + "</p>" : "") +
+          '<div class="ev-pe">' + (h.alcance != null ? '<span class="ev-alcance">' + ic("i-gente") + (h.acao === "recado_qr" ? "1 parceiro" : "chegou a " + h.alcance + (h.alcance === 1 ? " viajante" : " viajantes")) + "</span>" : "") + '<span class="ev-autor"><i>' + inicial(h.autor) + "</i>" + esc(h.autor) + " <small>" + esc(h.autorArea || "") + "</small></span></div></li>";
+      }).join("") + "</ul>" : '<div class="vazio"><b>Nenhuma ação ainda</b>Cada ação fica guardada aqui, com quem fez e quando.</div>';
+      casca("chegadas",
+        '<a class="voltar" href="#chegadas">' + ic("i-voltar") + "Enviados x chegadas</a>" +
+        '<div class="cabeca"><div><h1>' + esc(caso.nome) + "</h1><p>" + esc(nomeDoPeriodo(r[0].periodo)) + (caso.aberto ? ' · <span class="tag sol">Caso aberto</span>' : "") + "</p></div>" + controlesDoPeriodo() + "</div>" +
+        bloco +
+        '<div class="secao"><h2>O que fazer</h2>' + (podeAgir ? "" : '<p class="calmo">Seu papel vê, mas não age nas chegadas.</p>') + '<div class="chg-acoes-grade">' + acoes + "</div></div>" +
+        '<div class="secao"><h2>Histórico do caso</h2>' + hist + "</div>");
+      ligarPeriodo(function () { telaUmaChegada(id); });
+      if (!podeAgir) return;
+      app.querySelectorAll(".chg-acao").forEach(function (f) {
+        f.onsubmit = function (e) {
+          e.preventDefault();
+          var k = f.dataset.acao, a = ACOES_CHG[k], texto = f.texto.value.trim(), er = f.querySelector(".erro");
+          er.hidden = true;
+          if (!texto) { er.textContent = "Escreva o texto."; er.hidden = false; return; }
+          var vai = k === "recado_qr" ? "O recado vai para o app parceiro do " + caso.nome + "." : k === "lembrete_viajantes" ? "O lembrete vai para " + caso.viajantesComVisita + (caso.viajantesComVisita === 1 ? " viajante" : " viajantes") + " com visita marcada aqui." : "Fica só no histórico do caso; ninguém recebe nada.";
+          pedir({ titulo: a.nome + "?", texto: vai + " Fica guardado com o seu nome e a hora.", botao: a.botao, ouro: k !== "fechar", html: "<span></span>" }, function () {
+            return api("POST", "/admin/borai/chegadas/" + encodeURIComponent(id) + "/acao", { acao: k, texto: texto }).then(function () { avisar("Feito. Ficou no histórico do caso."); telaUmaChegada(id); });
+          });
+        };
+      });
+    }).catch(function (e) { falhou("chegadas", e); });
+  }
+
   // ── Recado para todos: escrever + livro de tudo o que o time mandou (só leitura) ──
   var TIPO_DO_ENVIO = { geral: { nome: "Recado para todos", cor: "mare" }, parceiro: { nome: "A um parceiro", cor: "sol" }, lembrete: { nome: "Lembrete", cor: "" } };
   function horaDeBrasilia(iso) {
@@ -1534,7 +1647,8 @@
     if (h === "uso") return telaUso(lh.p);
     if (h.indexOf("conversas/") === 0 && CONVERSAS_NO_AR) { var cd = h.slice(10).split("/"); return telaUmaConversa(decodeURIComponent(cd[0] || ""), decodeURIComponent(cd[1] || "")); }
     if (h === "conversas" && CONVERSAS_NO_AR) return telaConversas(lh.p);
-    var t = { central: telaCentral, avisos: telaAvisos, parceiros: telaParceiros, selos: telaSelos, indicacao: telaIndicacao, selecoes: telaSelecoes, especiais: telaEspeciais, time: telaTime, historico: telaHistorico }[h];
+    if (h.indexOf("chegadas/") === 0) return telaUmaChegada(decodeURIComponent(h.slice(9)));
+    var t = { central: telaCentral, chegadas: telaChegadas, avisos: telaAvisos, parceiros: telaParceiros, selos: telaSelos, indicacao: telaIndicacao, selecoes: telaSelecoes, especiais: telaEspeciais, time: telaTime, historico: telaHistorico }[h];
     if (h === "parceiros") estado.pagina = 1;
     if (!estado.resumo && h !== "" && h !== "inicio") atualizarResumo().catch(function () {});
     (t || telaInicio)();
