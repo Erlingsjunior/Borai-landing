@@ -52,7 +52,7 @@
     convite_visitado: "registrou a visita em", convite_recusado: "recusou a Indicação de", convite_cancelado: "cancelou o convite de",
     selecoes_entrou: "colocou nas Seleções", selecoes_saiu: "tirou das Seleções", time_entrou: "colocou no time", time_saiu: "tirou do time", time_papel: "mudou o papel de",
     time_dados: "atualizou os dados de", recado: "mandou um recado para", aviso_geral: "mandou um recado geral para",
-    conversa_aberta: "abriu a conversa de", conversas_busca: "buscou nas conversas",
+    conversa_aberta: "abriu a conversa de", conversas_busca: "buscou nas conversas", conversas_excluidas: "excluiu, a pedido da pessoa, as conversas de",
   };
 
   // ── utilidades ─────────────────────────────────────────────────────
@@ -158,10 +158,13 @@
   }
 
   // ── casca ──────────────────────────────────────────────────────────
+  // A tela Conversas só vai ao ar junto com o texto novo de privacidade (decisão do Erling, 24/12).
+  // "Quem está usando" não depende dela: com false, ela some do menu, dos botões e do endereço.
+  var CONVERSAS_NO_AR = true;
   var NAV = [
-    ["inicio", "Início", "i-casa"], ["central", "Central Boraí", "i-lupa-casa"], ["uso", "Quem está usando", "i-raio"], ["conversas", "Conversas", "i-balao", null, "dono"], ["parceiros", "Parceiros", "i-lugar"], ["selos", "Selos", "i-joia"], ["indicacao", "Indicação do time", "i-selo", "convitesAbertos"],
+    ["inicio", "Início", "i-casa"], ["central", "Central Boraí", "i-lupa-casa"], ["uso", "Quem está usando", "i-raio"]].concat(CONVERSAS_NO_AR ? [["conversas", "Conversas", "i-balao", null, "dono"]] : []).concat([["parceiros", "Parceiros", "i-lugar"], ["selos", "Selos", "i-joia"], ["indicacao", "Indicação do time", "i-selo", "convitesAbertos"],
     ["selecoes", "Boraí Seleções", "i-guia", "candidatosSelecoes"], ["especiais", "Especiais", "i-coroa"], ["time", "Time", "i-gente"], ["avisos", "Recado para todos", "i-enviar"], ["historico", "Histórico", "i-livro"],
-  ];
+  ]);
   function casca(rota, html) {
     var r = estado.resumo || {};
     var eu = estado.eu;
@@ -1201,7 +1204,7 @@
   var uso = { f: {}, pagina: 1, itens: [], total: 0, cidades: [] };
   function linhaUso(x) {
     var eDono = estado.eu.papel === "dono";
-    var ir = x.tipo === "parceiro" ? "#lugar/" + encodeURIComponent(x.id) : x.ficha ? "#viajante/" + encodeURIComponent(x.codigo) : x.conversas && eDono ? "#conversas?codigo=" + encodeURIComponent(x.codigo) : "";
+    var ir = x.tipo === "parceiro" ? "#lugar/" + encodeURIComponent(x.id) : x.ficha ? "#viajante/" + encodeURIComponent(x.codigo) : x.conversas && eDono && CONVERSAS_NO_AR ? "#conversas?codigo=" + encodeURIComponent(x.codigo) : "";
     var nome = x.nome ? esc(x.nome) : '<span class="sem-nome">Sem nome no app</span>';
     var quem = x.tipo === "parceiro" ? "" : ' <em class="codigo">' + esc(x.codigo) + "</em>";
     var cidades = x.tipo === "parceiro" ? x.cidade : (x.cidadesPedidas || []).concat((x.cidadesFoi || []).filter(function (c) { return (x.cidadesPedidas || []).indexOf(c) < 0; })).join(", ");
@@ -1209,7 +1212,7 @@
     var chips = '<span class="tag sit-' + s[1] + '">' + (x.situacao === "agora" ? '<i class="pulso"></i>' : "") + s[0] + "</span>" +
       '<span class="tag ' + (x.tipo === "parceiro" ? "mare" : "") + '">' + (x.tipo === "parceiro" ? "Parceiro" : "Viajante") + "</span>" +
       (x.tipo === "viajante" && x.conversas && !x.pedidos ? '<span class="tag">Só conversou</span>' : "") + (x.teste ? '<span class="tag teste">Conta de teste</span>' : "") + (x.ultima ? '<span class="tag so-cel">' + haQuanto(x.ultima) + "</span>" : "");
-    var botao = eDono && x.conversas ? '<a class="bt mini claro" href="#conversas?codigo=' + encodeURIComponent(x.tipo === "parceiro" ? x.id : x.codigo) + '">' + ic("i-balao") + "Conversas</a>" : "";
+    var botao = eDono && x.conversas && CONVERSAS_NO_AR ? '<a class="bt mini claro" href="#conversas?codigo=' + encodeURIComponent(x.tipo === "parceiro" ? x.id : x.codigo) + '">' + ic("i-balao") + "Conversas</a>" : "";
     return '<div class="linha-u linha-uso' + (ir ? "" : " sem-ir") + '"' + (ir ? ' data-ir="' + esc(ir) + '" tabindex="0" role="link"' : "") + ">" +
       '<span class="av ' + (x.tipo === "parceiro" ? "parc" : "") + '">' + (x.tipo === "parceiro" ? ic("i-lugar") : x.nome ? inicial(x.nome) : ic("i-gente")) + "</span>" +
       '<span class="lu-nome"><b>' + nome + quem + "</b><small>" + (cidades ? esc(cidades) : x.tipo === "parceiro" ? "sem cidade na página" : "ainda sem cidade") + (x.primeiro ? " · desde " + esc(data(x.primeiro)) : "") + "</small></span>" +
@@ -1365,7 +1368,14 @@
         '<div class="viajante-topo">' + avConversa(r).replace('class="av', 'class="av grande') + "<div><h1>" + nomeNaConversa(r) + '</h1><p class="calmo">Conversa de ' + esc(diaBR(r.dia)) + (r.tipo === "viajante" && r.codigo ? ' · <a href="#viajante/' + encodeURIComponent(r.codigo) + '">ficha do viajante</a>' : r.tipo === "parceiro" ? ' · <a href="#lugar/' + encodeURIComponent(r.codigo) + '">ficha do lugar</a>' : "") + "</p></div></div>" +
         PRIVACIDADE_CONVERSAS +
         '<div class="conv-topo">' + selo + (dias ? '<div class="dias-conv"><span class="calmo">Outros dias:</span>' + dias + "</div>" : "") + "</div>" +
-        '<div class="cartao conversa"><ul class="falas" id="c-falas">' + falas.map(balaoConversa).join("") + '</ul><div class="mais-u" id="c-mais-falas"></div></div>');
+        '<div class="cartao conversa"><ul class="falas" id="c-falas">' + falas.map(balaoConversa).join("") + '</ul><div class="mais-u" id="c-mais-falas"></div></div>' +
+        (r.tipo === "viajante" && /^V[0-9A-F]{6}$/.test(r.codigo || "") ? '<div class="excluir-conv"><div><b>A pessoa pediu para apagar os dados?</b><span class="calmo">As conversas dela somem do painel e a memória do concierge é apagada. O registro lacrado não é reescrito: ele sai inteiro pelo prazo de 12 meses.</span></div><button type="button" class="bt perigo claro" id="b-excluir-conv">Excluir as conversas desta pessoa</button></div>' : ""));
+      var bx = document.getElementById("b-excluir-conv");
+      if (bx) bx.onclick = function () {
+        pedir({ titulo: "Excluir as conversas de " + r.codigo + "?", texto: "Use só quando a própria pessoa pediu a exclusão. Não dá para desfazer pelo painel. Para confirmar, escreva o código " + r.codigo + ".", html: '<label class="campo"><span>Código da pessoa</span><input name="confirmo" autocomplete="off" required maxlength="7" placeholder="escreva o código"></label>', botao: "Excluir de vez", perigo: true }, function (form) {
+          return api("POST", "/admin/borai/conversas/excluir", { codigo: r.codigo, confirmo: form.confirmo.value }).then(function () { avisar("Conversas excluídas do painel e da memória do concierge."); location.hash = "#conversas"; });
+        });
+      };
       var mais = function (prox) {
         var el = document.getElementById("c-mais-falas");
         el.innerHTML = prox ? '<button type="button" class="bt claro">Mostrar o resto da conversa</button>' : "";
@@ -1431,8 +1441,8 @@
     if (h === "usuarios" || h.indexOf("usuarios/") === 0) return telaUsuarios(h.slice(9), lh.p);
     if (h === "momentos") return telaMomentos(lh.p);
     if (h === "uso") return telaUso(lh.p);
-    if (h.indexOf("conversas/") === 0) { var cd = h.slice(10).split("/"); return telaUmaConversa(decodeURIComponent(cd[0] || ""), decodeURIComponent(cd[1] || "")); }
-    if (h === "conversas") return telaConversas(lh.p);
+    if (h.indexOf("conversas/") === 0 && CONVERSAS_NO_AR) { var cd = h.slice(10).split("/"); return telaUmaConversa(decodeURIComponent(cd[0] || ""), decodeURIComponent(cd[1] || "")); }
+    if (h === "conversas" && CONVERSAS_NO_AR) return telaConversas(lh.p);
     var t = { central: telaCentral, avisos: telaAvisos, parceiros: telaParceiros, selos: telaSelos, indicacao: telaIndicacao, selecoes: telaSelecoes, especiais: telaEspeciais, time: telaTime, historico: telaHistorico }[h];
     if (h === "parceiros") estado.pagina = 1;
     if (!estado.resumo && h !== "" && h !== "inicio") atualizarResumo().catch(function () {});
