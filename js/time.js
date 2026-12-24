@@ -172,7 +172,7 @@
   var CONVERSAS_NO_AR = false;
   var NAV = [
     ["inicio", "Início", "i-casa"], ["central", "Central Boraí", "i-lupa-casa"], ["uso", "Quem está usando", "i-raio"]].concat(CONVERSAS_NO_AR ? [["conversas", "Conversas", "i-balao", null, "dono"]] : []).concat([["parceiros", "Parceiros", "i-lugar"], ["selos", "Selos", "i-joia"], ["indicacao", "Indicação do time", "i-selo", "convitesAbertos"],
-    ["selecoes", "Boraí Seleções", "i-guia", "candidatosSelecoes"], ["especiais", "Especiais", "i-coroa"], ["time", "Time", "i-gente"], ["chegadas", "Enviados x chegadas", "i-carro"], ["avisos", "Recado para todos", "i-enviar"], ["historico", "Histórico", "i-livro"],
+    ["selecoes", "Boraí Seleções", "i-guia", "candidatosSelecoes"], ["especiais", "Especiais", "i-coroa"], ["raspadinha", "Raspadinha", "i-raspa"], ["time", "Time", "i-gente"], ["chegadas", "Enviados x chegadas", "i-carro"], ["avisos", "Recado para todos", "i-enviar"], ["historico", "Histórico", "i-livro"],
   ]);
   function casca(rota, html) {
     var r = estado.resumo || {};
@@ -345,7 +345,7 @@
   }
 
   // ── Modo apresentação: dados de exemplo fixos, só na tela, nada sai de verdade ──
-  var TELAS_DA_DEMO = ["", "inicio"];
+  var TELAS_DA_DEMO = ["", "inicio", "raspadinha"];
   function exemploDoInicio(dias) {
     var semente = 7, sorte = function () { semente = (semente * 9301 + 49297) % 233280; return semente / 233280; };
     var hoje = new Date(), serie = [], serieAntes = [];
@@ -1846,6 +1846,12 @@
     }).catch(function (e) { falhou("central", e); });
   }
 
+  // ── Raspadinha Boraí: a promoção do Boraí (a tela fica em js/raspadinha.js) ──
+  function telaRaspadinha() {
+    if (!window.BoraiRaspadinha) return falhou("raspadinha", new Error("A tela da raspadinha não carregou. Recarregue a página."));
+    window.BoraiRaspadinha({ casca: casca, carregando: carregando, falhou: falhou, api: api, esc: esc, ic: ic, avisar: avisar, pedir: pedir, faixa: faixa, milhar: milhar, reais: reais, data: data, eu: estado.eu, demo: !!estado.demo });
+  }
+
   // ── rotas ──────────────────────────────────────────────────────────
   function rotear() {
     if (!estado.eu) return;
@@ -1861,6 +1867,7 @@
     if (h.indexOf("conversas/") === 0 && CONVERSAS_NO_AR) { var cd = h.slice(10).split("/"); return telaUmaConversa(decodeURIComponent(cd[0] || ""), decodeURIComponent(cd[1] || "")); }
     if (h === "conversas" && CONVERSAS_NO_AR) return telaConversas(lh.p);
     if (h.indexOf("chegadas/") === 0) return telaUmaChegada(decodeURIComponent(h.slice(9)));
+    if (h === "raspadinha") return telaRaspadinha();
     var t = { central: telaCentral, chegadas: telaChegadas, avisos: telaAvisos, parceiros: telaParceiros, selos: telaSelos, indicacao: telaIndicacao, selecoes: telaSelecoes, especiais: telaEspeciais, time: telaTime, historico: telaHistorico }[h];
     if (h === "parceiros") estado.pagina = 1;
     if (!estado.resumo && h !== "" && h !== "inicio") atualizarResumo().catch(function () {});
