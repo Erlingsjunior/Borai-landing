@@ -95,6 +95,12 @@
    * Endereço novo: refaz o pedido lá (o velho nunca chegou ao motor). Mesmo endereço: tenta de novo uma vez, só leitura.
    */
   function api(metodo, caminho, corpo, deNovo) {
+    // modo apresentação: nenhuma escrita sai para o motor e nenhum dado de verdade é pedido
+    if (estado.demo) {
+      if (metodo !== "GET") return Promise.resolve({ ok: true, simulado: true });
+      var ex = respostaDeExemplo(caminho);
+      return ex ? Promise.resolve(ex) : Promise.reject(new Error("No modo apresentação esta tela ainda não tem dados de exemplo."));
+    }
     var op = { method: metodo, headers: {} };
     if (estado.passe) op.headers.authorization = "Bearer " + estado.passe;
     if (corpo !== undefined) { op.headers["content-type"] = "application/json"; op.body = JSON.stringify(corpo); }
@@ -170,8 +176,11 @@
       '<nav class="nav">' + nav + "</nav>" +
       '<div class="eu"><span class="av ' + (eu.papel === "dono" ? "dono" : "") + '">' + inicial(primeiro(eu.nome, eu.email)) + '</span><span class="quem"><b>' + esc(primeiro(eu.nome, eu.email)) + "</b><small>" + esc(eu.area || PAPEL[eu.papel] || eu.papel) + "</small></span>" +
       '<button type="button" id="b-sair" title="Sair">' + ic("i-sair") + "</button></div>" +
+      (eu.papel === "dono" && !estado.demo ? '<button type="button" class="bt claro largo b-demo" id="b-demo">' + ic("i-raio") + "Modo apresentação</button>" : "") +
       '</aside><main class="conteudo' + (rota === "central" ? " largo" : "") + '" id="conteudo">' + html + "</main></div>";
-    document.getElementById("b-sair").onclick = function () { sair(false); };
+    document.getElementById("b-sair").onclick = function () { if (estado.demo) sairDaDemo(); sair(false); };
+    var bd = document.getElementById("b-demo");
+    if (bd) bd.onclick = entrarNaDemo;
     document.getElementById("b-menu").onclick = function () { document.getElementById("lado").classList.toggle("aberto"); };
     window.scrollTo(0, 0);
   }
@@ -216,42 +225,169 @@
   }
 
   // ── Início ─────────────────────────────────────────────────────────
+  // ── Início: a história do negócio (só parceiros de verdade; exemplo só no modo apresentação) ──
+  var ini = { dias: 30 };
+  var PARA_FAZER = {
+    recados: ["i-balao", "recados de parceiros esperando resposta", "Responder", "recado de parceiro esperando resposta"],
+    semResposta: ["i-alerta", "pedidos sem resposta do parceiro há mais de 2 h", "Ver parceiros", "pedido sem resposta do parceiro há mais de 2 h"],
+    incompletosComPedido: ["i-alerta", "parceiros recebendo pedidos com a página pela metade", "Completar", "parceiro recebendo pedidos com a página pela metade"],
+    quaseProntos: ["i-check", "parceiros a 1 ou 2 itens de aparecer no app", "Ajudar", "parceiro a 1 ou 2 itens de aparecer no app"],
+    convites: ["i-selo", "convites da Indicação do time em andamento", "Acompanhar", "convite da Indicação do time em andamento"],
+    notaBaixa: ["i-estrela", "parceiros com nota abaixo de 4", "Ver quais", "parceiro com nota abaixo de 4"],
+  };
+  function variacao(a, b) {
+    if (!b && !a) return '<span class="var igual">ainda sem movimento</span>';
+    if (!b) return '<span class="var sobe">novo neste período</span>';
+    if (b < 5) return '<span class="var igual">nos ' + ini.dias + " dias antes: " + (b % 1 ? reais(b) : milhar(b)) + "</span>";
+    var p = Math.round(((a - b) / b) * 100);
+    return '<span class="var ' + (p > 0 ? "sobe" : p < 0 ? "desce" : "igual") + '">' + (p > 0 ? "▲ " : p < 0 ? "▼ " : "") + Math.abs(p) + "% vs. " + ini.dias + " dias antes</span>";
+  }
+  function graficoSerie(serie) {
+    var grupo = serie.length > 45 ? 7 : 1, b = [];
+    for (var i = 0; i < serie.length; i += grupo) {
+      var pedaco = serie.slice(i, i + grupo);
+      b.push({ dia: pedaco[0].dia, ate: pedaco[pedaco.length - 1].dia, enviados: pedaco.reduce(function (s, x) { return s + x.enviados; }, 0), chegadas: pedaco.reduce(function (s, x) { return s + x.chegadas; }, 0) });
+    }
+    var max = Math.max(1, Math.max.apply(null, b.map(function (x) { return x.enviados; })));
+    var W = 900, H = 240, pe = 28, n = b.length, larg = (W - 20) / n, barra = Math.max(3, Math.min(22, larg * 0.36));
+    var linhas = [0.5, 1].map(function (f) { var y = H - pe - (H - pe - 14) * f; return '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" class="g-guia"/><text x="0" y="' + (y - 4) + '" class="g-eixo">' + Math.round(max * f) + "</text>"; }).join("");
+    var barras = b.map(function (x, i) {
+      var cx = 20 + i * larg + larg / 2, he = (H - pe - 14) * (x.enviados / max), hc = (H - pe - 14) * (x.chegadas / max);
+      var rot = (i % Math.ceil(n / 6) === 0) ? '<text x="' + cx + '" y="' + (H - 8) + '" class="g-eixo" text-anchor="middle">' + x.dia.slice(8, 10) + "/" + x.dia.slice(5, 7) + "</text>" : "";
+      return '<g><title>' + (grupo > 1 ? "Semana de " : "") + x.dia.split("-").reverse().join("/") + ": " + x.enviados + " enviados, " + x.chegadas + " chegadas</title>" +
+        '<rect x="' + (cx - barra - 1) + '" y="' + (H - pe - he) + '" width="' + barra + '" height="' + he + '" rx="3" class="g-env"/>' +
+        '<rect x="' + (cx + 1) + '" y="' + (H - pe - hc) + '" width="' + barra + '" height="' + hc + '" rx="3" class="g-che"/></g>' + rot;
+    }).join("");
+    return '<svg class="grafico" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Enviados e chegadas por ' + (grupo > 1 ? "semana" : "dia") + '">' + linhas + barras + "</svg>";
+  }
+  function reaisCurto(v) { return v >= 10000 ? "R$ " + Math.round(v).toLocaleString("pt-BR") : reais(v); }
   function telaInicio() {
     carregando("inicio");
-    atualizarResumo().then(function (r) {
-      var pc = function (a, b) { var t = a + b || 1; return '<div class="barra-dupla"><i class="a" style="width:' + (a / t) * 100 + '%"></i><i class="b" style="width:' + (b / t) * 100 + '%"></i></div>'; };
-      var tipos = Object.keys(r.porTipo).map(function (t) { return '<a class="chip" href="#parceiros" data-tipo="' + t + '">' + esc(NOME_TIPO[t] || t) + " <b>" + r.porTipo[t] + "</b></a>"; }).join("");
-      var atencao = r.atencao.length ? r.atencao.map(function (a) {
-        return '<li><span class="ponto tirado"></span><div><div class="o-que"><a href="#lugar/' + encodeURIComponent(a.id) + '"><b>' + esc(a.nome) + "</b></a> · " + esc(a.cidade) + "</div><div class=\"quando\">" + (a.notaBaixa ? "nota " + num(a.nota) + " (abaixo de 4)" : "") + (a.notaBaixa && !a.completo ? " · " : "") + (!a.completo ? "recebe pedidos com a página incompleta" : "") + "</div></div></li>";
-      }).join("") : '<li><span class="ponto"></span><div class="o-que">Tudo em ordem: nenhum parceiro com nota baixa ou página pela metade recebendo pedidos.</div></li>';
+    if (!estado.demo) atualizarResumo().catch(function () {});
+    api("GET", "/admin/borai/inicio?dias=" + ini.dias).then(function (d) {
+      var a = d.agora, b = d.antes, pa = d.parceiros;
+      var historia = [
+        ["i-gente", "Viajantes ativos", milhar(a.viajantesAtivos), "conversaram, pediram ou chegaram", variacao(a.viajantesAtivos, b.viajantesAtivos)],
+        ["i-enviar", "Visitas enviadas", milhar(a.enviados), milhar(a.reservas) + " reservas · " + milhar(a.borai) + " Boraí!", variacao(a.enviados, b.enviados)],
+        ["i-check", "Chegadas com QR", milhar(a.chegadas), milhar(a.pessoas) + (a.pessoas === 1 ? " pessoa" : " pessoas") + (a.enviados ? " · " + Math.round((a.chegadas / a.enviados) * 100) + "% dos enviados" : ""), variacao(a.chegadas, b.chegadas)],
+        ["i-moeda", "Movimento gerado", reaisCurto(a.movimentoBRL), "o que os clientes pagaram nos parceiros", variacao(a.movimentoBRL, b.movimentoBRL)],
+        ["i-coroa", "Comissão do Boraí", reaisCurto(a.comissaoBRL), "sobre as chegadas com QR", variacao(a.comissaoBRL, b.comissaoBRL)],
+      ].map(function (x, i) { return '<div class="hist-passo' + (i === 4 ? " ouro" : "") + '"><span class="hp-ic">' + ic(x[0]) + '</span><span class="hp-rot">' + x[1] + '</span><b class="hp-val">' + x[2] + '</b><small>' + x[3] + "</small>" + x[4] + "</div>"; }).join('<span class="hist-seta" aria-hidden="true">›</span>');
+      var f = d.funil, fmax = Math.max(1, f.conversaram, f.pediram, f.chegaram);
+      var funil = [["Conversaram com o concierge", f.conversaram], ["Fizeram um pedido", f.pediram], ["Chegaram com o QR lido", f.chegaram]].map(function (x) {
+        return '<div class="fu-linha"><span>' + x[0] + '</span><div class="fu-barra"><i style="width:' + Math.max(x[1] ? 4 : 0, (x[1] / fmax) * 100) + '%"></i></div><b>' + milhar(x[1]) + "</b></div>";
+      }).join("");
+      var meta = Math.min(100, (pa.reais / pa.meta) * 100);
+      var faltaTxt = Object.keys(pa.faltas).sort(function (x, y) { return pa.faltas[y] - pa.faltas[x]; }).map(function (k) { return pa.faltas[k] + " sem " + (k === "fotos" ? "as 3 fotos" : (FALTA[k] || k).toLowerCase()); }).join(", ");
+      var proximo = !pa.reais ? "Nenhum parceiro cadastrado ainda. O primeiro cadastro aparece aqui na hora."
+        : pa.noApp < pa.reais ? (pa.reais - pa.noApp) + (pa.reais - pa.noApp === 1 ? " parceiro ainda não aparece" : " parceiros ainda não aparecem") + " no app" + (faltaTxt ? ": " + faltaTxt + "." : ".")
+        : "Todos os parceiros cadastrados já aparecem no app.";
+      var regioes = d.regioes.map(function (r) {
+        var cidades = r.cidades.filter(function (c) { return c.parceiros; });
+        return '<div class="regiao"><div class="rg-topo"><b>' + esc(r.nome) + '</b><span>' + milhar(r.parceiros) + (r.parceiros === 1 ? " parceiro" : " parceiros") + " · " + milhar(r.noApp) + " no app</span></div>" +
+          (cidades.length ? '<div class="rg-cidades">' + cidades.map(function (c) { return '<span class="rg-cid"><b>' + esc(c.cidade) + "</b> " + c.parceiros + "</span>"; }).join("") + "</div>" : '<p class="rg-vazio">Ainda sem parceiro aqui: ' + esc(r.cidades.slice(0, 4).map(function (c) { return c.cidade; }).join(", ")) + (r.cidades.length > 4 ? "…" : "") + "</p>") + "</div>";
+      }).join("") + (d.foraDasRegioes ? '<p class="calmo pequeno rg-fora">+ ' + d.foraDasRegioes + (d.foraDasRegioes === 1 ? " parceiro em outra cidade" : " parceiros em outras cidades") + "</p>" : "");
+      var fazer = d.paraFazer.length ? d.paraFazer.map(function (x) {
+        var t = PARA_FAZER[x.tipo] || ["i-alerta", x.tipo, "Abrir"];
+        return '<li class="pf"><span class="pf-ic">' + ic(t[0]) + '</span><span class="pf-txt"><b>' + milhar(x.n) + "</b> " + esc(x.n === 1 && t[3] ? t[3] : t[1]) + '</span><a class="bt mini" href="' + esc(x.ir) + '">' + esc(t[2]) + "</a></li>";
+      }).join("") : '<li class="pf vazio">' + ic("i-check") + "<span>Nada pedindo ação agora.</span></li>";
+      var vivo = d.aoVivo.length ? d.aoVivo.map(function (e) { var t = EVENTO[e.tipo] || EVENTO.reserva; return '<li class="ev"><span class="ev-ic ' + t.cor + '">' + ic(t.ic) + '</span><div class="ev-txt"><div>' + fraseDoEvento(e) + "</div><small>" + haQuanto(e.em) + "</small></div></li>"; }).join("") : '<li class="feed-vazio">' + ic("i-balao") + "<div><b>Tudo calmo por aqui</b> A primeira reserva aparece aqui na hora.</div></li>";
+      var periodo = [7, 30, 90].map(function (n) { return '<button type="button" class="pilula' + (ini.dias === n ? " ativo" : "") + '" data-dias="' + n + '">' + n + " dias</button>"; }).join("");
+      var vazio = !a.viajantesAtivos && !a.enviados && !a.chegadas && !b.enviados && !b.chegadas && !b.viajantesAtivos;
+      var passos = [
+        [pa.reais > 0, "Cadastrar os primeiros parceiros", pa.reais ? milhar(pa.reais) + " de " + pa.meta + " na meta da partida" : "a meta da partida é chegar a " + pa.meta],
+        [pa.noApp > 0, "Deixar as páginas completas para aparecerem no app", pa.reais ? milhar(pa.noApp) + " de " + milhar(pa.reais) + " já aparecem" : "fotos, descrição, preço e ponto no mapa"],
+        [false, "A primeira visita enviada pelo concierge", "o gráfico de enviados x chegadas começa aqui"],
+        [false, "A primeira chegada com o QR lido", "daí nascem o movimento e a comissão"],
+      ];
+      var comeco = '<section class="cartao comeco"><div class="cm-txt"><span class="cm-selo">' + ic("i-raio") + 'Começando</span><h2>O Boraí está nascendo</h2><p>Ainda não há visitas nos últimos ' + d.dias + ' dias. Os números do negócio aparecem aqui assim que a primeira pessoa conversar com o concierge. Até lá, este é o caminho:</p></div><ol class="cm-passos">' +
+        passos.map(function (p, i) { return '<li class="' + (p[0] ? "feito" : "") + '"><span class="cm-n">' + (p[0] ? ic("i-check") : i + 1) + "</span><div><b>" + esc(p[1]) + "</b><small>" + esc(p[2]) + "</small></div></li>"; }).join("") + "</ol></section>";
       casca("inicio",
-        '<div class="cabeca"><div><h1>Olá, ' + esc(primeiro(estado.eu.nome, estado.eu.email)) + " 👋</h1><p>O Boraí agora, de uma olhada só.</p></div>" +
-        '<a class="bt" href="#parceiros">' + ic("i-lupa") + " Ver os parceiros</a></div>" +
-        '<div class="grade g4">' +
-        '<a class="cartao numero mare" href="#parceiros">' + ic("i-lugar") + '<span class="rotulo">Parceiros</span><span class="valor">' + r.reais + '</span><span class="det">' + r.apareceNoBorai + " aparecem no app · " + r.fakes + " fakes de exemplo</span></a>" +
-        '<a class="cartao numero" href="#parceiros" data-situacao="incompleto">' + ic("i-check") + '<span class="rotulo">Página completa</span><span class="valor">' + r.completos + '</span><span class="det">' + r.incompletos + " com itens faltando</span>" + pc(r.completos, r.incompletos) + "</a>" +
-        '<a class="cartao numero" href="#parceiros" data-situacao="standby">' + ic("i-casa") + '<span class="rotulo">Visíveis</span><span class="valor">' + r.visiveis + '</span><span class="det">' + r.standby + " em standby</span>" + pc(r.visiveis, r.standby) + "</a>" +
-        '<a class="cartao numero ' + (r.notaBaixa ? "alerta" : "") + '" href="#parceiros" data-situacao="notaBaixa">' + ic("i-alerta") + '<span class="rotulo">Nota abaixo de 4</span><span class="valor">' + r.notaBaixa + '</span><span class="det">aparecem menos para o viajante</span></a>' +
-        "</div>" +
-        '<div class="grade g4" style="margin-top:16px">' +
-        '<div class="cartao numero">' + ic("i-gente") + '<span class="rotulo">Clientes pelo Boraí</span><span class="valor">' + r.rende.clientes + '</span><span class="det">pessoas que foram com o QR lido</span></div>' +
-        '<div class="cartao numero">' + ic("i-moeda") + '<span class="rotulo">Movimento nos parceiros</span><span class="valor menor">' + reais(r.rende.movimentoBRL) + '</span><span class="det">soma do que os clientes pagaram</span></div>' +
-        '<div class="cartao numero ouro">' + ic("i-moeda") + '<span class="rotulo">Comissão do Boraí</span><span class="valor menor">' + reais(r.rende.comissaoMesBRL) + '</span><span class="det">neste mês · ' + reais(r.rende.comissaoBRL) + " desde o início</span></div>" +
-        '<a class="cartao numero ' + (r.recadosNaoLidos ? "alerta" : "") + '" href="#parceiros" data-situacao="">' + ic("i-balao") + '<span class="rotulo">Recados dos parceiros</span><span class="valor">' + r.recadosNaoLidos + '</span><span class="det">' + (r.recadosNaoLidos ? "respostas novas esperando" : "nenhuma resposta nova") + "</span></a>" +
-        "</div>" +
-        '<div class="grade g4" style="margin-top:16px">' +
-        '<div class="cartao numero">' + ic("i-guia") + '<span class="rotulo">Reservas na semana</span><span class="valor">' + r.semana.reservas + '</span><span class="det">+ ' + r.semana.borai + " Boraí! sem reserva</span></div>" +
-        '<div class="cartao numero">' + ic("i-check") + '<span class="rotulo">Idas na semana</span><span class="valor">' + r.semana.idas + '</span><span class="det">chegadas com o QR lido</span></div>' +
-        '<a class="cartao numero ouro" href="#selos">' + ic("i-joia") + '<span class="rotulo">Selos</span><span class="valor">' + (r.selos.achadinho + r.selos.indicacao + r.selos.respondeRapido) + '</span><span class="det">' + r.selos.achadinho + " Achadinho · " + r.selos.indicacao + " Indicação · " + r.selos.respondeRapido + " Responde rápido</span></a>" +
-        '<a class="cartao numero ouro" href="#selecoes">' + ic("i-coroa") + '<span class="rotulo">Seleções e Especiais</span><span class="valor">' + r.selecoes + '</span><span class="det">' + r.especiais + " especiais · " + r.candidatosSelecoes + " candidatos esperando · " + r.convitesAbertos + " convites abertos</span></a>" +
-        "</div>" +
-        '<div class="secao"><h2>Por tipo</h2><div class="chips">' + tipos + "</div></div>" +
-        '<div class="grade g2 secao"><div class="cartao"><h2 style="margin-bottom:6px">Precisam de atenção</h2><ul class="livro">' + atencao + "</ul></div>" +
-        '<div class="cartao"><h2 style="margin-bottom:6px">Últimas ações do time</h2>' + livro(r.ultimas, "Nenhuma ação ainda. O primeiro selo dado aparece aqui.") + "</div></div>");
-      app.querySelectorAll("[data-tipo]").forEach(function (a) { a.onclick = function () { estado.filtro = { tipo: a.dataset.tipo, cidade: "", situacao: "", q: "", ordem: "atencao" }; }; });
-      app.querySelectorAll("[data-situacao]").forEach(function (a) { a.onclick = function () { estado.filtro = { tipo: "", cidade: "", situacao: a.dataset.situacao, q: "", ordem: "atencao" }; }; });
-      boasVindas();
+        '<div class="ini-topo"><div><h1>Olá, ' + esc(primeiro(estado.eu.nome, estado.eu.email)) + '</h1><p>O Boraí nos últimos ' + d.dias + ' dias, do primeiro “oi” no concierge até a comissão.</p></div><div class="pilulas" role="group" aria-label="Período">' + periodo + "</div></div>" +
+        (vazio ? comeco : '<section class="historia">' + historia + "</section>" +
+        '<div class="ini-grade"><section class="cartao ini-grafico"><div class="ig-topo"><h2>Enviados x chegadas</h2><span class="legenda"><i class="l-env"></i>Visitas enviadas <i class="l-che"></i>Chegadas com QR</span></div>' + graficoSerie(d.serie) + "</section>" +
+        '<section class="cartao ini-funil"><h2>O caminho das pessoas</h2><p class="calmo pequeno">Pessoas diferentes no período.</p>' + funil + '<p class="calmo pequeno fu-nota">“Plano montado” ainda não é guardado pelo motor, por isso não aparece aqui.</p></section></div>') +
+        '<div class="ini-grade"><section class="cartao ini-parceiros"><h2>Parceiros de verdade</h2><div class="meta"><b>' + milhar(pa.reais) + '</b><span>de ' + pa.meta + " na meta da partida</span></div>" + '<div class="meta-barra"><i style="width:' + meta + '%"></i></div><div class="meta-nums"><span><b>' + milhar(pa.noApp) + "</b> aparecem no app</span><span><b>" + milhar(pa.completos) + '</b> com a página completa</span></div><p class="proximo">' + ic("i-raio") + esc(proximo) + "</p>" +
+        '<h3 class="rg-titulo">Regiões de lançamento</h3>' + regioes + "</section>" +
+        '<div class="ini-lado"><section class="cartao"><h2>Para fazer hoje</h2><ul class="para-fazer">' + fazer + '</ul></section><section class="cartao"><h2>Agora no Boraí</h2><ul class="feed-lista">' + vivo + "</ul></section></div></div>");
+      app.querySelectorAll("[data-dias]").forEach(function (bt) { bt.onclick = function () { ini.dias = Number(bt.dataset.dias); telaInicio(); }; });
+      if (!estado.demo) boasVindas();
     }).catch(function (e) { falhou("inicio", e); });
+  }
+
+  // ── Modo apresentação: dados de exemplo fixos, só na tela, nada sai de verdade ──
+  var TELAS_DA_DEMO = ["", "inicio"];
+  function exemploDoInicio(dias) {
+    var semente = 7, sorte = function () { semente = (semente * 9301 + 49297) % 233280; return semente / 233280; };
+    var hoje = new Date(), serie = [], serieAntes = [];
+    var gerar = function (lista, n, desloc, escala) {
+      for (var i = n - 1; i >= 0; i--) {
+        var dt = new Date(hoje.getTime() - (i + desloc) * 864e5), dow = dt.getDay(), fds = dow === 5 || dow === 6 || dow === 0;
+        var env = Math.round((4 + (n - i) * 0.08 * escala + sorte() * 5) * (fds ? 1.8 : 1) * escala);
+        var che = Math.min(env, Math.round(env * (0.62 + sorte() * 0.2)));
+        lista.push({ dia: dt.toISOString().slice(0, 10), enviados: env, chegadas: che });
+      }
+    };
+    gerar(serieAntes, dias, dias, 0.78); gerar(serie, dias, 0, 1);
+    var soma = function (l, k) { return l.reduce(function (s, x) { return s + x[k]; }, 0); };
+    var nums = function (l, fator) {
+      var env = soma(l, "enviados"), che = soma(l, "chegadas"), mov = Math.round(che * 2.6 * 61 * 100) / 100;
+      return { viajantesAtivos: Math.round(env * 1.9 * fator), enviados: env, reservas: Math.round(env * 0.64), borai: env - Math.round(env * 0.64), chegadas: che, pessoas: Math.round(che * 2.6), movimentoBRL: mov, comissaoBRL: Math.round(mov * 0.085 * 100) / 100 };
+    };
+    var agora = nums(serie, 1), antes = nums(serieAntes, 0.95);
+    var nomes = ["Bistrô da Pracinha (exemplo)", "Pousada Vento Leve (exemplo)", "Bar do Mirante (exemplo)", "Trilha das Cachoeiras (exemplo)", "Café da Estação (exemplo)", "Pousada Canto do Rio (exemplo)"];
+    var cid = ["Serra Negra", "Ubatuba", "Ilhabela", "Socorro", "Águas de Lindóia", "Caraguatatuba"];
+    var tipos = ["chegada", "reserva", "borai", "chegada", "comentario", "reserva"];
+    return {
+      dias: dias, agora: agora, antes: antes, serie: serie,
+      funil: { conversaram: Math.round(agora.viajantesAtivos * 0.92), pediram: Math.round(agora.enviados * 0.86), chegaram: Math.round(agora.chegadas * 0.9) },
+      parceiros: { reais: 64, noApp: 52, completos: 55, faltas: { fotos: 7, pontoNoMapa: 3, descricao: 2 }, meta: 100 },
+      regioes: [
+        { nome: "Circuito das Águas", parceiros: 31, noApp: 26, cidades: [{ cidade: "Serra Negra", parceiros: 11 }, { cidade: "Águas de Lindóia", parceiros: 9 }, { cidade: "Socorro", parceiros: 6 }, { cidade: "Lindóia", parceiros: 3 }, { cidade: "Amparo", parceiros: 2 }] },
+        { nome: "Litoral Norte", parceiros: 27, noApp: 22, cidades: [{ cidade: "Ubatuba", parceiros: 10 }, { cidade: "Ilhabela", parceiros: 8 }, { cidade: "Caraguatatuba", parceiros: 5 }, { cidade: "São Sebastião", parceiros: 4 }] },
+        { nome: "Capital", parceiros: 6, noApp: 4, cidades: [{ cidade: "São Paulo", parceiros: 6 }] },
+      ],
+      foraDasRegioes: 0,
+      paraFazer: [{ tipo: "recados", n: 3, ir: "#inicio" }, { tipo: "quaseProntos", n: 5, ir: "#inicio" }, { tipo: "semResposta", n: 2, ir: "#inicio" }],
+      aoVivo: nomes.map(function (n, i) { return { tipo: tipos[i], em: new Date(hoje.getTime() - (i * 11 + 2) * 60000).toISOString(), lugar: n, cidade: cid[i], pessoas: 2 + (i % 3), nota: 5, texto: i === 4 ? "Atendimento lindo, voltamos no próximo feriado." : "" }; }),
+    };
+  }
+  function respostaDeExemplo(caminho) {
+    var m = /^\/admin\/borai\/inicio\?dias=(\d+)/.exec(caminho);
+    if (m) return exemploDoInicio(Number(m[1]));
+    if (caminho === "/admin/borai/resumo") return { convitesAbertos: 0, candidatosSelecoes: 0 };
+    return null;
+  }
+  function faixaDaDemo() {
+    var f = document.getElementById("faixa-demo");
+    if (!estado.demo) { if (f) f.remove(); document.body.classList.remove("modo-demo"); return; }
+    document.body.classList.add("modo-demo");
+    if (f) return;
+    f = document.createElement("div");
+    f.id = "faixa-demo";
+    f.setAttribute("role", "status");
+    f.innerHTML = '<span class="fd-sinal"></span><b>Demonstração: dados de exemplo</b><span class="fd-txt">Nada aqui é real e nenhuma ação sai de verdade.</span><button type="button" id="fd-tela">Tela cheia</button><button type="button" id="fd-sair">Sair da apresentação</button>';
+    document.body.appendChild(f);
+    document.getElementById("fd-sair").onclick = function () { sairDaDemo(); };
+    document.getElementById("fd-tela").onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+  }
+  function entrarNaDemo() {
+    if (estado.eu.papel !== "dono") return;
+    estado.demo = true;
+    estado.resumoReal = estado.resumo; estado.resumo = null;
+    faixaDaDemo();
+    location.hash = "#inicio";
+    rotear();
+  }
+  function sairDaDemo() {
+    estado.demo = false;
+    estado.resumo = estado.resumoReal || null;
+    if (document.fullscreenElement) document.exitFullscreen();
+    faixaDaDemo();
+    rotear();
+  }
+  function telaForaDaDemo() {
+    casca("", '<div class="vazio demo-vazio"><b>Esta tela ainda não tem dados de exemplo</b>No modo apresentação só aparece o que já foi preparado com exemplos, para nenhum dado de verdade ir para a tela.<div style="margin-top:16px"><a class="bt" href="#inicio">Voltar ao Início</a></div></div>');
   }
 
   function livro(itens, vazio) {
@@ -1287,6 +1423,7 @@
   function rotear() {
     if (!estado.eu) return;
     var lh = lerHash(), h = lh.rota;
+    if (estado.demo && TELAS_DA_DEMO.indexOf(h) < 0) return telaForaDaDemo();
     var lado = document.getElementById("lado");
     if (lado) lado.classList.remove("aberto");
     if (h.indexOf("lugar/") === 0) return telaLugar(decodeURIComponent(h.slice(6)));
