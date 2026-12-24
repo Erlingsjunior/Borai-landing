@@ -1023,6 +1023,7 @@
         balao: balao,
         avisar: avisar,
         haQuanto: haQuanto,
+        fotoDe: fotoDe,
         aoVoltar: function () {
           if (central.mapa) central.mapa.fechar();
           central.mapa = null;

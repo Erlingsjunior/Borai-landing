@@ -22,6 +22,56 @@
     for (var k in GRUPOS) if (GRUPOS[k].tipos.indexOf(tipo || "") >= 0) return k;
     return "outro";
   }
+  // nomes do catálogo do Boraí (bússola, arquivo 18)
+  var SELOS_MAPA = {
+    indicacao: { nome: "Indicação do time Boraí", ic: "i-selo", cor: "#C27A1F" },
+    achadinho: { nome: "Achadinho do Boraí", ic: "i-joia", cor: "#8A5CC2" },
+    respondeRapido: { nome: "Responde rápido", ic: "i-raio", cor: "#2E9E6E" },
+  };
+  // movimento: regra simples pelas chegadas com QR dos últimos 30 dias; sem dado é "Começando", nunca 0
+  var REGRA_MOV = "Movimento pelas chegadas com QR nos últimos 30 dias: 20 ou mais, muito; de 5 a 19, bom; menos de 5, começando.";
+  function movimentoDe(l) {
+    var n = Number(l.chegadas30);
+    if (!(n > 0)) return { k: "comecando", nome: "Começando", n: 0 };
+    return { k: n >= 20 ? "muito" : n >= 5 ? "bom" : "comecando", nome: n >= 20 ? "Muito movimento" : n >= 5 ? "Bom movimento" : "Começando", n: n };
+  }
+  function especialDe(l) { return !!(l.selecao || (l.selos || []).some(function (x) { return x.selo === "indicacao"; })); }
+  // exemplos: valores de demonstração sempre iguais para o mesmo lugar e coerentes com as regras dos selos
+  var FRASE = {
+    bar: "Drinque autoral com o pé na areia e música ao vivo no fim de tarde.",
+    restaurante: "Peixe do dia na brasa, receita da família há três gerações.",
+    hospedagem: "Café da manhã caiçara e silêncio de verdade, a dois passos do mar.",
+    passeio: "Guia nascido na região, que conhece cada trilha e cada cachoeira.",
+    loja: "Peças feitas à mão por artesãos da cidade, com história em cada uma.",
+    outro: "Atendimento de quem gosta do que faz: dá vontade de voltar.",
+  };
+  function demoDe(l) {
+    var h = 7;
+    String(l.id).split("").forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 1000003; });
+    var r = function (k) { var x = Math.sin(h * 0.37 + k * 12.9898) * 43758.5453; return x - Math.floor(x); };
+    var nota = l.nota != null ? Number(l.nota) : Math.round((4.1 + r(1) * 0.85) * 10) / 10;
+    var nAval = 6 + Math.floor(r(2) * 150);
+    var ch30 = r(3) < 0.18 ? Math.floor(r(4) * 4) : 3 + Math.floor(r(4) * 40);
+    var env30 = ch30 + 1 + Math.floor(r(5) * Math.max(3, ch30 * 0.4));
+    var selos = [];
+    if (nota >= 4.7 && nAval >= 20 && r(6) > 0.35) selos.push({ selo: "indicacao", nome: SELOS_MAPA.indicacao.nome, por: "Curadoria Boraí", demo: true });
+    if (nota >= 4.3 && r(7) > 0.55) selos.push({ selo: "achadinho", nome: SELOS_MAPA.achadinho.nome, por: "Time Boraí", demo: true });
+    if (env30 >= 5 && r(8) > 0.4) selos.push({ selo: "respondeRapido", nome: SELOS_MAPA.respondeRapido.nome, automatico: true, demo: true });
+    var selecao = nota >= 4.8 && nAval >= 25 && r(9) > 0.25 ? { edicao: "Verão 2027", frase: FRASE[grupoDe(l.tipo)] } : null;
+    return {
+      nota: nota, nAvaliacoes: nAval, chegadas30: ch30, enviados30: env30,
+      enviados: env30 * 3 + Math.floor(r(10) * 20), chegadas: ch30 * 3 + Math.floor(r(11) * 10),
+      selos: selos, selecao: selecao,
+      situacao: { completo: true, visivel: true, apareceNoBorai: true, faltando: 0 },
+      ultimaAtividade: new Date(Date.now() - Math.floor(r(12) * 5 * 864e5 + 3600e3)).toISOString(),
+      respondeRapido: selos.some(function (x) { return x.selo === "respondeRapido"; }),
+      demo: true,
+    };
+  }
+  function estrelasHtml(nota) {
+    var p = Math.max(0, Math.min(100, (Number(nota) / 5) * 100));
+    return '<span class="mp-estrelas" role="img" aria-label="' + String(nota).replace(".", ",") + ' de 5 estrelas"><span>★★★★★</span><span style="width:' + p.toFixed(0) + '%">★★★★★</span></span>';
+  }
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var sem = function (s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
 
@@ -50,7 +100,7 @@
    */
   window.BoraiMapa = function (caixa, dados, op) {
     op = op || {};
-    var estado = { exemplos: false, grupos: Object.keys(GRUPOS).reduce(function (o, k) { o[k] = true; return o; }, {}) };
+    var estado = { exemplos: false, escolhas: false, grupos: Object.keys(GRUPOS).reduce(function (o, k) { o[k] = true; return o; }, {}) };
     var marcadores = [];
     var mapa = null;
     var pronto = false, prazo = null, espera = null, aberto = null;
@@ -69,6 +119,8 @@
     var reais = dados.lugares.filter(function (l) { return !l.fake; });
     var exemplos = dados.lugares.filter(function (l) { return l.fake; });
     var semEnd = dados.semEndereco || [];
+    exemplos.forEach(function (l) { Object.assign(l, demoDe(l)); if (!l.foto && op.fotoDe) l.foto = op.fotoDe(l); });
+    dados.lugares.concat(semEnd).forEach(function (l) { l.especial = especialDe(l); });
 
     function pintarFiltros() {
       var base = estado.exemplos ? dados.lugares : reais;
@@ -77,10 +129,16 @@
         if (!n) return "";
         return '<button type="button" class="mp-chip' + (estado.grupos[k] ? " ativo" : "") + '" data-g="' + k + '" aria-pressed="' + (estado.grupos[k] ? "true" : "false") + '"><span style="--cor:' + g.cor + '">' + icone(g.ic) + "</span>" + esc(g.nome) + " <b>" + n + "</b></button>";
       }).join("") +
+        (function () {
+          var n = base.filter(function (l) { return l.especial; }).length;
+          return n || estado.escolhas ? '<button type="button" class="mp-chip escolhas' + (estado.escolhas ? " ativo" : "") + '" data-escolhas aria-pressed="' + (estado.escolhas ? "true" : "false") + '"><span style="--cor:#C27A1F">' + icone("i-selo") + "</span>Escolhas do Boraí <b>" + n + "</b></button>" : "";
+        })() +
         (exemplos.length ? '<label class="mp-chave"><input type="checkbox"' + (estado.exemplos ? " checked" : "") + "> Mostrar exemplos <b>" + exemplos.length + "</b></label>" : "");
-      caixa.querySelectorAll(".mp-chip").forEach(function (b) {
+      caixa.querySelectorAll(".mp-chip[data-g]").forEach(function (b) {
         b.onclick = function () { estado.grupos[b.dataset.g] = !estado.grupos[b.dataset.g]; pintarFiltros(); atualizar(); };
       });
+      var esc_ = el(".mp-chip[data-escolhas]");
+      if (esc_) esc_.onclick = function () { estado.escolhas = !estado.escolhas; pintarFiltros(); atualizar(); };
       var chave = el(".mp-chave input");
       if (chave) chave.onchange = function (e) { estado.exemplos = e.target.checked; pintarFiltros(); atualizar(); pintarLegenda(); pintarAviso(); };
     }
@@ -136,7 +194,7 @@
       });
     })();
     function visiveis() {
-      return dados.lugares.filter(function (l) { return (l.fake ? estado.exemplos : true) && estado.grupos[grupoDe(l.tipo)]; });
+      return dados.lugares.filter(function (l) { return (l.fake ? estado.exemplos : true) && estado.grupos[grupoDe(l.tipo)] && (!estado.escolhas || l.especial); });
     }
 
     // ── símbolos: um por lugar; os que se encostam na tela viram um grupo ──
@@ -197,7 +255,12 @@
         d.dataset.id = l0.id;
         d.style.setProperty("--cor", g.cor);
         d.setAttribute("aria-label", l0.nome + (l0.fake ? " (exemplo)" : "") + ": abrir o cartão");
-        d.innerHTML = "<span><i>" + icone(g.ic) + "</i></span><em>" + esc(l0.nome) + (l0.fake ? " <small>Exemplo</small>" : "") + "</em>";
+        var mv = movimentoDe(l0);
+        d.className += l0.especial ? " especial" : "";
+        d.innerHTML = "<span><i>" + icone(g.ic) + "</i></span>" +
+          (l0.especial ? '<b class="mp-pino-selo" title="' + (l0.selecao ? "Boraí Seleções" : "Indicação do time Boraí") + '">' + icone(l0.selecao ? "i-guia" : "i-selo") + "</b>" : "") +
+          "<em>" + esc(l0.nome) + (l0.fake ? " <small>Exemplo</small>" : "") + "</em>" +
+          '<strong class="mp-dica" aria-hidden="true"><b>' + esc(l0.nome) + "</b>" + (l0.nota != null ? "<small>★ " + String(l0.nota).replace(".", ",") + (l0.nAvaliacoes ? " · " + l0.nAvaliacoes + " avaliações" : "") + "</small>" : "<small>Sem nota ainda</small>") + '<small class="mov ' + mv.k + '">' + mv.nome + "</small></strong>";
         d.onclick = function (e) { e.stopPropagation(); abrirCartao(l0); };
         return new gl.Marker({ element: d, anchor: "bottom" }).setLngLat(mapa.unproject([l0.px.x, l0.px.y]));
       }
@@ -269,10 +332,30 @@
       var f = [];
       var sit = situacaoDe(l);
       if (sit) f.push(['<i class="mp-sit ' + sit.cl + '"></i>', "Situação da página", sit.txt]);
-      if (l.nota != null) f.push([icone("i-estrela"), "Nota", String(l.nota).replace(".", ",") + (l.nAvaliacoes ? " · " + l.nAvaliacoes + (l.nAvaliacoes === 1 ? " avaliação" : " avaliações") : l.fake ? "" : " · nota nova")]);
-      if (l.enviados) f.push([icone("i-enviar"), "Enviados x chegadas", l.enviados + (l.enviados === 1 ? " enviado" : " enviados") + " · " + (l.chegadas || 0) + ((l.chegadas || 0) === 1 ? " chegou" : " chegaram")]);
+      if (l.enviados) f.push([icone("i-enviar"), "Enviados x chegadas, desde o início", l.enviados + (l.enviados === 1 ? " enviado" : " enviados") + " · " + (l.chegadas || 0) + ((l.chegadas || 0) === 1 ? " chegou" : " chegaram")]);
       if (l.ultimaAtividade) f.push([icone("i-balao"), "Última atividade", quando(l.ultimaAtividade)]);
       return f;
+    }
+    function notaHtml(l) {
+      if (l.nota == null) return '<div class="mp-c-bloco"><small>Nota</small><b class="mp-c-sem">Ainda sem nota: aparece depois das primeiras avaliações com QR.</b></div>';
+      return '<div class="mp-c-bloco mp-c-nota-bloco"><small>Nota dos viajantes</small><div>' + estrelasHtml(l.nota) + "<b>" + String(l.nota).replace(".", ",") + "</b><span>" + (l.nAvaliacoes ? l.nAvaliacoes + (l.nAvaliacoes === 1 ? " avaliação" : " avaliações") : "nota nova") + "</span></div></div>";
+    }
+    function movimentoHtml(l) {
+      var m = movimentoDe(l);
+      var nums = m.n ? m.n + (m.n === 1 ? " chegada" : " chegadas") + " com QR" + (l.enviados30 != null ? " · " + l.enviados30 + (l.enviados30 === 1 ? " enviado" : " enviados") : "") + " em 30 dias" : "Ainda sem chegadas com QR nos últimos 30 dias";
+      return '<div class="mp-c-bloco mp-c-mov ' + m.k + '"><small>Movimento</small><div><i class="mp-mov-barras" aria-hidden="true"><u></u><u></u><u></u></i><b>' + m.nome + "</b></div><span>" + esc(nums) + '</span><em>' + esc(REGRA_MOV) + "</em></div>";
+    }
+    function selosHtml(l) {
+      var lista = (l.selos || []).filter(function (x) { return SELOS_MAPA[x.selo]; });
+      if (!lista.length) return "";
+      return '<div class="mp-c-bloco"><small>Selos</small><ul class="mp-c-selos">' + lista.map(function (x) {
+        var d = SELOS_MAPA[x.selo];
+        return '<li style="--cor:' + d.cor + '"><span>' + icone(d.ic) + "</span><div><b>" + esc(d.nome) + "</b><small>" + esc(x.automatico ? "Automático: o motor dá e tira" : "Dado por " + (x.por || "time Boraí")) + "</small></div></li>";
+      }).join("") + "</ul></div>";
+    }
+    function selecaoHtml(l) {
+      if (!l.selecao) return "";
+      return '<div class="mp-c-bloco mp-c-selecao"><div>' + icone("i-guia") + "<b>No guia Boraí Seleções</b>" + (l.selecao.edicao ? "<span>" + esc(l.selecao.edicao) + "</span>" : "") + "</div>" + (l.selecao.frase ? "<q>" + esc(l.selecao.frase) + "</q>" : "") + "</div>";
     }
     function cartaoHtml(l) {
       var g = GRUPOS[grupoDe(l.tipo)];
@@ -286,12 +369,14 @@
         "<h3>" + esc(l.nome) + "</h3>" +
         (lugar ? '<p class="mp-c-onde">' + icone("i-lugar") + "<span>" + esc(lugar) + "</span></p>" : "") +
         (l.semPonto ? '<p class="mp-c-aviso">Ainda sem endereço no mapa: o símbolo aparece quando o parceiro marcar o endereço na página.</p>' : l.aproximado && !l.fake ? '<p class="mp-c-aviso">Endereço sem ponto exato: o símbolo fica perto do centro da cidade.</p>' : "") +
+        notaHtml(l) + movimentoHtml(l) + selosHtml(l) + selecaoHtml(l) +
         (f.length ? '<dl class="mp-c-fatos">' + f.map(function (x) { return "<div><dt>" + x[0] + esc(x[1]) + "</dt><dd>" + esc(x[2]) + "</dd></div>"; }).join("") + "</dl>" : "") +
-        '<a class="mp-c-ficha" href="#lugar/' + encodeURIComponent(l.id) + '">Abrir a ficha completa →</a>' +
         '<div class="mp-c-acoes" role="tablist">' +
-        '<button type="button" role="tab" aria-selected="false" data-aba="conversa"' + (l.fake ? ' aria-disabled="true"' : "") + ">" + icone("i-balao") + "Conversar" + (l.recadosNaoLidos ? " <b>" + l.recadosNaoLidos + "</b>" : "") + "</button>" +
-        '<button type="button" role="tab" aria-selected="false" data-aba="promo"' + (l.fake ? ' aria-disabled="true"' : "") + ">" + icone("i-enviar") + "Enviar promoção</button></div>" +
-        '<div class="mp-c-aba">' + (l.fake ? '<p class="mp-c-nota destaque">Lugar de exemplo: conversar e enviar promoção ficam disponíveis quando houver um parceiro de verdade.</p>' : "") + "</div>" +
+        '<button type="button" role="tab" aria-selected="false" data-aba="conversa">' + icone("i-balao") + "Conversar" + (l.recadosNaoLidos ? " <b>" + l.recadosNaoLidos + "</b>" : "") + "</button>" +
+        '<button type="button" role="tab" aria-selected="false" data-aba="promo">' + icone("i-enviar") + "Enviar promoção</button>" +
+        '<a class="mp-c-abrir" href="#lugar/' + encodeURIComponent(l.id) + '">' + icone("i-livro") + "Abrir a ficha</a></div>" +
+        (l.fake ? '<p class="mp-c-demo">' + icone("i-alerta") + "Lugar de exemplo: Conversar e Enviar promoção são demonstração, nada é enviado.</p>" : "") +
+        '<div class="mp-c-aba"></div>' +
         "</div>";
     }
     function painel() {
@@ -321,9 +406,8 @@
       p.querySelector(".mp-c-fechar").onclick = fecharCartao;
       p.querySelectorAll(".mp-c-acoes button").forEach(function (b) {
         b.onclick = function () {
-          if (l.fake) return;
           p.querySelectorAll(".mp-c-acoes button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
-          if (b.dataset.aba === "conversa") abrirConversa(l, p); else abrirPromo(l, p);
+          if (b.dataset.aba === "conversa") (l.fake ? conversaDemo(l, p) : abrirConversa(l, p)); else abrirPromo(l, p);
           rolarAte(p);
         };
       });
@@ -373,6 +457,41 @@
       };
       f.texto.focus({ preventScroll: true });
     }
+    var RESPOSTAS = ["Oi! Recebido, obrigado pelo aviso. Vou ajustar hoje mesmo.", "Combinado! Aqui está tudo certo, a casa está cheia no fim de semana.", "Ótimo, vou contar para a equipe. Obrigado, time Boraí!"];
+    function semeiaDemo(l) {
+      l.demoConversa = l.demoConversa || [
+        { de: "parceiro", em: new Date(Date.now() - 26 * 3600e3).toISOString(), texto: "Oi, time Boraí! Ontem chegaram 3 mesas com o QR. Obrigado pela força!" },
+        { de: "time", autor: "Time Boraí", em: new Date(Date.now() - 25 * 3600e3).toISOString(), lida: true, texto: "Que ótimo! Fotos novas do pôr do sol ajudam ainda mais: quer que a gente mostre como pôr?" },
+      ];
+      return l.demoConversa;
+    }
+    function conversaDemo(l, p, aviso) {
+      var aba = p.querySelector(".mp-c-aba");
+      semeiaDemo(l);
+      var aviso1 = p.querySelector(".mp-c-demo:not(.forte)");
+      if (aviso1) aviso1.remove();
+      aba.innerHTML = '<div class="mp-c-conversa"><p class="mp-c-demo forte">' + icone("i-alerta") + "Demonstração: nada é enviado</p><div class=\"recados-lista\"></div>" +
+        '<form class="recados-escrever"><textarea name="texto" maxlength="2000" rows="2" placeholder="Escreva para ' + esc(l.nome) + ' (demonstração)…" required></textarea><button class="bt" type="submit">' + icone("i-enviar") + " Enviar</button></form></div>";
+      var lista = aba.querySelector(".recados-lista"), f = aba.querySelector("form");
+      var pintar = function () { lista.innerHTML = (aviso ? '<div class="mp-c-ok">' + esc(aviso) + "</div>" : "") + l.demoConversa.map(balaoDoMapa).join(""); lista.scrollTop = lista.scrollHeight; };
+      pintar();
+      f.texto.onkeydown = function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) f.requestSubmit(); };
+      f.onsubmit = function (e) {
+        e.preventDefault();
+        var t = f.texto.value.trim();
+        if (!t) return;
+        l.demoConversa.push({ de: "time", autor: "Você", em: new Date().toISOString(), texto: t });
+        f.texto.value = "";
+        aviso = null;
+        pintar();
+        setTimeout(function () {
+          var n = l.demoConversa.filter(function (x) { return x.de === "parceiro"; }).length;
+          l.demoConversa.push({ de: "parceiro", em: new Date().toISOString(), texto: RESPOSTAS[(n - 1) % RESPOSTAS.length] });
+          if (lista.isConnected) pintar();
+        }, 900);
+      };
+      f.texto.focus({ preventScroll: true });
+    }
     function abrirPromo(l, p, antes) {
       var aba = p.querySelector(".mp-c-aba");
       var v = antes || { titulo: "", texto: "", validade: hoje(7) };
@@ -381,6 +500,7 @@
         '<label class="campo"><span>Texto</span><textarea name="texto" maxlength="1000" rows="3" required placeholder="O que é, para quem e como usar">' + esc(v.texto) + "</textarea></label>" +
         '<label class="campo"><span>Vale até</span><input name="validade" type="date" required min="' + hoje() + '" max="' + hoje(365) + '" value="' + esc(v.validade) + '"></label>' +
         '<div class="mp-c-erro" hidden></div>' +
+        (l.fake ? '<p class="mp-c-demo forte">' + icone("i-alerta") + "Demonstração: nada é enviado</p>" : "") +
         '<button class="bt" type="submit">Ver prévia</button></form>';
       var f = aba.querySelector("form"), er = aba.querySelector(".mp-c-erro");
       f.onsubmit = function (e) {
@@ -397,12 +517,18 @@
       rolarAte(p);
       aba.innerHTML = '<div class="mp-c-previa"><p class="mp-c-nota">Prévia: assim ' + esc(l.nome) + " recebe no app parceiro.</p>" +
         '<div class="mp-c-promo-cartao"><small>Promoção do time Boraí</small><b>' + esc(d.titulo) + "</b><p>" + esc(d.texto) + "</p><span>Vale até " + esc(dataBR(d.validade)) + "</span></div>" +
-        '<p class="mp-c-nota">Vai com o seu nome e fica no livro de envios.</p>' +
+        (l.fake ? '<p class="mp-c-demo forte">' + icone("i-alerta") + "Demonstração: nada é enviado nem entra no livro de envios</p>" : '<p class="mp-c-nota">Vai com o seu nome e fica no livro de envios.</p>') +
         '<div class="mp-c-erro" hidden></div>' +
         '<div class="mp-c-bts"><button type="button" class="bt claro" data-volta>Voltar e editar</button><button type="button" class="bt ouro" data-manda>Confirmar e enviar</button></div></div>';
       var er = aba.querySelector(".mp-c-erro"), manda = aba.querySelector("[data-manda]");
       aba.querySelector("[data-volta]").onclick = function () { abrirPromo(l, p, d); };
       manda.onclick = function () {
+        if (l.fake) {
+          semeiaDemo(l).push({ de: "time", autor: "Você", tipo: "promocao", em: new Date().toISOString(), titulo: d.titulo, texto: d.texto, validade: d.validade });
+          p.querySelectorAll(".mp-c-acoes button").forEach(function (x) { x.setAttribute("aria-selected", x.dataset.aba === "conversa" ? "true" : "false"); });
+          conversaDemo(l, p, "Demonstração: a promoção apareceria assim na conversa. Nada foi enviado.");
+          return;
+        }
         manda.disabled = true;
         op.api("POST", "/admin/borai/lugares/" + encodeURIComponent(l.id) + "/recados", { tipo: "promocao", titulo: d.titulo, texto: d.texto, validade: d.validade }).then(function (r) {
           if (r && r.simulado) { er.hidden = false; er.textContent = "Modo apresentação: nada foi enviado."; manda.disabled = false; return; }
