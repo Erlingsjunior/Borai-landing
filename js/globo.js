@@ -145,8 +145,11 @@
 
     function mudarZoom(z) { zoomAlvo = Math.max(1, Math.min(PERTO, z)); alvo = null; ultimoToque = performance.now(); }
     canvas.addEventListener("wheel", function (e) {
+      // só prende a roda quando o globo vai mesmo mudar de zoom; no zoom 1 rolando para baixo, a página rola
+      var novo = Math.max(1, Math.min(PERTO, zoomAlvo * (e.deltaY < 0 ? 1.18 : 1 / 1.18)));
+      if (novo === zoomAlvo) return;
       e.preventDefault();
-      mudarZoom(zoomAlvo * (e.deltaY < 0 ? 1.18 : 1 / 1.18));
+      mudarZoom(novo);
     }, { passive: false });
     // pinça (dois dedos)
     canvas.addEventListener("pointerdown", function (e) {

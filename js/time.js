@@ -1049,8 +1049,10 @@
     contar(document.getElementById("ci-parceiros"), im.parceirosAjudados, milhar);
     contar(document.getElementById("ci-pessoas"), im.pessoasForaDaRotina, milhar);
     contar(document.getElementById("ci-momentos"), im.momentos, milhar);
-    document.getElementById("cp-parceiros-det").textContent = milhar(p.parceirosNoApp) + (p.parceirosNoApp === 1 ? " parceiro aparece no app" : " parceiros aparecem no app");
-    document.getElementById("cp-total-rot").textContent = p.total === 1 ? "pessoa no Boraí" : "pessoas diferentes" + (p.ambos ? " (" + p.ambos + " viaja e é parceiro)" : "");
+    var det = document.getElementById("cp-parceiros-det");
+    det.textContent = p.parceirosNoApp ? milhar(p.parceirosNoApp) + (p.parceirosNoApp === 1 ? " parceiro aparece no app" : " parceiros aparecem no app") : "";
+    det.hidden = !p.parceirosNoApp;
+    document.getElementById("cp-total-rot").textContent = p.total === 1 ? "pessoa no Boraí" : "pessoas diferentes" + (p.ambos ? " (" + p.ambos + (p.ambos === 1 ? " viaja e é parceiro)" : " viajam e são parceiros)") : "");
     var novos = function (n) {
       if (!n) return "";
       var t = [];
