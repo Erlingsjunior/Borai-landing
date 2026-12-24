@@ -725,3 +725,13 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(7,94,120,.35);bor
 .meta-barra,.fu-barra{box-shadow:inset 0 0 0 1px var(--contorno)}
 .excluir-conv{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px;padding:16px 18px;border-radius:var(--r-lg);border:1px dashed var(--contorno);background:#fff}
 .excluir-conv div{display:flex;flex-direction:column;gap:4px;max-width:720px}
+/* 24/12 (2): cores oficiais da marca de volta; ficam os contornos, o cinza mais escuro e a largura */
+:root{--mare:#0A6E8C;--mare-funda:#08566E;--sol:#E9A23B;--ouro-escuro:#B87414}
+.hist-seta{color:var(--mare-funda);opacity:1;font-size:30px;font-weight:800}
+.ver-tudo{font:700 14px var(--titulo);color:var(--mare)}
+.cm-passos li.andamento{border-color:var(--sol)}
+.cm-passos li.andamento .cm-n{background:var(--sol-claro);color:var(--ouro-escuro)}
+.tag.sol{background:var(--sol-claro);color:var(--sol-texto)}
+.ini-grade+.ini-grade{align-items:stretch}
+.ini-grade+.ini-grade .ini-lado>.cartao:last-child{flex:1}
+.ig-topo h2{margin:0}.ig-topo{margin-bottom:10px}
