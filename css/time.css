@@ -709,3 +709,17 @@ body.modo-demo .hp-val{font-size:clamp(22px,1.75vw,36px)}
 @media (max-width:700px){.hp-val{font-size:24px}}
 @media (max-width:1250px){.ini-grade{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:860px){#fd-tela{display:none}#faixa-demo{flex-wrap:nowrap;min-height:44px}#faixa-demo b{flex:1;font-size:13px;line-height:1.2}#faixa-demo button{padding:5px 10px;font-size:12px;white-space:nowrap}}
+
+/* ── 24/12: cores que aguentam tela clara/HDR (contorno visível mesmo com brilho alto) ── */
+:root{--mare:#075E78;--mare-funda:#05465A;--sol:#D3861C;--ouro-escuro:#9A600F;--contorno:rgba(48,42,28,.42);--contorno-campo:#7D8288;--fundo:#E9E7E0}
+.cartao,.hist-passo,.linha-u,.filtros-u,.aba-u,.chip-dia,.pilulas,.regiao,.pf,.cm-passos li,.pessoa,.selo-cartao,.kv div,.numeros-mini span,.ninguem,.proximo,.lado .eu,.recados-vazio{border:1px solid var(--contorno)}
+.regiao{border-width:1px 0 0;border-color:var(--contorno)}
+.ev{border-top-color:var(--contorno)}
+.lado{border-right:1px solid var(--contorno)}
+input,select,textarea,.campo input,.campo select,.campo textarea{border:1.5px solid var(--contorno-campo)!important;background:#fff}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(7,94,120,.35);border-color:var(--mare)!important}
+.hist-passo.ouro{border-color:#B88A3E}
+:root{--apagado:#50555A}
+.l-env,.g-env{background:#5E9CB3;fill:#5E9CB3}
+.g-guia{stroke:#A9A598}
+.meta-barra,.fu-barra{box-shadow:inset 0 0 0 1px var(--contorno)}

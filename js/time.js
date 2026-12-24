@@ -303,7 +303,7 @@
       var comeco = '<section class="cartao comeco"><div class="cm-txt"><span class="cm-selo">' + ic("i-raio") + 'Começando</span><h2>O Boraí está nascendo</h2><p>Ainda não há visitas nos últimos ' + d.dias + ' dias. Os números do negócio aparecem aqui assim que a primeira pessoa conversar com o concierge. Até lá, este é o caminho:</p></div><ol class="cm-passos">' +
         passos.map(function (p, i) { return '<li class="' + (p[0] ? "feito" : "") + '"><span class="cm-n">' + (p[0] ? ic("i-check") : i + 1) + "</span><div><b>" + esc(p[1]) + "</b><small>" + esc(p[2]) + "</small></div></li>"; }).join("") + "</ol></section>";
       casca("inicio",
-        '<div class="ini-topo"><div><h1>Olá, ' + esc(primeiro(estado.eu.nome, estado.eu.email)) + '</h1><p>O Boraí nos últimos ' + d.dias + ' dias, do primeiro “oi” no concierge até a comissão.</p></div><div class="pilulas" role="group" aria-label="Período">' + periodo + "</div></div>" +
+        '<div class="ini-topo"><div><h1>Olá, ' + esc(primeiro(estado.eu.nome, estado.eu.email)) + '</h1><p>Os últimos ' + d.dias + ' dias, do primeiro “oi” à comissão.</p></div><div class="pilulas" role="group" aria-label="Período">' + periodo + "</div></div>" +
         (vazio ? comeco : '<section class="historia">' + historia + "</section>" +
         '<div class="ini-grade"><section class="cartao ini-grafico"><div class="ig-topo"><h2>Enviados x chegadas</h2><span class="legenda"><i class="l-env"></i>Visitas enviadas <i class="l-che"></i>Chegadas com QR</span></div>' + graficoSerie(d.serie) + "</section>" +
         '<section class="cartao ini-funil"><h2>O caminho das pessoas</h2><p class="calmo pequeno">Pessoas diferentes no período.</p>' + funil + '<p class="calmo pequeno fu-nota">“Plano montado” ainda não é guardado pelo motor, por isso não aparece aqui.</p></section></div>') +
@@ -647,7 +647,7 @@
           '<header class="sel-topo m-' + k + '"><span class="disco grande">' + ic(SELO[k].ic) + '</span><div class="sel-nome"><h2>' + SELO[k].nome + "</h2><p>" + esc(SELO[k].desc) + '</p></div><div class="sel-quantos"><b>' + r.total + "</b><span>" + (r.total === 1 ? "lugar tem" : "lugares têm") + "</span></div></header>" +
           '<div class="sel-corpo"><div class="sel-col"><h3>Regra</h3>' + regras + "<h3>Como dar</h3>" + passos + '</div><div class="sel-col"><h3>Quem tem</h3>' + tem + "</div>" + sug + "</div></section>";
       };
-      casca("selos", '<div class="cabeca"><div><h1>Selos</h1><p>Os selos que o viajante vê no app. Cada um tem a sua regra; dar e tirar fica na ficha do parceiro, com o seu nome e a hora.</p></div></div>' +
+      casca("selos", '<div class="cabeca"><div><h1>Selos</h1><p>Os selos que o viajante vê no app e a regra de cada um.</p></div></div>' +
         '<nav class="chips sel-atalhos">' + ks.map(function (k, i) { return '<a class="chip" href="#selo-' + k + '">' + ic(SELO[k].ic) + SELO[k].nome + " <b>" + rs[i].total + "</b></a>"; }).join("") + "</nav>" +
         '<div class="selos-lista">' + ks.map(function (k, i) { return cartaoSelo(k, rs[i]); }).join("") + "</div>");
       app.querySelectorAll(".sel-atalhos a").forEach(function (a) { a.onclick = function (e) { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); }; });
@@ -731,7 +731,7 @@
         return '<li><span class="ponto"></span><div><div class="o-que"><a href="#lugar/' + encodeURIComponent(l.id) + '"><b>' + esc(l.nome) + "</b></a> · " + esc(l.cidade) + " · nota " + num(l.requisitos.media) + " com " + l.requisitos.total + '</div><div class="quando">Falta: ' + l.requisitos.falta.map(esc).join("; ") + "</div></div></li>";
       }).join("");
       casca("selecoes",
-        '<div class="cabeca"><div><h1>Boraí Seleções</h1><p>O guia dos melhores. O motor encontra os candidatos; o time aprova cada um com uma frase.</p></div></div>' +
+        '<div class="cabeca"><div><h1>Boraí Seleções</h1><p>O guia dos melhores, aprovado pelo time.</p></div></div>' +
         '<div class="cartao numero ouro">' + ic("i-guia") + '<span class="rotulo">A regra</span><span class="det" style="font-size:15px;color:var(--texto)">Nota <b>' + num(R.notaMin) + " ou mais</b>, com pelo menos <b>" + R.minAvaliacoes + " avaliações com QR</b> nos últimos " + R.janelaMeses + " meses, " + Math.round(R.minBoas * 100) + "% delas com 4 ou 5 estrelas e nenhuma de 1 ou 2. Lugar de exemplo (fake) não entra.</span></div>" +
         '<div class="secao"><h2>No guia <span class="tag">' + aprovados.length + "</span></h2>" + (aprovados.length ? '<div class="lugares">' + aprovados.map(cartaoLugar).join("") + "</div>" : '<div class="cartao vazio"><b>O guia ainda está em branco</b>Os primeiros entram aqui assim que o time aprovar um candidato.</div>') + "</div>" +
         '<div class="secao"><h2>Candidatos <span class="tag">' + c.candidatos.length + "</span></h2>" + (cand ? '<div class="grade g3">' + cand + "</div>" : '<div class="cartao vazio"><b>Nenhum candidato agora</b>Ninguém chegou ainda às ' + R.minAvaliacoes + " avaliações com nota " + num(R.notaMin) + ".</div>") + "</div>" +
@@ -751,7 +751,7 @@
     carregando("especiais");
     api("GET", "/admin/borai/especiais").then(function (r) {
       casca("especiais",
-        '<div class="cabeca"><div><h1>Parceiros especiais</h1><p>Quem tem a Indicação do time válida ou está no Boraí Seleções. A lista se monta sozinha e não se compra.</p></div></div>' +
+        '<div class="cabeca"><div><h1>Parceiros especiais</h1><p>Quem tem a Indicação do time ou está no Boraí Seleções.</p></div></div>' +
         (r.itens.length ? '<div class="lugares">' + r.itens.map(cartaoLugar).join("") + "</div>" : '<div class="cartao vazio"><b>Nenhum especial ainda</b>O primeiro aparece quando um parceiro ganhar a Indicação do time ou entrar no Boraí Seleções.</div>'));
     }).catch(function (e) { falhou("especiais", e); });
   }
@@ -783,7 +783,7 @@
       };
       var grupos = ordemAreas.map(function (a) { return '<div class="grupo-area"><h3>' + esc(a) + ' <span class="tag">' + porArea[a].length + "</span></h3>" + porArea[a].map(pessoa).join("") + "</div>"; }).join("");
       casca("time",
-        '<div class="cabeca"><div><h1>Time</h1><p>Quem entra no painel, por área. Cada um entra com a própria conta do app; conta fora desta lista não entra.</p></div></div>' +
+        '<div class="cabeca"><div><h1>Time</h1><p>Quem entra no painel, por área.</p></div></div>' +
         '<div class="grade g-time"><div class="cartao"><h2 style="margin-bottom:12px">Quem está no time</h2>' + grupos + "</div>" +
         (dono ? '<form class="cartao" id="f-promover"><h2>Chamar uma pessoa para o time</h2><p class="calmo">Ela recebe uma mensagem de parabéns no app e no painel.</p>' + campos() +
           '<div class="erro" hidden></div><button class="bt ouro largo">Chamar para o time</button></form>' : '<div class="cartao"><h2>Chamar para o time</h2><p class="calmo">Só o dono coloca e tira gente do time.</p></div>') + "</div>");
@@ -996,7 +996,7 @@
           '<div class="erro" hidden></div><button class="bt ouro largo" id="a-mandar">' + ic("i-enviar") + "Mandar para todos os parceiros</button></form>"
         : '<div class="cartao aviso-form"><h2>Só o fundador manda o recado geral</h2><p class="calmo">Você vê aqui tudo o que já foi mandado para todos.</p></div>';
       casca("avisos",
-        '<div class="cabeca"><div><h1>Recado para todos</h1><p>Uma mensagem de uma vez para todos os parceiros, todos os viajantes ou todo mundo. Fica anotado no histórico.</p></div></div>' +
+        '<div class="cabeca"><div><h1>Recado para todos</h1><p>Uma mensagem para parceiros, viajantes ou todos.</p></div></div>' +
         '<div class="aviso-grade">' + form +
         '<div class="aviso-previa"><div class="tel"><div class="tel-topo"><img src="/assets/marca/borai-logo.svg?v=2" alt=""><span>agora</span></div><div class="tel-balao"><small>Time Boraí</small><b id="pv-titulo">Título do recado</b><p id="pv-texto">O texto aparece assim no app.</p></div></div><small class="calmo">Como aparece no app</small></div>' +
         "</div>" +
@@ -1124,7 +1124,7 @@
       }
       casca("usuarios",
         '<a class="voltar" href="#central">' + ic("i-voltar") + " Central Boraí</a>" +
-        '<div class="cabeca"><div><h1>Usuários do Boraí</h1><p>Quem está no Boraí, com busca. Do viajante só aparece o primeiro nome e um código: e-mail, telefone e conta ficam guardados no motor.</p></div></div>' +
+        '<div class="cabeca"><div><h1>Usuários do Boraí</h1><p>Quem está no Boraí, com busca.</p></div></div>' +
         '<nav class="abas-u">' + abas + "</nav>" + corpo);
       if (aba === "parceiros" || aba === "viajantes") { pintarLista(); ligarFiltros(); }
     }).catch(function (e) { falhou("usuarios", e); });
@@ -1251,7 +1251,7 @@
     pedirUso(uso.f, 1).then(function (d) {
       uso.itens = d.itens; uso.total = d.total; uso.cidades = d.cidades || [];
       casca("uso",
-        '<div class="cabeca"><div><h1>Quem está usando o Boraí</h1><p>Viajantes e parceiros, inclusive quem só conversou com o concierge. Nome só aparece quando a pessoa tem nome no app; do viajante, só o primeiro nome e um código (e-mail, telefone e conta ficam no motor).</p></div>' +
+        '<div class="cabeca"><div><h1>Quem está usando o Boraí</h1><p>Viajantes e parceiros, inclusive quem só conversou com o concierge.</p></div>' +
         '<button type="button" class="bt claro" id="s-atualizar">' + ic("i-raio") + "Atualizar</button></div>" +
         placarUso(d.placar) + filtrosUso(uso.f) +
         '<div class="conta-u" id="s-conta"></div><div class="lista-u" id="s-lista"></div><div class="mais-u" id="s-mais"></div>');
@@ -1318,7 +1318,7 @@
       var de = conv.codigo && d.itens[0] ? " de " + nomeNaConversa(d.itens[0]) : "";
       casca("conversas",
         (conv.codigo ? '<a class="voltar" href="#conversas">' + ic("i-voltar") + " Todas as conversas</a>" : "") +
-        '<div class="cabeca"><div><h1>Conversas' + de + "</h1><p>O que as pessoas conversaram com o concierge do Boraí, por pessoa e por dia.</p></div></div>" +
+        '<div class="cabeca"><div><h1>Conversas' + de + "</h1><p>O que cada pessoa falou com o concierge, por dia.</p></div></div>" +
         PRIVACIDADE_CONVERSAS +
         '<form class="filtros-u" id="c-busca" autocomplete="off"><label class="busca larga">' + ic("i-lupa") + '<input id="c-q" placeholder="Buscar palavras nas conversas (ex.: Ubatuba, aniversário)" maxlength="80"></label><button class="bt" type="submit">Buscar</button></form>' +
         '<div id="c-achados"></div>' +
@@ -1396,7 +1396,7 @@
       }).join("");
       casca("central",
         '<a class="voltar" href="#central">' + ic("i-voltar") + " Central Boraí</a>" +
-        '<div class="cabeca"><div><h1>Tudo o que aconteceu no Boraí</h1><p>Cada momento por trás dos números da Central, do mais novo ao mais antigo. Toque num item para abrir a ficha do lugar.</p></div></div>' +
+        '<div class="cabeca"><div><h1>Tudo o que aconteceu no Boraí</h1><p>Cada momento por trás dos números, do mais novo ao mais antigo.</p></div></div>' +
         '<div class="cartao"><div class="feed-topo"><label class="busca larga">' + ic("i-lupa") + '<input id="m-q" placeholder="Buscar pelo lugar, cidade ou comentário" value="' + esc(mom.q) + '"></label><div class="chips">' + chips + '</div></div><div class="conta-u" id="m-conta"></div><ul class="feed-lista" id="m-lista"></ul><div class="mais-u" id="m-mais"></div></div>');
       var pintar = function () {
         document.getElementById("m-conta").textContent = milhar(mom.total) + (mom.total === 1 ? " momento" : " momentos");
