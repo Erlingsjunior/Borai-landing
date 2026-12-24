@@ -242,7 +242,7 @@
       var painel = function (k, html) { return '<div class="rp-painel" role="tabpanel" data-painel="' + k + '"' + (aba === k ? "" : " hidden") + ">" + html + "</div>"; };
 
       c.casca("raspadinha", '<div class="cabeca"><div><h1>Raspadinha Boraí</h1><p>A promoção do Boraí: um carimbo por pessoa em cada visita com QR e raspadinha com prêmio na 1ª visita e a cada 5 carimbos. Prêmios pagos pelo Boraí, abatidos da comissão.</p></div></div>' +
-        aviso + (aba === "temporadas" ? chave + alertasHtml(ts) + nums : alertasHtml(ts) + linhaDoTopo(n, trava, ligada, estadoTxt)) + barra +
+        aviso + (aba === "temporadas" ? chave + alertasHtml(ts) + nums : linhaDoTopo(n, trava, ligada, estadoTxt) + alertasHtml(ts)) + barra +
         painel("temporadas", comoFunciona + temporadas) + painel("repasse", repasseHtml()) + painel("pedidos", pedidosHtml()) + painel("conferir", conferirHtml()) + painel("numeros", numerosHtml()));
       ligar();
       if (y) window.scrollTo(0, y);
