@@ -876,3 +876,71 @@ a.hist-passo:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(
 @media (max-width:1100px){.g-time{grid-template-columns:minmax(0,1fr)}.central-baixo{grid-template-columns:minmax(0,1fr)}}
 .pessoa .emails,.pessoa .txt p{overflow-wrap:anywhere}
 @media (max-width:560px){.pessoa{flex-wrap:wrap}.pessoa .txt{flex:1 1 calc(100% - 70px)}.placar{grid-template-columns:minmax(0,1fr)}.central-topo,.ct-globo,#c-globo{max-width:100%;min-width:0}.central-topo>*{min-width:0}}
+
+/* Central: contador grande ao vivo (viajantes e parceiros) */
+.contador{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ctd{position:relative;display:flex;flex-direction:column;gap:4px;padding:20px 24px 18px;border-radius:22px;background:linear-gradient(160deg,rgba(143,211,238,.20),rgba(255,255,255,.05));border:1px solid rgba(143,211,238,.28);overflow:hidden;transition:transform .2s ease,border-color .2s ease}
+.ctd:hover{transform:translateY(-2px);border-color:rgba(143,211,238,.55)}
+.ctd.ouro{background:linear-gradient(160deg,rgba(255,210,94,.26),rgba(233,162,59,.10));border-color:rgba(255,210,94,.38)}
+.ctd.ouro:hover{border-color:rgba(255,210,94,.7)}
+.ctd-rot{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:rgba(255,255,255,.86);letter-spacing:.01em}
+.ctd-rot .ic{width:19px;height:19px;color:#8FD3EE}
+.ctd.ouro .ctd-rot .ic{color:#FFD25E}
+.ctd b{font:800 clamp(56px,6.4vw,104px)/1 var(--titulo);letter-spacing:-.035em;color:#fff;font-variant-numeric:tabular-nums}
+.ctd.ouro b{color:#FFD25E}
+.ctd-novos{min-height:18px;font-size:13.5px;font-weight:600;color:#9FE6C3}
+.ctd-pe{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:12px;font-size:13.5px;color:rgba(255,255,255,.72)}
+.ctd-pe b{color:#fff;font-family:var(--titulo);font-variant-numeric:tabular-nums}
+.ctd-pe i{font-style:normal}
+.ctd-pe a{margin-left:auto;color:#FFD25E;font-weight:700}
+@media (max-width:560px){.contador{gap:10px}.ctd{padding:14px 14px 12px;border-radius:18px}.ctd b{font-size:48px}.ctd-pe a{margin-left:0}}
+/* Quem está usando: filtros numa linha e grade de cartões de pessoas */
+.filtros-u.uma-linha{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.filtros-u.uma-linha .busca{flex:1 1 220px;min-width:180px}
+.filtros-u.uma-linha select{flex:0 1 auto;min-width:0;max-width:200px}
+.filtros-u.uma-linha .marcar{flex:0 0 auto;white-space:nowrap}
+@media (max-width:860px){.filtros-u.uma-linha{flex-wrap:wrap}.filtros-u.uma-linha .busca{flex-basis:100%}.filtros-u.uma-linha select{flex:1 1 140px;max-width:none}}
+.grade-pessoas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1500px){.grade-pessoas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1100px){.grade-pessoas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.grade-pessoas{grid-template-columns:minmax(0,1fr)}}
+.pessoa-c{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r-lg);background:var(--cartao);border:1px solid var(--contorno);box-shadow:var(--sombra);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease;min-width:0}
+.pessoa-c:hover,.pessoa-c:focus-visible{transform:translateY(-2px);box-shadow:var(--sombra-alta)}
+.pessoa-c.agora{border-color:rgba(46,160,110,.45)}
+.pc-topo{display:flex;align-items:center;gap:12px;min-width:0}
+.pc-foto{position:relative;flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(150deg,var(--mare),#0B4F6C);color:#fff;font:800 18px var(--titulo)}
+.pc-foto.parc{background:linear-gradient(150deg,#F4B740,#E08A1E)}
+.pc-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc-foto i{font-style:normal}
+.pc-foto .ic{width:24px;height:24px}
+.pc-nome{min-width:0;display:flex;flex-direction:column}
+.pc-nome b{font-family:var(--titulo);font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.pc-nome small{font-size:12.5px;color:var(--calmo)}
+.pc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pc-cid{display:flex;align-items:center;gap:6px;font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+.pc-cid .ic{width:15px;height:15px;flex:0 0 auto;color:var(--mare)}
+.pc-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;padding:10px 0;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.pc-nums span{display:flex;flex-direction:column}
+.pc-nums b{font:800 20px/1.1 var(--titulo);font-variant-numeric:tabular-nums}
+.pc-nums small{font-size:12px;color:var(--calmo)}
+.pc-pe{font-size:12.5px;color:var(--calmo)}
+.pessoa-c.convite{cursor:default;justify-content:center;align-items:flex-start;background:linear-gradient(160deg,rgba(255,210,94,.18),rgba(255,255,255,.6));border-style:dashed}
+.pessoa-c.convite:hover{transform:none;box-shadow:var(--sombra)}
+.pessoa-c.convite b{font-family:var(--titulo);font-size:15.5px}
+.pessoa-c.convite small{font-size:13px;color:var(--calmo);line-height:1.45}
+.pessoa-c.convite .pc-foto{flex-basis:44px;width:44px;height:44px}
+.chg-sem-envio{display:flex;align-items:flex-start;gap:10px;padding:14px 18px;border-radius:var(--r-lg);background:var(--fundo);border:1px dashed var(--contorno);font-size:14px;color:var(--calmo);line-height:1.5}
+.chg-sem-envio .ic{width:17px;height:17px;flex:0 0 auto;margin-top:2px;color:var(--mare)}
+.chg-sem-envio b{color:var(--texto)}
+.chg-sem-envio a{color:var(--mare);font-weight:600}
+.ctd,.ctd:hover,.ctd-pe a{text-decoration:none}
+#s-lista,.grade-pessoas{min-width:0}
+.filtros-u.uma-linha{min-width:0;max-width:100%}
+.filtros-u.uma-linha select{max-width:180px}
+@media (max-width:1250px){.filtros-u.uma-linha{flex-wrap:wrap}}
+@media (min-width:861px) and (max-width:1899px){.casca{grid-template-columns:260px minmax(0,1fr)}}
+@media (min-width:1900px){.casca{grid-template-columns:290px minmax(0,1fr)}}
+@media (max-width:860px){.casca{grid-template-columns:minmax(0,1fr)}}
+.conteudo{min-width:0}
+.filtros-u.uma-linha select{max-width:none;width:auto;padding:0 30px 0 12px}
+.filtros-u.uma-linha select{flex:0 0 auto}.filtros-u.uma-linha .busca{flex:1 1 240px;min-width:200px}@media (max-width:860px){.filtros-u.uma-linha select{flex:1 1 140px}}
