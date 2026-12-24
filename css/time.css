@@ -1462,3 +1462,6 @@ a.hist-passo:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(
 .rp-interruptor.mini.on{padding:0 5px 0 14px}
 @media (max-width:1000px){.rp-topo-linha{flex-wrap:wrap}.rp-topo-nums{order:3;flex-basis:100%;justify-content:flex-start}}
 @media (max-width:700px){.rp-topo-linha .rp-interruptor.mini{margin-left:auto;min-width:0}.rp-topo-txt b{font-size:16px}}
+.rp-esperando{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:#FFF4D6;color:#6B4A00;font-size:13.5px;line-height:1.4}
+.rp-esperando .ic{flex:none;width:20px;height:20px;color:#C27A1F}
+.rp-esperando b{display:block;font-size:14px}

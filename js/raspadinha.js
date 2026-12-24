@@ -48,7 +48,7 @@
         { id: "ex-base", nome: "Raspadinha Boraí", situacao: "ligada", inicio: hojeMais(-60), fim: null, onde: { tipos: [], cidades: [], lugares: [] }, premios: base, validadeDias: 30, limiteBRL: 12000, gastoBRL: 4980, reservadoBRL: 1340, criadaEm: agora },
         { id: "ex-verao", nome: "Verão no Litoral Norte", situacao: "ligada", inicio: hojeMais(-20), fim: hojeMais(40), onde: { tipos: ["restaurante", "passeio"], cidades: ["Ubatuba", "Caraguatatuba", "Ilhabela", "São Sebastião"], lugares: [] },
           premios: { restaurante: { primeira: p("item", null, "Caipirinha", 8), aCada5: p("percentual", 20, "", 32) }, passeio: { primeira: p("valor", 30, "", 30), aCada5: p("item", null, "Foto oficial do passeio", 15) } }, validadeDias: 30, limiteBRL: 5000, gastoBRL: 3480, reservadoBRL: 690, criadaEm: agora },
-        { id: "ex-camarao", nome: "Festival do Camarão em Ilhabela", situacao: "pausada", pausadaPorLimite: true, inicio: hojeMais(-12), fim: hojeMais(8), onde: { tipos: ["restaurante"], cidades: ["Ilhabela"], lugares: [] },
+        { id: "ex-camarao", nome: "Festival do Camarão em Ilhabela", situacao: "pausada", pausadaPorLimite: true, motivoPausa: "limite", esperando: { quantidade: 3, custoBRL: 30 }, inicio: hojeMais(-12), fim: hojeMais(8), onde: { tipos: ["restaurante"], cidades: ["Ilhabela"], lugares: [] },
           premios: { restaurante: { primeira: p("item", null, "Chopp", 10), aCada5: p("percentual", 15, "", 35) } }, validadeDias: 15, limiteBRL: 2000, gastoBRL: 1860, reservadoBRL: 140, criadaEm: agora },
         { id: "ex-carnaval", nome: "Carnaval no Circuito das Águas", situacao: "rascunho", inicio: hojeMais(50), fim: hojeMais(56), onde: { tipos: [], cidades: ["Serra Negra", "Águas de Lindóia", "Socorro", "Amparo"], lugares: [] },
           premios: { restaurante: { primeira: p("percentual", 20, "", 28), aCada5: p("percentual", 25, "", 40) }, loja: { primeira: p("percentual", 15, "", 18), aCada5: p("valor", 40, "", 40) }, hospedagem: { primeira: p("item", null, "Late checkout até 15h", 0), aCada5: p("percentual", 15, "", 90) } }, validadeDias: 15, limiteBRL: null, gastoBRL: 0, reservadoBRL: 0, criadaEm: agora },
@@ -144,7 +144,18 @@
    * @param {{ casca: Function, carregando: Function, falhou: Function, api: Function, esc: Function, ic: Function, avisar: Function,
    *   pedir: Function, faixa: Function, milhar: Function, reais: Function, data: Function, eu: any, demo: boolean }} c
    */
+  // número que o motor não mandou aparece como "–", nunca como 0
+  function comTraco(c) {
+    var t = Object.create(c), vazio = function (v) { return v === null || v === undefined || v === "" || (typeof v === "number" && isNaN(v)); };
+    t.milhar = function (v) { return vazio(v) ? "–" : c.milhar(v); };
+    t.reais = function (v) { return vazio(v) ? "–" : String(c.reais(v)).replace("R$ ", "R$\u00a0"); };
+    return t;
+  }
+  function esperandoDe(t) { var e = t && t.esperando; return e && Number(e.quantidade) > 0 ? { n: Number(e.quantidade), custo: Number(e.custoBRL || 0) } : null; }
+  function esperandoTxt(c, e) { return c.milhar(e.n) + (e.n === 1 ? " raspadinha esperando" : " raspadinhas esperando") + " (" + c.reais(e.custo) + ")"; }
+
   window.BoraiRaspadinha = function (c) {
+    c = comTraco(c);
     var esc = c.esc, ic = c.ic;
     var dono = c.eu && c.eu.papel === "dono";
     var d = null;
@@ -417,7 +428,7 @@
           '<button type="button" class="bt ouro" data-aba-ir="repasse">Abrir a tabela</button></div>';
         var p = pausouNoLimite(t);
         return '<div class="rp-alerta ' + (p ? "parou" : "quase") + '">' + ic(p ? "i-alerta" : "i-raio") + "<div><b>" + esc(t.nome) + (p ? ": pausou ao chegar no limite" : ": passou de 80% do limite") + "</b><span>" +
-          (p ? "Ninguém ganha raspadinha nova por ela. As já ganhas valem até vencer." : Math.round(usoDe(t) * 100) + "% de " + c.reais(t.limiteBRL) + " usado ou reservado · disponível " + c.reais(disponivelDe(t))) + "</span></div>" +
+          (p ? (esperandoDe(t) ? esperandoTxt(c, esperandoDe(t)) + ": quem completou os carimbos recebe quando houver limite. " : "Ninguém ganha raspadinha nova por ela. ") + "As já ganhas valem até vencer." : Math.round(usoDe(t) * 100) + "% de " + c.reais(t.limiteBRL) + " usado ou reservado · disponível " + c.reais(disponivelDe(t))) + "</span></div>" +
           (dono ? botaoLimite(t) : '<em class="rp-so-dono-mini">Só o dono aumenta</em>') + "</div>";
       }).join("") + "</section>";
     }
@@ -429,17 +440,19 @@
       return '<div class="rp-limite' + (parou ? " parou" : quase ? " quase" : "") + '"><div class="rp-limite-topo"><b>Limite de gasto ' + c.reais(lim) + "</b><span>" + Math.round(usoDe(t) * 100) + "% em uso</span></div>" +
         '<div class="rp-barra" role="img" aria-label="' + esc("Usado " + c.reais(gasto) + ", reservado " + c.reais(res) + ", disponível " + c.reais(disp)) + '"><i class="usado" style="width:' + pg.toFixed(1) + '%"></i><i class="reservado" style="width:' + pr.toFixed(1) + '%"></i></div>' +
         '<div class="rp-limite-leg"><span><i class="usado"></i>Usado ' + c.reais(gasto) + '</span><span><i class="reservado"></i>Reservado para raspadinhas ainda valendo ' + c.reais(res) + '</span><span><i class="livre"></i>Disponível ' + c.reais(disp) + "</span></div>" +
-        (parou || quase ? '<div class="rp-limite-aviso"><span>' + ic(parou ? "i-alerta" : "i-raio") + (parou ? "Pausou ao chegar no limite." : "Passou de 80% do limite.") + "</span>" + (dono ? botaoLimite(t, true) : "") + "</div>" : "") + "</div>";
+        (parou || quase ? '<div class="rp-limite-aviso"><span>' + ic(parou ? "i-alerta" : "i-raio") + (parou ? "Pausou ao chegar no limite." + (esperandoDe(t) ? " " + esperandoTxt(c, esperandoDe(t)) + "." : "") : "Passou de 80% do limite.") + "</span>" + (dono ? botaoLimite(t, true) : "") + "</div>" : "") + "</div>";
     }
 
     function aumentarLimite(t) {
       var atual = Number(t.limiteBRL) || 0, ocupado = Number(t.gastoBRL || 0) + Number(t.reservadoBRL || 0);
-      var sug = Math.ceil((Math.max(atual, ocupado) * 1.5) / 500) * 500;
+      var esp = esperandoDe(t), paraTodas = ocupado + (esp ? esp.custo : 0);
+      var sug = Math.max(Math.ceil((Math.max(atual, ocupado) * 1.5) / 500) * 500, Math.ceil(paraTodas));
       var parou = pausouNoLimite(t);
+      var falta = esp ? Math.max(0, paraTodas - atual) : 0;
       c.pedir({
         titulo: "Aumentar o limite de “" + t.nome + "”",
         texto: "Hoje: " + c.reais(atual) + ". Usado e reservado para raspadinhas ainda valendo: " + c.reais(ocupado) + ".",
-        html: '<label class="campo"><span>Novo limite (R$)</span><input name="limite" type="number" min="0" step="any" required value="' + sug + '"></label>' +
+        html: (esp ? '<div class="rp-esperando">' + ic("i-raspa") + "<span><b>" + esc(esperandoTxt(c, esp)) + "</b>Para liberar todas, o limite precisa chegar a " + c.reais(paraTodas) + ": faltam " + c.reais(falta) + ".</span></div>" : "") + '<label class="campo"><span>Novo limite (R$)</span><input name="limite" type="number" min="0" step="any" required value="' + sug + '"></label>' +
           (parou ? '<label class="rp-ed-marca"><input type="checkbox" name="retomar" checked> Retomar a temporada agora</label>' : "") +
           '<label class="campo"><span>Por que? (fica no histórico)</span><textarea name="motivo" rows="2" maxlength="300" required></textarea></label>',
         botao: "Aumentar limite", ouro: true,
@@ -492,7 +505,7 @@
           var textos = {
             ligada: ["Ligar “" + t.nome + "”?", (travaFechada() ? "Ela fica marcada como ligada e começa a valer no lançamento, " : "Ela passa a valer ") + "nos lugares e dias escolhidos."],
             pausada: ["Pausar “" + t.nome + "”?", "Para de dar carimbo e raspadinha por ela. O que já foi ganho continua valendo."],
-            encerrada: ["Encerrar “" + t.nome + "”?", "Encerrada não volta: para recomeçar, copie. O que já foi ganho continua valendo até vencer."],
+            encerrada: ["Encerrar “" + t.nome + "”?", "Encerrada não volta: para recomeçar, copie. O que já foi ganho continua valendo até vencer." + (esperandoDe(t) ? " Atenção: há " + esperandoTxt(c, esperandoDe(t)) + " por falta de limite." : "")],
           }[nova];
           c.pedir({ titulo: textos[0], texto: textos[1], html: " ", botao: a === "ligar" ? (t.situacao === "pausada" ? "Retomar" : "Ligar") : a === "pausar" ? "Pausar" : "Encerrar", ouro: a === "ligar", perigo: a === "encerrar" }, function () {
             return salvar("POST", "/admin/borai/raspadinha/temporadas/" + encodeURIComponent(t.id) + "/situacao", { situacao: nova }, function () { t.situacao = nova; });
@@ -790,6 +803,7 @@
   window.BoraiRaspadinha.textoDoPremio = textoDoPremio;
   // ficha do lugar: quanto o Boraí paga a este lugar por item grátis (valor próprio ou o da tabela) e pedido aberto
   window.BoraiRaspadinha.repasseDoLugar = function (c, lugar, caixa) {
+    c = comTraco(c);
     if (!caixa) return;
     var esc = c.esc, ic = c.ic;
     var falta = function (e) { return /404|not found|não encontr/i.test(e.message || ""); };
