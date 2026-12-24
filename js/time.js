@@ -67,6 +67,14 @@
     var d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
     return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(".", "");
   }
+  /** "4 de dez" (com o ano só se não for o ano corrente) */
+  function dataCurta(iso) {
+    if (!iso) return "";
+    var d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
+    var o = { day: "numeric", month: "short" };
+    if (d.getFullYear() !== new Date().getFullYear()) o.year = "numeric";
+    return d.toLocaleDateString("pt-BR", o).replace(".", "");
+  }
   function dataHora(iso) {
     var d = new Date(iso);
     return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "") + ", " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -965,6 +973,8 @@
   };
   var FILTRO_FEED = [["", "Tudo"], ["reserva", "Reservas"], ["comentario", "Comentários"], ["chegada", "Chegadas"], ["desconto", "Descontos"]];
   function milhar(n) { return Number(n || 0).toLocaleString("pt-BR"); }
+  /** "1 pessoa", "2 pessoas" */
+  function qtd(n, um, varios) { return milhar(n) + " " + (Number(n) === 1 ? um : varios); }
   function haQuanto(iso) {
     var s = (Date.now() - new Date(iso).getTime()) / 1000;
     if (s < 60) return "agora";
@@ -1011,6 +1021,8 @@
     var c = central.dados, p = c.placar, im = c.impacto, h = c.hoje;
     contar(document.getElementById("cp-parceiros"), p.parceiros, milhar);
     contar(document.getElementById("cp-viajantes"), p.viajantes, milhar);
+    // número grande: de 10.000 para cima a letra diminui para caber até 999.999 no celular
+    [["cp-viajantes", p.viajantes], ["cp-parceiros", p.parceiros]].forEach(function (v) { var el = document.getElementById(v[0]); el.classList.toggle("longo", v[1] >= 10000); el.classList.toggle("enorme", v[1] >= 100000); });
     contar(document.getElementById("cp-time"), p.time, milhar);
     contar(document.getElementById("cp-total"), p.total, milhar);
     contar(document.getElementById("ci-parceiros"), im.parceirosAjudados, milhar);
@@ -1130,22 +1142,24 @@
   function barraDasDevidas(c) {
     if (!c.devidas) return '<div class="chg-barra vazia"><span>Nenhuma visita passou do dia ainda</span></div>';
     var w = function (n) { return (n / c.devidas * 100).toFixed(1) + "%"; };
-    return '<div class="chg-barra" role="img" aria-label="' + c.qrLido + " com QR lido, " + c.semLeitura + " sem leitura, " + c.faltou + ' faltas">' +
+    return '<div class="chg-barra" role="img" aria-label="' + c.qrLido + " com QR lido, " + c.semLeitura + " sem leitura, " + c.faltou + (c.faltou === 1 ? " falta" : " faltas") + '">' +
       (c.qrLido ? '<i class="lido" style="width:' + w(c.qrLido) + '"></i>' : "") + (c.semLeitura ? '<i class="sem" style="width:' + w(c.semLeitura) + '"></i>' : "") + (c.faltou ? '<i class="faltou" style="width:' + w(c.faltou) + '"></i>' : "") + "</div>";
   }
   function numerosDaVisita(c) {
     var n = function (v, r, cls) { return '<span class="chg-n' + (cls ? " " + cls : "") + '"><b>' + milhar(v) + "</b>" + r + "</span>"; };
-    return '<div class="chg-nums">' + n(c.enviados, "enviados") + n(c.confirmados, "confirmados") + n(c.cancelados + c.recusados, "cancelados ou recusados") + n(c.semResposta + c.emConversa, "sem resposta") + n(c.aAcontecer, "a acontecer") + n(c.qrLido, "QR lido", "lido") + n(c.semLeitura, "sem leitura", c.semLeitura ? "sem" : "") + (c.faltou ? n(c.faltou, "faltas marcadas") : "") + "</div>";
+    var pl = function (v, um, varios) { return v === 1 ? um : varios; };
+    var canc = c.cancelados + c.recusados;
+    return '<div class="chg-nums">' + n(c.enviados, pl(c.enviados, "enviado", "enviados")) + n(c.confirmados, pl(c.confirmados, "confirmado", "confirmados")) + n(canc, pl(canc, "cancelado ou recusado", "cancelados ou recusados")) + n(c.semResposta + c.emConversa, "sem resposta") + n(c.aAcontecer, "a acontecer") + n(c.qrLido, "QR lido", "lido") + n(c.semLeitura, "sem leitura", c.semLeitura ? "sem" : "") + (c.faltou ? n(c.faltou, pl(c.faltou, "falta marcada", "faltas marcadas")) : "") + "</div>";
   }
   function telaChegadas() {
     carregando("chegadas");
     api("GET", "/admin/borai/chegadas?" + qsChegadas()).then(function (r) {
       var g = r.geral, t = g.total;
       var resumo = faixa([
-        ["i-enviar", "Enviados pelo Boraí", milhar(t.enviados), milhar(t.pessoasEnviadas) + " pessoas · " + milhar(g.reservas.enviados) + " reservas e " + milhar(g.borai.enviados) + " Boraí!"],
+        ["i-enviar", "Enviados pelo Boraí", milhar(t.enviados), qtd(t.pessoasEnviadas, "pessoa", "pessoas") + " · " + qtd(g.reservas.enviados, "reserva", "reservas") + " e " + milhar(g.borai.enviados) + " Boraí!"],
         ["i-guia", "Já deviam ter acontecido", milhar(t.devidas), milhar(t.aAcontecer) + " ainda vão acontecer"],
-        ["i-check", "Chegadas com QR lido", pct(g.taxas && g.taxas.qrLido), milhar(t.qrLido) + " visitas · " + milhar(t.pessoasQr) + " pessoas", "lido"],
-        ["i-alerta", "Sem leitura do QR", pct(g.taxas && g.taxas.semLeitura), milhar(t.semLeitura) + " visitas passaram do dia sem o QR", "ouro"],
+        ["i-check", "Chegadas com QR lido", pct(g.taxas && g.taxas.qrLido), qtd(t.qrLido, "visita", "visitas") + " · " + qtd(t.pessoasQr, "pessoa", "pessoas"), "lido"],
+        ["i-alerta", "Sem leitura do QR", pct(g.taxas && g.taxas.semLeitura), (t.semLeitura === 1 ? "1 visita passou" : milhar(t.semLeitura) + " visitas passaram") + " do dia sem o QR", "ouro"],
       ]);
       // parceiro sem nenhum envio no período não ocupa um cartão: todos numa linha no fim
       var comEnvio = r.itens.filter(function (x) { return x.total.enviados > 0; });
@@ -1156,7 +1170,7 @@
         var c = x.total;
         var comp = x.poucosDados ? '<span class="tag">Poucos dados</span>' : '<span class="chg-comp"><b>' + pct(x.taxas.semLeitura) + "</b> sem leitura" + (x.media ? " · média do tipo " + pct(x.media.semLeitura) : "") + "</span>";
         var caso = x.caso && x.caso.aberto ? '<span class="tag sol">Caso aberto</span>' : x.caso ? '<span class="tag">Caso fechado</span>' : "";
-        var sep = '<div class="chg-sep"><span>Reservas: ' + milhar(x.reservas.enviados) + " enviadas, " + milhar(x.reservas.qrLido) + " com QR</span><span>Boraí!: " + milhar(x.borai.enviados) + " enviados, " + milhar(x.borai.qrLido) + " com QR</span></div>";
+        var sep = '<div class="chg-sep"><span>Reservas: ' + qtd(x.reservas.enviados, "enviada", "enviadas") + ", " + milhar(x.reservas.qrLido) + " com QR</span><span>Boraí!: " + qtd(x.borai.enviados, "enviado", "enviados") + ", " + milhar(x.borai.qrLido) + " com QR</span></div>";
         return '<li class="cartao chg-linha' + (!x.poucosDados && x.atencao > 0.1 ? " atencao" : "") + '"><div class="chg-cab"><div><a class="chg-nome" href="#chegadas/' + encodeURIComponent(x.id) + '">' + esc(x.nome) + "</a><small>" + esc([x.cidade, x.tipo].filter(Boolean).join(" · ")) + "</small></div><div class=\"chg-tags\">" + caso + comp + "</div></div>" +
           barraDasDevidas(c) + numerosDaVisita(c) + sep +
           (x.pistas.length ? '<ul class="chg-pistas">' + x.pistas.map(function (p) { return "<li>" + ic("i-alerta") + "<span>" + esc(p) + "</span></li>"; }).join("") + "</ul>" : "") +
@@ -1183,7 +1197,7 @@
       var x = r[0].itens[0], caso = r[1];
       var podeAgir = estado.eu.papel === "dono" || estado.eu.papel === "time";
       var bloco = x ? '<div class="cartao chg-linha">' + barraDasDevidas(x.total) + numerosDaVisita(x.total) +
-        '<div class="chg-sep"><span>Reservas: ' + milhar(x.reservas.enviados) + " enviadas, " + milhar(x.reservas.qrLido) + " com QR</span><span>Boraí!: " + milhar(x.borai.enviados) + " enviados, " + milhar(x.borai.qrLido) + " com QR</span><span>" + (x.poucosDados ? "Poucos dados para comparar" : pct(x.taxas.semLeitura) + " sem leitura · média do tipo " + pct(x.media && x.media.semLeitura)) + "</span></div>" +
+        '<div class="chg-sep"><span>Reservas: ' + qtd(x.reservas.enviados, "enviada", "enviadas") + ", " + milhar(x.reservas.qrLido) + " com QR</span><span>Boraí!: " + qtd(x.borai.enviados, "enviado", "enviados") + ", " + milhar(x.borai.qrLido) + " com QR</span><span>" + (x.poucosDados ? "Poucos dados para comparar" : pct(x.taxas.semLeitura) + " sem leitura · média do tipo " + pct(x.media && x.media.semLeitura)) + "</span></div>" +
         (x.pistas.length ? '<ul class="chg-pistas">' + x.pistas.map(function (p) { return "<li>" + ic("i-alerta") + "<span>" + esc(p) + "</span></li>"; }).join("") + "</ul>" : "") + "</div>" : '<div class="vazio"><b>Sem pedidos no período</b></div>';
       var acoes = Object.keys(ACOES_CHG).map(function (k) {
         var a = ACOES_CHG[k];
@@ -1257,7 +1271,7 @@
       var quantos = function (k) {
         if (k === "parceiros") return milhar(al.parceiros) + (al.parceiros === 1 ? " parceiro" : " parceiros");
         if (k === "viajantes") return milhar(al.viajantes) + (al.viajantes === 1 ? " viajante" : " viajantes");
-        return milhar(al.todos) + " contas";
+        return qtd(al.todos, "conta", "contas");
       };
       var opcoes = ["parceiros", "viajantes", "todos"].map(function (k, i) {
         var p = PUBLICO[k];
@@ -1415,7 +1429,7 @@
   }
   function filtrosViajantes(f) {
     return '<div class="filtros-u">' +
-      '<label class="busca">' + ic("i-lupa") + '<input id="u-q" placeholder="Buscar pelo primeiro nome, código ou cidade" value="' + esc(f.q || "") + '"></label>' +
+      '<label class="busca">' + ic("i-lupa") + '<input id="u-q" placeholder="Buscar pelo nome, código ou cidade" value="' + esc(f.q || "") + '"></label>' +
       '<select id="u-ordem">' + [["recentes", "Ordem: mais recentes"], ["idas", "Mais idas"], ["gasto", "Mais gastaram"], ["antigos", "Mais antigos"], ["nome", "Nome"]].map(function (o) { return '<option value="' + o[0] + '"' + ((f.ordem || "recentes") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
       '<label class="marcar"><input type="checkbox" id="u-foram"' + (f.foram ? " checked" : "") + "> Só quem já saiu da rotina (foi com QR)</label></div>";
   }
@@ -1526,12 +1540,18 @@
         cartao("i-moeda", "Em experiências", reais(v.gastoBRL), "soma do que pagou nas idas", "ouro") +
         "</div>" +
         '<div class="cartao secao"><h2 style="margin-bottom:6px">Tudo o que fez no Boraí</h2><ul class="feed-lista">' + linha + "</ul></div>" +
-        '<p class="calmo pequeno" style="margin-top:14px">Só o primeiro nome e o código: e-mail, telefone e conta da pessoa não saem do motor (LGPD).</p>');
+        '<p class="calmo pequeno" style="margin-top:14px">Aqui aparecem o nome e a foto da conta. E-mail e telefone não saem do motor.</p>');
     }).catch(function (e) { falhou("usuarios", e); });
   }
 
   // ── Quem está usando (viajantes e parceiros, inclusive quem só conversou) ──
-  var SIT = { agora: ["Agora", "agora"], hoje: ["Hoje", "hoje"], semana: ["Nos últimos 7 dias", "semana"], parado: ["Parado", "parado"] };
+  var SIT = { agora: ["Agora", "agora"], hoje: ["Hoje", "hoje"], semana: ["Nos últimos 7 dias", "semana"], parado: ["Visto há mais tempo", "parado"] };
+  /** Rótulo da situação: para quem não apareceu nos últimos 7 dias, a última visita ("Visto em 16 de dez") */
+  function rotuloSit(x) {
+    var s = SIT[x.situacao] || SIT.parado;
+    if (s === SIT.parado && x.ultima) return ["Visto em " + dataCurta(x.ultima), "parado"];
+    return s;
+  }
   var uso = { f: {}, pagina: 1, itens: [], total: 0, cidades: [] };
   function linhaUso(x) {
     var eDono = estado.eu.papel === "dono";
@@ -1539,7 +1559,7 @@
     var nome = x.nome ? esc(x.nome) : '<span class="sem-nome">Sem nome no app</span>';
     var quem = x.tipo === "parceiro" ? "" : ' <em class="codigo">' + esc(x.codigo) + "</em>";
     var cidades = x.tipo === "parceiro" ? x.cidade : (x.cidadesPedidas || []).concat((x.cidadesFoi || []).filter(function (c) { return (x.cidadesPedidas || []).indexOf(c) < 0; })).join(", ");
-    var s = SIT[x.situacao] || SIT.parado;
+    var s = rotuloSit(x);
     var chips = '<span class="tag sit-' + s[1] + '">' + (x.situacao === "agora" ? '<i class="pulso"></i>' : "") + s[0] + "</span>" +
       '<span class="tag ' + (x.tipo === "parceiro" ? "mare" : "") + '">' + (x.tipo === "parceiro" ? "Parceiro" : "Viajante") + "</span>" +
       (x.tipo === "viajante" && x.conversas && !x.pedidos ? '<span class="tag">Só conversou</span>' : "") + (x.teste ? '<span class="tag teste">Conta de teste</span>' : "") + (x.ultima ? '<span class="tag so-cel">' + haQuanto(x.ultima) + "</span>" : "");
@@ -1567,30 +1587,31 @@
     var foto = x.foto ? '<img src="' + esc(x.foto) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     var cidades = (eParc && x.cidade ? [x.cidade] : []).concat(x.cidadesPedidas || [], (x.cidadesFoi || []).filter(function (c) { return (x.cidadesPedidas || []).indexOf(c) < 0; }));
     cidades = cidades.filter(function (c, i) { return c && cidades.indexOf(c) === i; });
-    var s = SIT[x.situacao] || SIT.parado;
+    var s = rotuloSit(x);
     var chips = '<span class="tag sit-' + s[1] + '">' + (x.situacao === "agora" ? '<i class="pulso"></i>' : "") + s[0] + "</span>" +
       (papeis.indexOf("viajante") >= 0 ? '<span class="tag">Viajante</span>' : "") +
       (papeis.indexOf("parceiro") >= 0 ? '<span class="tag mare">Parceiro</span>' : "") +
       (x.teste ? '<span class="tag teste">Conta de teste</span>' : "");
     var pedidos = eParc ? (x.pedidosFeitos || 0) : x.pedidos;
     var idas = eParc ? (x.idasFeitas || 0) : x.idas;
-    var num = function (n, um, varios) { return "<span><b>" + milhar(n || 0) + "</b><small>" + (n === 1 ? um : varios) + "</small></span>"; };
+    var num = function (n, um, varios) { return n > 0 ? "<span><b>" + milhar(n) + "</b><small>" + (n === 1 ? um : varios) + "</small></span>" : ""; };
+    var nums = num(x.conversas, "conversa", "conversas") + num(pedidos, "pedido", "pedidos") + num(idas, "ida com QR", "idas com QR") + (eParc ? num(x.pedidos, "recebido", "recebidos") : "");
     return '<div class="pessoa-c' + (x.situacao === "agora" ? " agora" : "") + '" data-ir="' + esc(ir) + '" tabindex="0" role="link">' +
       '<div class="pc-topo"><span class="pc-foto' + (eParc ? " parc" : "") + '">' + (iniciais ? "<i>" + esc(iniciais) + "</i>" : ic(eParc ? "i-lugar" : "i-gente")) + foto + "</span>" +
       '<span class="pc-nome"><b>' + nome + "</b><small>" + sub + "</small></span></div>" +
       '<div class="pc-chips">' + chips + "</div>" +
       '<div class="pc-cid">' + ic("i-lugar") + (cidades.length ? esc(cidades.slice(0, 3).join(", ")) + (cidades.length > 3 ? " +" + (cidades.length - 3) : "") : '<span class="calmo">ainda sem cidade</span>') + "</div>" +
-      '<div class="pc-nums">' + num(x.conversas, "conversa", "conversas") + num(pedidos, "pedido", "pedidos") + num(idas, "ida com QR", "idas com QR") + (eParc ? num(x.pedidos, "recebido", "recebidos") : "") + "</div>" +
-      '<div class="pc-pe">' + (x.ultima ? "Última atividade " + esc(haQuanto(x.ultima)) : "Sem atividade ainda") + (x.primeiro ? " · desde " + esc(data(x.primeiro)) : "") + "</div></div>";
+      (nums ? '<div class="pc-nums">' + nums + "</div>" : '<div class="pc-nums vazio-c">' + (x.primeiro ? "Conta criada em " + esc(dataCurta(x.primeiro)) : "Conta nova") + "</div>") +
+      '<div class="pc-pe">' + (x.ultima ? "Última atividade " + esc(/^há|agora|ontem/.test(haQuanto(x.ultima)) ? haQuanto(x.ultima) : dataCurta(x.ultima)) : "Sem atividade ainda") + "</div></div>";
   }
   function filtrosUso(f) {
     var op = function (lista, atual) { return lista.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(atual || "") === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join(""); };
     return '<div class="filtros-u uma-linha">' +
       '<label class="busca">' + ic("i-lupa") + '<input id="s-q" placeholder="Buscar pessoa ou cidade" value="' + esc(f.q || "") + '"></label>' +
       '<select id="s-tipo" aria-label="Quem">' + op([["", "Todos"], ["viajantes", "Viajantes"], ["parceiros", "Parceiros"]], f.tipo) + "</select>" +
-      '<select id="s-ativo" aria-label="Quando">' + op([["", "Sempre"], ["agora", "Agora (15 min)"], ["hoje", "Hoje"], ["semana", "7 dias"], ["parados", "Parados"]], f.ativo) + "</select>" +
+      '<select id="s-ativo" aria-label="Quando">' + op([["", "Sempre"], ["agora", "Agora (15 min)"], ["hoje", "Hoje"], ["semana", "7 dias"], ["parados", "Há mais tempo"]], f.ativo) + "</select>" +
       '<select id="s-cidade" aria-label="Cidade">' + op([["", "Cidades"]].concat(uso.cidades.map(function (c) { return [c, c]; })), f.cidade) + "</select>" +
-      '<select id="s-ordem">' + op([["recentes", "Mais recentes"], ["antigos", "Mais antigos"], ["conversas", "Mais conversas"], ["pedidos", "Mais pedidos"], ["nome", "Nome"]], f.ordem || "recentes") + "</select>" +
+      '<select id="s-ordem" aria-label="Ordem">' + op([["recentes", "Recentes"], ["antigos", "Antigos"], ["conversas", "Conversas"], ["pedidos", "Pedidos"], ["nome", "Nome"]], f.ordem || "recentes") + "</select>" +
       '<select id="s-acao" aria-label="Uso">' + op([["", "Tudo"], ["so", "Só conversou"], ["pediu", "Já pediu"]], f.soConversou ? "so" : f.pediu ? "pediu" : "") + "</select></div>";
   }
   function pedirUso(f, pagina) {

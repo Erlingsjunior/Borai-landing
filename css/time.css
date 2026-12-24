@@ -944,3 +944,39 @@ a.hist-passo:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(
 .conteudo{min-width:0}
 .filtros-u.uma-linha select{max-width:none;width:auto;padding:0 30px 0 12px}
 .filtros-u.uma-linha select{flex:0 0 auto}.filtros-u.uma-linha .busca{flex:1 1 240px;min-width:200px}@media (max-width:860px){.filtros-u.uma-linha select{flex:1 1 140px}}
+/* ── acertos da leva B (24/12) ── */
+/* Central: contador sempre no topo; globo ao lado (até 1100 px) ou logo abaixo do contador */
+@media (max-width:1500px){.central-topo{grid-template-columns:minmax(0,1fr) minmax(300px,40%)}.ct-globo{order:0;min-height:0}#c-globo{max-width:460px}.impacto{grid-template-columns:minmax(0,1fr)}.imp{padding:14px 18px}}
+@media (max-width:1100px){.central-topo{grid-template-columns:minmax(0,1fr)}.ct-esq{display:contents}.ct-esq>*{position:relative}.ct-cabeca{order:1}.contador{order:2}.ctd-pe{order:3}.ct-globo{order:4}.impacto{order:5;grid-template-columns:repeat(3,minmax(0,1fr))}#c-globo{max-width:520px}}
+@media (max-width:700px){.impacto{grid-template-columns:minmax(0,1fr)}}
+.ctd{container-type:inline-size}
+.ctd b{font-size:clamp(40px,min(6.4vw,30cqw),104px)}
+.ctd b.longo{font-size:clamp(26px,min(5vw,17cqw),84px)}
+.ctd b.enorme{font-size:clamp(24px,min(4.4vw,15cqw),76px)}
+/* busca: uma borda só (a regra antiga do campo dava a borda dupla e cortava o texto) */
+.busca input{padding:0;min-height:40px;border:0;box-shadow:none;width:auto}
+.busca input:focus{box-shadow:none;border:0}
+.busca .ic{position:static;flex:0 0 auto}
+/* filtros: nunca rolam de lado; se não cabe, quebra a linha */
+.filtros-u.uma-linha{flex-wrap:wrap;overflow:visible}
+@media (max-width:600px){.filtros-u.uma-linha .busca{flex:1 1 100%;min-width:0}.filtros-u.uma-linha select{flex:1 1 calc(50% - 10px);min-width:0;max-width:none}}
+/* cartões de pessoa mais compactos: mais gente por tela */
+.grade-pessoas{gap:10px}
+.pessoa-c{gap:7px;padding:12px 14px}
+.pc-topo{gap:10px}
+.pc-foto{flex-basis:42px;width:42px;height:42px;font-size:15px}
+.pc-nome b{font-size:15px}
+.pc-cid{font-size:13px}
+.pc-nums{padding:6px 0;gap:6px}
+.pc-nums b{font-size:18px}
+.pc-nums.vazio-c{display:block;font-size:13px;color:var(--calmo)}
+.pc-pe{font-size:12.5px;color:var(--calmo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.busca input,.busca input:focus{border:0!important;outline:0;background:transparent}
+/* filtros numa linha a partir de ~1000 px de conteúdo; menos espaço nos seletores */
+.filtros-u.uma-linha{gap:8px;padding:12px}
+.filtros-u.uma-linha .busca{flex:1 1 200px;min-width:170px}
+.filtros-u.uma-linha select{flex:0 1 auto;max-width:150px;padding:0 26px 0 10px}
+.filtros-u.uma-linha select#s-ordem{max-width:170px}
+@media (max-width:600px){.filtros-u.uma-linha select,.filtros-u.uma-linha select#s-ordem{flex:1 1 calc(50% - 8px);max-width:none}}
+.pc-chips .tag{padding-top:2px;padding-bottom:2px}
+.filtros-u.uma-linha .busca{flex:1 1 160px;min-width:150px}
