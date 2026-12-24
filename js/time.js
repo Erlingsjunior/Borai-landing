@@ -642,17 +642,19 @@
     fundo.className = "fundo-janela";
     fundo.innerHTML = '<form class="janela"><h2>' + esc(o.titulo) + "</h2><p>" + esc(o.texto || "") + "</p>" +
       (o.html || '<label class="campo"><span>' + esc(o.campo) + '</span><textarea name="v" maxlength="300" ' + (o.opcional ? "" : "required") + "></textarea></label>") +
-      '<div class="erro" hidden></div><div class="botoes"><button type="button" class="bt claro" data-x>Voltar</button><button class="bt ' + (o.ouro ? "ouro" : o.perigo ? "perigo" : "") + '">' + esc(o.botao) + "</button></div></form>";
+      '<div class="erro" hidden></div><div class="botoes">' + (o.extra ? '<button type="button" class="bt ouro" data-extra>' + esc(o.extra.botao) + "</button>" : "") + '<button type="button" class="bt claro" data-x>Voltar</button><button class="bt ' + (o.ouro ? "ouro" : o.perigo ? "perigo" : "") + '">' + esc(o.botao) + "</button></div></form>";
     document.body.appendChild(fundo);
     var f = fundo.querySelector("form"), er = fundo.querySelector(".erro");
     var fecha = function () { fundo.remove(); };
     fundo.querySelector("[data-x]").onclick = fecha;
+    // botão a mais (opcional): fecha esta janela e faz outra coisa
+    if (o.extra) fundo.querySelector("[data-extra]").onclick = function () { fecha(); o.extra.fazer(); };
     fundo.onclick = function (e) { if (e.target === fundo) fecha(); };
     var primeiro = f.querySelector("textarea,input,select");
     if (primeiro) primeiro.focus();
     f.onsubmit = function (e) {
       e.preventDefault();
-      var bt = f.querySelector("button:not([data-x])");
+      var bt = f.querySelector("button:not([data-x]):not([data-extra])");
       bt.disabled = true;
       var valor = o.html ? f : (f.v.value || "").trim();
       // erro jogado na hora também aparece na janela (antes travava o botão)

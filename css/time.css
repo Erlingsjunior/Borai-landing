@@ -1465,3 +1465,6 @@ a.hist-passo:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(
 .rp-esperando{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:#FFF4D6;color:#6B4A00;font-size:13.5px;line-height:1.4}
 .rp-esperando .ic{flex:none;width:20px;height:20px;color:#C27A1F}
 .rp-esperando b{display:block;font-size:14px}
+.janela .botoes{flex-wrap:wrap}
+.janela .botoes [data-extra]{margin-right:auto}
+@media (max-width:520px){.janela .botoes [data-extra]{flex-basis:100%;margin-right:0}}
