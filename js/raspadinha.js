@@ -231,11 +231,20 @@
       var painel = function (k, html) { return '<div class="rp-painel" role="tabpanel" data-painel="' + k + '"' + (aba === k ? "" : " hidden") + ">" + html + "</div>"; };
 
       c.casca("raspadinha", '<div class="cabeca"><div><h1>Raspadinha Boraí</h1><p>A promoção do Boraí: um carimbo por pessoa em cada visita com QR e raspadinha com prêmio na 1ª visita e a cada 5 carimbos. Prêmios pagos pelo Boraí, abatidos da comissão.</p></div></div>' +
-        aviso + chave + alertasHtml(ts) + nums + barra +
+        aviso + (aba === "temporadas" ? chave + alertasHtml(ts) + nums : alertasHtml(ts) + linhaDoTopo(n, trava, ligada, estadoTxt)) + barra +
         painel("temporadas", comoFunciona + temporadas) + painel("repasse", repasseHtml()) + painel("pedidos", pedidosHtml()) + painel("conferir", conferirHtml()) + painel("numeros", numerosHtml()));
       ligar();
       if (y) window.scrollTo(0, y);
       pintado = true;
+    }
+
+    // nas outras abas o topo vira uma linha só: situação, contagens e a chave
+    function linhaDoTopo(n, trava, ligada, estadoTxt) {
+      var item = function (v, r) { return "<span><b>" + v + "</b>" + r + "</span>"; };
+      return '<section class="cartao rp-topo-linha ' + (trava ? "pronta" : ligada ? "ligada" : "desligada") + '"><span class="rp-topo-ic">' + ic("i-raspa") + "</span>" +
+        '<div class="rp-topo-txt"><small>A promoção do Boraí</small><b>' + esc(estadoTxt) + "</b></div>" +
+        '<div class="rp-topo-nums">' + item(c.milhar(n.carimbos), "carimbos") + item(c.milhar(n.liberadas), "liberadas") + item(c.milhar(n.usadas), "usadas") + item(c.reais(n.custoBRL), "abatido") + "</div>" +
+        '<button type="button" class="rp-interruptor mini' + (ligada ? " on" : "") + '" role="switch" aria-checked="' + (ligada ? "true" : "false") + '" aria-label="Raspadinha ' + (ligada ? "ligada" : "desligada") + '"' + (dono ? "" : " disabled") + '><span class="rp-bola"></span><em>' + (ligada ? "Ligada" : "Desligada") + "</em></button></section>";
     }
 
     function numerosHtml() {
@@ -299,9 +308,10 @@
     function conferirHtml() {
       var lista = d.paraConferir || [];
       var linha = function (x) {
-        var acima = x.tipo === "pessoas_acima_da_reserva";
-        var diz = acima
-          ? "Confirmou " + c.milhar(x.confirmadas) + " pessoas numa reserva de " + c.milhar(x.reservadas)
+        var acima = x.tipo === "pessoas_acima_da_reserva" || x.tipo === "pessoas_acima_do_teto";
+        var diz = x.tipo === "pessoas_acima_do_teto"
+          ? "Grupo de " + c.milhar(x.confirmadas || x.reservadas || x.carimbos) + " pessoas (mais de 50)"
+          : acima ? "Confirmou " + c.milhar(x.confirmadas) + " pessoas numa reserva de " + c.milhar(x.reservadas)
           : c.milhar(x.chegadas) + " chegadas da mesma pessoa no mesmo dia";
         return '<li class="rp-conf ' + (acima ? "acima" : "muitas") + '"><span class="rp-conf-ic">' + ic(acima ? "i-gente" : "i-carro") + "</span>" +
           '<div class="rp-conf-txt"><b>' + esc(diz) + "</b><span>" + (x.lugarId ? '<a href="#lugar/' + encodeURIComponent(x.lugarId) + '">' + esc(x.lugarNome || "Parceiro") + "</a>" : esc(x.lugarNome || "Parceiro")) + " · " + esc(c.data(x.dia || x.em)) + "</span></div>" +
@@ -309,7 +319,7 @@
           '<div class="rp-conf-num"><b>' + c.reais(x.custoBRL || 0) + "</b><small>custo máximo</small></div></li>";
       };
       return '<section class="secao"><div class="rp-sec-topo"><h2>' + ic("i-lupa") + "Para conferir " + (lista.length ? '<span class="tag ouro">' + lista.length + "</span>" : "") + "</h2></div>" +
-        '<p class="calmo rp-sec-diz">O motor marca o que foge do comum: 3 pessoas ou mais acima da reserva, ou 3 chegadas ou mais da mesma pessoa no mesmo lugar e dia. Só avisa: a visita vale. Ninguém é identificado.</p>' +
+        '<p class="calmo rp-sec-diz">O motor marca o que foge do comum: 3 pessoas ou mais acima da reserva, grupo de mais de 50, ou 3 chegadas ou mais da mesma pessoa no mesmo lugar e dia. Só avisa: a visita vale. Ninguém é identificado.</p>' +
         (lista.length ? '<ul class="cartao rp-confs">' + lista.map(linha).join("") + "</ul>"
           : '<div class="cartao rp-numeros-logo">' + ic("i-check") + "<div><b>Nada fora do comum</b><span>Visitas com muito mais gente que a reserva ou muitas chegadas no mesmo dia aparecem aqui.</span></div></div>") + "</section>";
     }
@@ -398,10 +408,13 @@
     function pausouNoLimite(t) { return t.situacao === "pausada" && (t.pausadaPorLimite === true || t.motivoPausa === "limite"); }
     function quaseNoLimite(t) { return t.situacao === "ligada" && t.limiteBRL != null && usoDe(t) >= 0.8; }
     function botaoLimite(t, mini) { return '<button type="button" class="bt ' + (mini ? "mini " : "") + 'ouro" data-acao="limite" data-t="' + esc(t.id) + '">' + ic("i-mais") + "Aumentar limite</button>"; }
+    function pausouSemRepasse(t) { return t.situacao === "pausada" && t.motivoPausa === "repasse_faltando"; }
     function alertasHtml(ts) {
-      var lista = ts.filter(function (t) { return pausouNoLimite(t) || quaseNoLimite(t); });
+      var lista = ts.filter(function (t) { return pausouNoLimite(t) || quaseNoLimite(t) || pausouSemRepasse(t); });
       if (!lista.length) return "";
       return '<section class="rp-alertas">' + lista.map(function (t) {
+        if (pausouSemRepasse(t)) return '<div class="rp-alerta parou">' + ic("i-alerta") + "<div><b>" + esc(t.nome) + ": pausou por item grátis sem valor na tabela</b><span>Ponha o item na Tabela de repasse e retome a temporada.</span></div>" +
+          '<button type="button" class="bt ouro" data-aba-ir="repasse">Abrir a tabela</button></div>';
         var p = pausouNoLimite(t);
         return '<div class="rp-alerta ' + (p ? "parou" : "quase") + '">' + ic(p ? "i-alerta" : "i-raio") + "<div><b>" + esc(t.nome) + (p ? ": pausou ao chegar no limite" : ": passou de 80% do limite") + "</b><span>" +
           (p ? "Ninguém ganha raspadinha nova por ela. As já ganhas valem até vencer." : Math.round(usoDe(t) * 100) + "% de " + c.reais(t.limiteBRL) + " usado ou reservado · disponível " + c.reais(disponivelDe(t))) + "</span></div>" +
@@ -486,12 +499,16 @@
           });
         };
       });
+      app.querySelectorAll("[data-aba-ir]").forEach(function (b) { b.onclick = function () { var t = app.querySelector('[data-aba="' + b.dataset.abaIr + '"]'); if (t) t.click(); }; });
       // abas
       app.querySelectorAll("[data-aba]").forEach(function (b) {
         b.onclick = function () {
+          if (aba === b.dataset.aba) return;
           aba = b.dataset.aba;
-          app.querySelectorAll("[data-aba]").forEach(function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on ? "true" : "false"); });
-          app.querySelectorAll("[data-painel]").forEach(function (p) { p.hidden = p.dataset.painel !== aba; });
+          pintar();
+          // depois de recolher o topo, a barra de abas fica à vista
+          var nova = document.querySelector('[data-aba="' + aba + '"]');
+          if (nova) { var y = nova.closest(".rp-abas").getBoundingClientRect().top + window.scrollY - 16; if (window.scrollY > y || aba !== "temporadas") window.scrollTo(0, Math.max(0, Math.min(window.scrollY, y))); nova.focus({ preventScroll: true }); }
         };
       });
       if (!dono) return;
